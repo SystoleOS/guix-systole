@@ -70,11 +70,15 @@ clean).  CVE findings are reviewed, never allowlisted.  The merge gate
 `workflow_dispatch`.
 **Runs:** `scripts/check-substitute-health.sh` against the health beacon
 the build hub publishes with every relay push
-(`https://substitutes.systoleos.io/ci-status.txt`): fails when the beacon
-is older than 36 h, coverage is under 90 %, or the last relay-realize
-errored.  On failure it opens (or comments on) an issue labelled
-`substitute-health`; it closes it when healthy again.  One HTTP request,
-no Guix.
+(`https://substitutes.systoleos.io/ci-status.txt`), fetched with up to 5
+attempts and exponential backoff.  Flags a beacon older than 36 h,
+coverage under 90 %, or an errored relay-realize.  Fails (and opens or
+comments on an issue labelled `substitute-health`) only when the problem
+is sustained: at once for a stale beacon, after 2 bad runs in a row
+otherwise, and after 3 when coverage is low only because the hub is
+still rebuilding or mirroring after a channel update.  The streak lives
+in the Actions cache; shorter streaks show in the job summary only.  The
+issue is closed when healthy again.  No Guix.
 
 ### derivations-check.yml
 **Triggers:** PR and push to main/dev when `systole/`,
