@@ -4,14 +4,23 @@ name: "Substitute Health"
 # outside, the way users see it.  The hub (Cuirass on hamming -> guix
 # publish -> relay to substitutes.systoleos.io) publishes a health beacon,
 # ci-status.txt, with every relay push; scripts/check-substitute-health.sh
-# fails when it is stale (relay stopped), when coverage of the Slicer
+# reports when it is stale (relay stopped), when coverage of the Slicer
 # targets drops below COVERAGE_MIN, or when the last relay-realize run
-# errored.  Cheap: one HTTP request, no Guix.
+# errored.  Cheap: a few HTTP requests (retried with backoff), no Guix.
 #
-# Alerting: the run fails (GitHub notifies) and an issue labelled
-# `substitute-health` is opened or updated; it is closed automatically
-# when the hub is healthy again.  Scheduled workflows run on the default
-# branch only.
+# Alerting only on sustained problems.  Coverage dips for a day after
+# every channel update while the hub rebuilds and mirrors (2026-11-18,
+# 2026-11-29), and a single bad run is not an outage.  The number of
+# consecutive bad runs is carried between runs in the Actions cache; the
+# run fails (GitHub notifies) and an issue labelled `substitute-health`
+# is opened or updated only once the streak reaches:
+#   * 1 run  for a stale beacon (>= MAX_AGE_HOURS: already sustained);
+#   * SUSTAIN_RUNS for unhealthy or unreachable;
+#   * CATCHUP_RUNS for low coverage while the hub is still rebuilding or
+#     mirroring (pending or unmirrored items in the beacon).
+# Shorter streaks are reported in the job summary only.  The issue is
+# closed automatically when the hub is healthy again.  Scheduled
+# workflows run on the default branch only.
 
 on:
   schedule:
@@ -30,16 +39,27 @@ jobs:
   health:
     name: substitutes.systoleos.io health
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       PUBLIC_SUBSTITUTE_URL: https://substitutes.systoleos.io
       MAX_AGE_HOURS: '36'
       COVERAGE_MIN: '90'
+      FETCH_ATTEMPTS: '5'      # 30 s backoff, doubling: ~7.5 min in total
+      FETCH_BACKOFF: '30'
+      SUSTAIN_RUNS: '2'
+      CATCHUP_RUNS: '3'
       GH_TOKEN: ${{ github.token }}
       LABEL: substitute-health
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Restore the bad-run streak
+        uses: actions/cache/restore@v4
+        with:
+          path: .health-state
+          key: substitute-health-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: substitute-health-state-
 
       - name: Check the health beacon
         id: check
@@ -47,23 +67,49 @@ jobs:
           set +e
           ./scripts/check-substitute-health.sh | tee report.txt
           rc=${PIPESTATUS[0]}
-          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          prev=$(cat .health-state/streak 2>/dev/null || echo 0)
+          [[ $prev =~ ^[0-9]+$ ]] || prev=0
+          if [ "$rc" = 0 ]; then streak=0; else streak=$((prev + 1)); fi
+          case $rc in
+            0) need=0 ;;
+            3) need=$CATCHUP_RUNS ;;
+            4) need=1 ;;
+            *) need=$SUSTAIN_RUNS ;;
+          esac
+          alert=false
+          if [ "$rc" != 0 ] && [ "$streak" -ge "$need" ]; then alert=true; fi
+          mkdir -p .health-state && echo "$streak" > .health-state/streak
+          {
+            echo "rc=$rc"
+            echo "streak=$streak"
+            echo "alert=$alert"
+          } >> "$GITHUB_OUTPUT"
           {
             echo '### Substitute health'
             echo '```'
             cat report.txt
             echo '```'
+            if [ "$rc" != 0 ]; then
+              echo "Bad run ${streak} in a row (exit ${rc}); alerting at ${need}: alert=${alert}."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
           exit 0
 
+      - name: Save the bad-run streak
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .health-state
+          key: substitute-health-state-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Open or update the alert issue
-        if: steps.check.outputs.rc != '0'
+        if: steps.check.outputs.alert == 'true'
         run: |
           gh label create "$LABEL" --color B60205 \
             --description "Build hub / substitute mirror unhealthy" 2>/dev/null || true
           run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           {
-            echo "The daily substitute health check failed (exit ${{ steps.check.outputs.rc }}) on $(date -u +%F)."
+            echo "The daily substitute health check failed (exit ${{ steps.check.outputs.rc }}, bad run ${{ steps.check.outputs.streak }} in a row) on $(date -u +%F)."
             echo
             echo '```'
             cat report.txt
@@ -86,6 +132,6 @@ jobs:
             gh issue close "$n" --comment "Healthy again on $(date -u +%F): ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           done
 
-      - name: Fail the run when unhealthy
-        if: steps.check.outputs.rc != '0'
+      - name: Fail the run when the problem is sustained
+        if: steps.check.outputs.alert == 'true'
         run: exit 1
