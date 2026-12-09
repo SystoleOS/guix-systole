@@ -12,11 +12,13 @@ The repository already carries the two required files:
 - `.guix-authorizations` — the set of OpenPGP keys allowed to sign
   commits.  These are the `[S]` **subkey** fingerprints of the SystoleOS
   signing identities (see *Signing identities* below).  During the
-  transition it also keeps the personal `[S]` subkey of
-  `6513 C724 8D7B ECE2 EC1B D34B 7035 0DAD 507F A72F` (`6535 1744 …
-  B58A D70A`, on hardware tokens).  The personal `[SA]` subkey that
-  signed the introduction was removed on 2026-12-09; the introduction
-  remains valid, since guix checks the introduction signer only on the
+  Since 2026-12-09 the day-to-day signer is Rafael's personal `[S]`
+  subkey `6535 1744 … B58A D70A` (of `6513 C724 8D7B ECE2 EC1B D34B 7035
+  0DAD 507F A72F`), held on two hardware tokens so every signature needs a
+  touch.  The SystoleOS maintainer key is an offline backup signer; the
+  automation key signs for agents and CI.  The personal `[SA]` subkey
+  that signed the introduction was removed; the introduction remains
+  valid, since guix checks the introduction signer only on the
   introduction commit.
 - This runbook.
 

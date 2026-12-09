@@ -6,6 +6,22 @@
 (channel-news
  (version 0)
 
+ (entry (commit "75f81361b5f2db0cfdf8112bec36765ad138885f")
+        (title (en "Channel signing keys: hardware-held signer, one key retired"))
+        (body
+         (en "Commits to this channel are now signed day to day with
+Rafael Palomar's personal signing subkey @code{6535 1744 FC42 6D6D E571
+B84A 3553 0619 B58A D70A}, which is held on hardware tokens, so every
+signature needs a physical touch.  The SystoleOS maintainer key becomes an
+offline backup signer, and the SystoleOS automation key keeps signing for
+CI.
+
+The subkey @code{53A2 D043 E0DC 9249 DF75 ABB6 65D8 96E0 0C10 1DDF} is no
+longer authorized to sign.  It signed the channel introduction, and that
+introduction stays valid: @command{guix pull} checks the introduction
+signer only on the introduction commit.  Nothing changes for you; keep
+your @code{channels.scm} as it is.")))
+
  (entry (commit "346e02e5bcd67e57cf201549fd4bc15c7729510c")
         (title (en "vtkAddon variants renamed after their Slicer stack"))
         (body
