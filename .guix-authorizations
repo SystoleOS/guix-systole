@@ -14,11 +14,14 @@
 ;;               SystoleOS automation <rafael.palomar@ous-research.no>
 ;;               (agents/CI; certified by the maintainer primary)
 ;;
-;; TRANSITIONAL: the two personal subkeys of 6513 C724 8D7B ECE2 EC1B
-;; D34B 7035 0DAD 507F A72F stay authorized until the SystoleOS keys
-;; have signed commits on main; they are then removed in a commit
-;; signed by the SystoleOS maintainer key.  See
-;; doc/channel-authentication.md.
+;; TRANSITIONAL: the personal [S] subkey of 6513 C724 8D7B ECE2 EC1B
+;; D34B 7035 0DAD 507F A72F stays authorized for now (it lives on
+;; Rafael's hardware tokens).  The personal [SA] subkey 53A2 D043 ...
+;; 0C10 1DDF, which signed the introduction commit, was removed on
+;; 2026-12-09: it is unlocked at login without a touch, and its SSH role
+;; moved to an authentication-only key.  The introduction stays valid
+;; (guix checks its signer only on the introduction commit itself).
+;; See doc/channel-authentication.md.
 
 (authorizations
  (version 0)
@@ -26,7 +29,5 @@
    (name "systole-maintainer"))
   ("5948 EF7B 52C5 212B 16AD  1EF2 2A70 6BA9 58F6 B1F3"
    (name "systole-automation"))
-  ("53A2 D043 E0DC 9249 DF75  ABB6 65D8 96E0 0C10 1DDF"
-   (name "rafael"))
   ("6535 1744 FC42 6D6D E571  B84A 3553 0619 B58A D70A"
    (name "rafael-s"))))
