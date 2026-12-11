@@ -17,13 +17,15 @@
 ;;; with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 (define-module (systole build-system nonfree)
+  #:use-module (guix base32)
   #:use-module (guix build-system)
   #:use-module (guix build-system trivial)
   #:use-module (guix gexp)
   #:use-module (guix monads)
   #:use-module (guix packages)
   #:use-module (guix store)
-  #:export (nonsubstitutable-trivial-build-system))
+  #:export (nonsubstitutable-trivial-build-system
+            manual-download))
 
 ;;; Commentary:
 ;;;
@@ -39,7 +41,50 @@
 ;;; those of `trivial-build-system'.  Cross-compilation is not supported: the
 ;;; packages that use it repackage prebuilt x86_64 binaries.
 ;;;
+;;; `manual-download' is an origin method for sources behind a click-through
+;;; licence or registration, which Guix cannot fetch.  The origin's URI names
+;;; the page to download from; its file name and hash pin the file.  A file
+;;; added with `guix download file:///path/to/FILE' (same name, same hash)
+;;; lands at the very store path the origin expects, so it is used as is.
+;;; Only when it is missing does the derivation build, and then it fails at
+;;; once with instructions instead of fetching an HTML page and reporting a
+;;; hash mismatch.
+;;;
 ;;; Code:
+
+(define* (manual-download url hash-algo hash
+                          #:optional name
+                          #:key (system (%current-system))
+                          (guile (default-guile)))
+  "Return a fixed-output derivation for the licence-gated file NAME with
+HASH; it is never fetched: building it reports where to download the file
+(URL) and how to add it to the store."
+  (let ((name (or name (basename url))))
+    (mlet %store-monad ((guile (package->derivation guile system)))
+      (gexp->derivation
+       name
+       #~(begin
+           ;; Never produced, but naming it gives the derivation its
+           ;; fixed output (gexp->derivation infers outputs from uses).
+           #$output
+           (format (current-error-port) "
+~a cannot be downloaded automatically: it sits behind a licence agreement.
+Download it from
+  ~a
+accept the licence, and add the file to the store:
+  guix download file:///path/to/~a
+then build again.  The file must be unmodified (hash ~a).~%~%"
+                   #$name #$url #$name
+                   #$(bytevector->nix-base32-string hash))
+           (exit 1))
+       #:system system
+       #:hash-algo hash-algo
+       #:hash hash
+       #:recursive? #f
+       #:local-build? #t
+       ;; Never ask a substitute server for it.
+       #:substitutable? #f
+       #:guile-for-build guile))))
 
 (define* (nonsubstitutable-trivial-build name inputs
                                          #:key
