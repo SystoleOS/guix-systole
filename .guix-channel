@@ -10,7 +10,7 @@
    (name nonguix)
    (url "https://gitlab.com/nonguix/nonguix")
    (branch "master")
-   (commit "accdba77be815bbe00868145dd66d68056eecf7a"))
+   (commit "7dfd201545cf44b9ded61d04a2b3f27b768a39c4"))
   (channel
    (name systole-artwork)
    (url "https://github.com/systoleos/guix-systole-artwork")
