@@ -636,6 +636,118 @@ visualization and medical image computing.")
   (make-slicer-module-5.12 "VolumeRendering" "Loadable"
    #:dependencies (list slicer-markups-5.12 slicer-subjecthierarchy-5.12 slicer-volumes-5.12)))
 
+;;;
+;;; Command-line (CLI) modules: those Slicer builds by default
+;;; (Modules/CLI/CMakeLists.txt), with DICOM support and the legacy ones
+;;; (Slicer_BUILD_LEGACY_CLI is ON by default), without the test-only ones.
+;;;
+
+(define-public slicer-addscalarvolumes-5.12
+  (make-slicer-module-5.12 "AddScalarVolumes" "CLI"))
+
+(define-public slicer-castscalarvolume-5.12
+  (make-slicer-module-5.12 "CastScalarVolume" "CLI"))
+
+(define-public slicer-checkerboardfilter-5.12
+  (make-slicer-module-5.12 "CheckerBoardFilter" "CLI"))
+
+(define-public slicer-curvatureanisotropicdiffusion-5.12
+  (make-slicer-module-5.12 "CurvatureAnisotropicDiffusion" "CLI"))
+
+(define-public slicer-extractskeleton-5.12
+  (make-slicer-module-5.12 "ExtractSkeleton" "CLI"
+   #:dependencies (list slicer-markups-5.12)))
+
+(define-public slicer-gaussianblurimagefilter-5.12
+  (make-slicer-module-5.12 "GaussianBlurImageFilter" "CLI"))
+
+(define-public slicer-gradientanisotropicdiffusion-5.12
+  (make-slicer-module-5.12 "GradientAnisotropicDiffusion" "CLI"))
+
+(define-public slicer-grayscalefillholeimagefilter-5.12
+  (make-slicer-module-5.12 "GrayscaleFillHoleImageFilter" "CLI"))
+
+(define-public slicer-grayscalegrindpeakimagefilter-5.12
+  (make-slicer-module-5.12 "GrayscaleGrindPeakImageFilter" "CLI"))
+
+(define-public slicer-grayscalemodelmaker-5.12
+  (make-slicer-module-5.12 "GrayscaleModelMaker" "CLI"))
+
+(define-public slicer-histogrammatching-5.12
+  (make-slicer-module-5.12 "HistogramMatching" "CLI"))
+
+(define-public slicer-imagelabelcombine-5.12
+  (make-slicer-module-5.12 "ImageLabelCombine" "CLI"))
+
+(define-public slicer-labelmapsmoothing-5.12
+  (make-slicer-module-5.12 "LabelMapSmoothing" "CLI"))
+
+(define-public slicer-maskscalarvolume-5.12
+  (make-slicer-module-5.12 "MaskScalarVolume" "CLI"))
+
+(define-public slicer-medianimagefilter-5.12
+  (make-slicer-module-5.12 "MedianImageFilter" "CLI"))
+
+(define-public slicer-mergemodels-5.12
+  (make-slicer-module-5.12 "MergeModels" "CLI"))
+
+(define-public slicer-modelmaker-5.12
+  (make-slicer-module-5.12 "ModelMaker" "CLI"))
+
+(define-public slicer-modeltolabelmap-5.12
+  (make-slicer-module-5.12 "ModelToLabelMap" "CLI"))
+
+(define-public slicer-multiplyscalarvolumes-5.12
+  (make-slicer-module-5.12 "MultiplyScalarVolumes" "CLI"))
+
+(define-public slicer-n4itkbiasfieldcorrection-5.12
+  (make-slicer-module-5.12 "N4ITKBiasFieldCorrection" "CLI"))
+
+(define-public slicer-orientscalarvolume-5.12
+  (make-slicer-module-5.12 "OrientScalarVolume" "CLI"))
+
+(define-public slicer-probevolumewithmodel-5.12
+  (make-slicer-module-5.12 "ProbeVolumeWithModel" "CLI"))
+
+(define-public slicer-resampledtivolume-5.12
+  (make-slicer-module-5.12 "ResampleDTIVolume" "CLI"))
+
+(define-public slicer-resamplescalarvectordwivolume-5.12
+  (make-slicer-module-5.12 "ResampleScalarVectorDWIVolume" "CLI"))
+
+(define-public slicer-robuststatisticssegmenter-5.12
+  (make-slicer-module-5.12 "RobustStatisticsSegmenter" "CLI"))
+
+(define-public slicer-simpleregiongrowingsegmentation-5.12
+  (make-slicer-module-5.12 "SimpleRegionGrowingSegmentation" "CLI"))
+
+(define-public slicer-subtractscalarvolumes-5.12
+  (make-slicer-module-5.12 "SubtractScalarVolumes" "CLI"))
+
+(define-public slicer-thresholdscalarvolume-5.12
+  (make-slicer-module-5.12 "ThresholdScalarVolume" "CLI"))
+
+(define-public slicer-votingbinaryholefillingimagefilter-5.12
+  (make-slicer-module-5.12 "VotingBinaryHoleFillingImageFilter" "CLI"))
+
+(define-public slicer-createdicomseries-5.12
+  (make-slicer-module-5.12 "CreateDICOMSeries" "CLI"))
+
+(define-public slicer-petstandarduptakevaluecomputation-5.12
+  (make-slicer-module-5.12 "PETStandardUptakeValueComputation" "CLI"))
+
+(define-public slicer-fiducialregistration-5.12
+  (make-slicer-module-5.12 "FiducialRegistration" "CLI"))
+
+(define-public slicer-resamplescalarvolume-5.12
+  (make-slicer-module-5.12 "ResampleScalarVolume" "CLI"))
+
+(define-public slicer-cropvolume-5.12
+  (make-slicer-module-5.12 "CropVolume" "Loadable"
+   ;; Crops with interpolation through the ResampleScalarVectorDWIVolume CLI.
+   #:dependencies (list slicer-markups-5.12 slicer-volumes-5.12
+                        slicer-resamplescalarvectordwivolume-5.12)))
+
 (define-public slicer-cropvolumesequence-5.12
   (make-slicer-module-5.12 "CropVolumeSequence" "Scripted"))
 
@@ -719,7 +831,43 @@ visualization and medical image computing.")
         slicer-reformat-5.12
         slicer-viewcontrollers-5.12
         slicer-volumes-5.12
-        slicer-volumerendering-5.12))
+        slicer-volumerendering-5.12
+        slicer-cropvolume-5.12))
+
+(define %slicer-5.12-cli-modules
+  (list slicer-addscalarvolumes-5.12
+        slicer-castscalarvolume-5.12
+        slicer-checkerboardfilter-5.12
+        slicer-curvatureanisotropicdiffusion-5.12
+        slicer-extractskeleton-5.12
+        slicer-gaussianblurimagefilter-5.12
+        slicer-gradientanisotropicdiffusion-5.12
+        slicer-grayscalefillholeimagefilter-5.12
+        slicer-grayscalegrindpeakimagefilter-5.12
+        slicer-grayscalemodelmaker-5.12
+        slicer-histogrammatching-5.12
+        slicer-imagelabelcombine-5.12
+        slicer-labelmapsmoothing-5.12
+        slicer-maskscalarvolume-5.12
+        slicer-medianimagefilter-5.12
+        slicer-mergemodels-5.12
+        slicer-modelmaker-5.12
+        slicer-modeltolabelmap-5.12
+        slicer-multiplyscalarvolumes-5.12
+        slicer-n4itkbiasfieldcorrection-5.12
+        slicer-orientscalarvolume-5.12
+        slicer-probevolumewithmodel-5.12
+        slicer-resampledtivolume-5.12
+        slicer-resamplescalarvectordwivolume-5.12
+        slicer-robuststatisticssegmenter-5.12
+        slicer-simpleregiongrowingsegmentation-5.12
+        slicer-subtractscalarvolumes-5.12
+        slicer-thresholdscalarvolume-5.12
+        slicer-votingbinaryholefillingimagefilter-5.12
+        slicer-createdicomseries-5.12
+        slicer-petstandarduptakevaluecomputation-5.12
+        slicer-fiducialregistration-5.12
+        slicer-resamplescalarvolume-5.12))
 
 (define %slicer-5.12-scripted-modules
   (list slicer-cropvolumesequence-5.12
@@ -755,11 +903,13 @@ visualization and medical image computing.")
                    python-requests python-pydicom-3 python-pip
                    python-scipy)
              %slicer-5.12-loadable-modules
-             %slicer-5.12-scripted-modules))
-    (synopsis "3D Slicer 5.12 with all loadable and scripted modules")
+             %slicer-5.12-scripted-modules
+             %slicer-5.12-cli-modules))
+    (synopsis "3D Slicer 5.12 with all loadable, scripted and CLI modules")
     (description
      "Meta-package that installs 3D Slicer 5.12 together with all its
-loadable and scripted module packages and the Python packages Slicer bundles.")
+loadable, scripted and CLI module packages and the Python packages Slicer
+bundles.")
     (home-page (package-home-page slicer-5.12))
     (license (package-license slicer-5.12))))
 
