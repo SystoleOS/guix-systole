@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sat, 12 Dec 2026 19:50:41 +0100
+Subject: [PATCH] ENH: Use the SOFA located by SOFA_ROOT when set
+
+SofaEnvironment locates SOFA relative to the extension, in its install
+tree or in the superbuild tree, and overwrites SOFA_ROOT accordingly.  A
+SOFA installed separately from the extension, e.g. by a package manager,
+which sets SOFA_ROOT, could therefore not be used.
+
+When SOFA_ROOT is set and contains SOFA plugins, use it and add the
+Python packages of its plugins to the path.
+---
+ SlicerSofa/SofaEnvironment/__init__.py | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/SlicerSofa/SofaEnvironment/__init__.py b/SlicerSofa/SofaEnvironment/__init__.py
+index bd2b19d..d92a8c8 100644
+--- a/SlicerSofa/SofaEnvironment/__init__.py
++++ b/SlicerSofa/SofaEnvironment/__init__.py
+@@ -13,7 +13,15 @@ plugins = ['ArticulatedSystemPlugin',
+            'SofaValidation',
+            'STLIB']
+ 
+-if platform.system() == "Windows":
++sofa_root = os.environ.get('SOFA_ROOT', '')
++
++if sofa_root and os.path.isdir(os.path.join(sofa_root, 'plugins')):
++    # SOFA installed separately from the extension (e.g. by a package manager)
++    # and located by SOFA_ROOT, set in the environment.
++    for plugin in plugins:
++        sys.path = [os.path.join(sofa_root, 'plugins', plugin, 'lib', 'python3', 'site-packages')] + sys.path
++
++elif platform.system() == "Windows":
+ 
+     if os.path.isdir(this_script_dir + '/../../../../plugins'): #Install-tree
+         os.environ['SOFA_ROOT'] = this_script_dir + '/../../../../'

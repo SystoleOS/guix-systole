@@ -63,6 +63,8 @@
                          (string-append systole-patches "/slicer-5.8")
                          (string-append systole-patches "/slicer-5.10")
                          (string-append systole-patches "/slicer-igt")
+                         (string-append systole-patches "/slicer-layerdm")
+                         (string-append systole-patches "/slicer-sofa")
                          (string-append systole-patches "/slicer-openigtlink")
                          (string-append systole-patches "/slicerexecutionmodel")
                          (string-append systole-patches "/openigtlinkio")
