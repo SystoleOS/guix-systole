@@ -17,6 +17,7 @@ A GNU Guix channel providing packages for medical image computing:
    :caption: Development
 
    architecture
+   forks
    slicer-packaging-notes
    slicer-preview
    testing

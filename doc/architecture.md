@@ -228,15 +228,19 @@ patches above.
 
 ## Patch workflow
 
-Patches are git commits on named branches of a Slicer fork checkout
-(conventionally the `wt` project `~/src/Slicer-Systole`, one worktree per
-branch):
+Patches are git commits on named branches of the
+[SystoleOS Slicer fork](https://github.com/SystoleOS/Slicer)
+(conventionally checked out as the `wt` project `~/src/Slicer-Systole`, one
+worktree per branch); [forks.md](forks.md) describes the conventions shared
+by all the SystoleOS forks:
 
-- Base branches: `guix-systole-slicer-5.8` (forked at upstream commit
-  `11eaf62e5a70b828021ff8beebbdd14d10d4f51c`) and
-  `guix-systole-slicer-5.10` (forked at
-  `a2b6d082be04274a849884fbb1e85634a9df90fb`).
-- Per-module branches: `guix-systole-<name>-module-<x.y.z>` (loadable)
+- Base branches: `Systole-patches-5.8.1` (on upstream `v5.8.1`,
+  `11eaf62e5a70b828021ff8beebbdd14d10d4f51c`),
+  `Systole-patches-5.10.0` (on `v5.10.0`,
+  `a2b6d082be04274a849884fbb1e85634a9df90fb`) and
+  `Systole-patches-5.12.4` plus `Systole-patches-5.12.4-runtime` (on
+  `v5.12.4`).
+- Per-module branches of 5.8 and 5.10: `guix-systole-<name>-module-<x.y.z>` (loadable)
   and `guix-systole-<name>-scripted-module-<x.y.z>` (scripted), each
   containing only that module's standalone-build commits on top of the
   base commit.
@@ -286,8 +290,8 @@ factory code, `slicerexecutionmodel`, and the library stack
 
 Bumping to a new Slicer version therefore means:
 
-1. Fork a new base branch `guix-systole-slicer-<new>` in
-   Slicer-Systole at the upstream release commit and rebase/port the
+1. Fork a new base branch `Systole-patches-<new>` in
+   Slicer-Systole at the upstream release tag and rebase/port the
    base patch series; regenerate into `patches/slicer-<new>/`.
 2. Register the new patch directory in `%patch-path`
    (`systole/systole/packages.scm`) — needed for the base package's
