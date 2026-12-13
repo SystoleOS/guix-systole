@@ -18,6 +18,7 @@ A GNU Guix channel providing packages for medical image computing:
 
    architecture
    slicer-packaging-notes
+   slicer-preview
    testing
    vm-testing
    contributing

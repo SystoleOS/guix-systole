@@ -35,3 +35,6 @@ result-*
 .aider*
 cisstLog.txt
 deployment.scm
+
+# Work directory of scripts/slicer-preview-update
+/.slicer-preview/

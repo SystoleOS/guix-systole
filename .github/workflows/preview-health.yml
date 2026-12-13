@@ -1,0 +1,108 @@
+name: "Slicer Preview Health"
+
+# Daily report on the slicer-preview update.  The build hub runs
+# scripts/slicer-preview-update every day at 18:00 (ivs-infrastructure
+# ADR-0016): it rebases the Slicer patch series onto Slicer main, builds
+# and smoke-tests slicer-preview, and pushes the result to the `preview'
+# branch.  It publishes its status as slicer-preview-status.json next to
+# the substitutes (with the 06:00 relay push).  This workflow reads it:
+#
+#   updated / unchanged             -> healthy (closes the issue)
+#   conflict / build-failed /
+#   test-failed / error             -> an issue labelled `slicer-preview`
+#                                      says which patch or build broke
+#   missing or older than 36 hours  -> the job itself is not running
+#
+# The Slicer main dependency pins that differ from 5.12, and the Python
+# errors Slicer reported in the smoke test, are listed in every report.  Cheap: one HTTP request, no Guix.  Scheduled workflows
+# run on the default branch only.
+
+on:
+  schedule:
+    - cron: '30 8 * * *'   # after the 06:00 UTC relay push on the hub
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: preview-health
+  cancel-in-progress: false
+
+jobs:
+  health:
+    name: slicer-preview update status
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      STATUS_URL: https://substitutes.systoleos.io/slicer-preview-status.json
+      MAX_AGE_HOURS: '36'
+      GH_TOKEN: ${{ github.token }}
+      LABEL: slicer-preview
+    steps:
+      - name: Read the status of the last update
+        id: check
+        run: |
+          set +e
+          curl -sf --max-time 60 "$STATUS_URL" -o status.json
+          python3 - <<'EOF' > report.md
+          import datetime, json, os, sys
+          try:
+              s = json.load(open("status.json"))
+          except Exception:
+              print("No slicer-preview status at", os.environ["STATUS_URL"],
+                    "(the update job has never published one?)")
+              open(os.environ["GITHUB_OUTPUT"], "a").write("healthy=false\n")
+              sys.exit(0)
+          age = (datetime.datetime.now(datetime.timezone.utc)
+                 - datetime.datetime.fromisoformat(s["time"])).total_seconds() / 3600
+          healthy = s["result"] in ("updated", "unchanged") and age <= float(os.environ["MAX_AGE_HOURS"])
+          print(f"**{s['result']}** at {s['time']} ({age:.0f} h ago)\n")
+          if s.get("detail"):
+              print(s["detail"] + "\n")
+          if s.get("slicer"):
+              print(f"Slicer main: https://github.com/Slicer/Slicer/commit/{s['slicer']}"
+                    + (f" (`{s['version']}`)" if s.get("version") else "") + "\n")
+          if age > float(os.environ["MAX_AGE_HOURS"]):
+              print("The status is stale: the update job or the relay push is not running.\n")
+          deps = s.get("dependencies") or []
+          if deps:
+              print("Dependency pins of Slicer main that differ from 5.12 (slicer-preview"
+                    " still builds against the 5.12 stack):\n")
+              print("| Project | v5.12.4 | main |\n|---|---|---|")
+              for d in deps:
+                  print(f"| {d['project']} | {d.get('v5.12.4', '')} | {d.get('main', '')} |")
+          errors = s.get("errors") or []
+          if errors:
+              print("\nPython errors at startup (reported, not failing the update):\n")
+              for e in errors:
+                  print(f"- `{e}`")
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"healthy={'true' if healthy else 'false'}\n")
+          EOF
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or update the issue
+        if: steps.check.outputs.healthy != 'true'
+        run: |
+          gh label create "$LABEL" --color D93F0B \
+            --description "The daily slicer-preview update failed" 2>/dev/null || true
+          printf '\nRun: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> report.md
+          n=$(gh issue list --label "$LABEL" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --body-file report.md
+          else
+            gh issue create --title "The daily slicer-preview update failed" \
+              --label "$LABEL" --body-file report.md
+          fi
+
+      - name: Close the issue when healthy
+        if: steps.check.outputs.healthy == 'true'
+        run: |
+          for n in $(gh issue list --label "$LABEL" --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "slicer-preview updates again ($(date -u +%F)): ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          done
+
+      - name: Fail the run when unhealthy
+        if: steps.check.outputs.healthy != 'true'
+        run: exit 1

@@ -1,0 +1,185 @@
+#!/usr/bin/env bash
+# slicer-preview-update — move slicer-preview to the newest Slicer main.
+#
+#   scripts/slicer-preview-update [--push] [--status FILE] [--work DIR]
+#
+# Run from a checkout of guix-systole (the build hub runs it daily, see the
+# slicer-preview ADR of ivs-infrastructure; anyone can run it without --push
+# to try an update locally).  It:
+#
+#  1. brings the `preview' branch up to date with `main' (a merge, so that
+#     `guix pull' on the preview branch always moves forward);
+#  2. rebases the Systole-patches-preview branch of the SystoleOS Slicer fork
+#     onto the newest Slicer main (stops and reports on a conflict);
+#  3. regenerates patches/slicer-preview/ from it and rewrites the pin of
+#     (systole packages slicer-preview): commit, version, hash;
+#  4. builds slicer-preview with the pinned channels (channels-lock.scm) and
+#     runs tests/slicer/smoke-test.py in it, headless;
+#  5. commits the update to `preview', signed, and with --push pushes it and
+#     the rebased fork branch.
+#
+# Nothing is pushed unless every step passes.  The status (JSON) is written
+# to --status FILE: {"result": "updated"|"unchanged"|"conflict"|"build-failed"
+# |"test-failed"|"error", "slicer": commit, ...}, and the dependency pins of
+# Slicer main that differ from those of v5.12.4 are listed in it, so a reader
+# knows when the 5.12 stack needs to move.  Python errors Slicer reports in
+# the smoke test without failing it (typically a dependency of the 5.12 stack
+# that Slicer main has outgrown) are listed in it as "errors".
+#
+# Environment: SLICER_PREVIEW_SIGNING_KEY (key to sign commits with; default:
+# git's user.signingkey), GUIX (default: guix).
+
+set -euo pipefail
+
+push=false status=/dev/null work=
+while [ $# -gt 0 ]; do
+  case $1 in
+    --push) push=true ;;
+    --status) status=$2; shift ;;
+    --work) work=$2; shift ;;
+    -h|--help) sed -n '2,/^$/s/^# \{0,1\}//p' "$0"; exit 0 ;;
+    *) echo "unknown argument: $1" >&2; exit 2 ;;
+  esac
+  shift
+done
+
+repo=$(git rev-parse --show-toplevel)
+cd "$repo"
+work=${work:-$repo/.slicer-preview}
+mkdir -p "$work"
+GUIX=${GUIX:-guix}
+module=systole/systole/packages/slicer-preview.scm
+patchdir=systole/systole/packages/patches/slicer-preview
+fork=https://github.com/SystoleOS/Slicer
+fork_push=git@github.com:SystoleOS/Slicer.git
+upstream=https://github.com/Slicer/Slicer
+branch=Systole-patches-preview
+sign=(-S${SLICER_PREVIEW_SIGNING_KEY:+$SLICER_PREVIEW_SIGNING_KEY})
+
+result=error detail= slicer_commit= version= deps="[]" errors="[]"
+report() {
+  python3 - "$status" "$result" "$detail" "$slicer_commit" "$version" "$deps" "$errors" <<'EOF'
+import json, sys, datetime
+path, result, detail, commit, version, deps, errors = sys.argv[1:]
+json.dump({"result": result, "detail": detail, "slicer": commit,
+           "version": version, "dependencies": json.loads(deps),
+           "errors": json.loads(errors),
+           "time": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")},
+          open(path, "w"), indent=2)
+EOF
+  echo "slicer-preview-update: $result${detail:+ — $detail}" >&2
+}
+trap 'report' EXIT
+fail() { result=$1; detail=$2; exit 1; }
+
+# 1. The preview branch, up to date with main.
+git fetch -q origin main preview 2>/dev/null || git fetch -q origin main
+if git rev-parse -q --verify refs/remotes/origin/preview >/dev/null; then
+  git checkout -q -B preview refs/remotes/origin/preview
+  # Only the pin and the patch series differ from main; they are rewritten
+  # below anyway, so main's version of any conflicting hunk is fine.
+  git merge -q "${sign[@]}" --no-edit -X theirs refs/remotes/origin/main \
+    -m "Merge branch 'main' into preview" || fail error "merging main into preview failed"
+else
+  git checkout -q -B preview refs/remotes/origin/main
+fi
+
+# 2. The patch series, rebased onto the newest Slicer main.
+S=$work/Slicer.git
+[ -d "$S" ] || git clone -q --bare --filter=blob:none "$fork" "$S"
+git -C "$S" fetch -q --filter=blob:none "$fork" "+refs/heads/$branch:refs/heads/$branch"
+git -C "$S" fetch -q --filter=blob:none "$upstream" "+refs/heads/main:refs/upstream/main" "+refs/tags/v5.12.4:refs/tags/v5.12.4"
+main=$(git -C "$S" rev-parse refs/upstream/main)
+slicer_commit=$main
+pinned=$(sed -n 's/^(define %slicer-preview-commit "\([0-9a-f]*\)")$/\1/p' "$module")
+old_tip=$(git -C "$S" rev-parse "refs/heads/$branch")
+old_base=$(git -C "$S" merge-base "$old_tip" refs/upstream/main)
+
+W=$work/rebase
+git -C "$S" worktree prune
+[ -d "$W" ] && git -C "$S" worktree remove --force "$W"
+git -C "$S" worktree add -q --detach "$W" "refs/heads/$branch"
+export GIT_COMMITTER_NAME=${GIT_COMMITTER_NAME:-"$(git config user.name)"}
+export GIT_COMMITTER_EMAIL=${GIT_COMMITTER_EMAIL:-"$(git config user.email)"}
+if ! git -C "$W" rebase -q --onto "$main" "$old_base" 2>"$work/rebase.log"; then
+  stop=$(git -C "$W" log -1 --format=%s REBASE_HEAD 2>/dev/null || echo "?")
+  files=$(git -C "$W" diff --name-only --diff-filter=U | tr '\n' ' ')
+  git -C "$W" rebase --abort || true
+  fail conflict "patch \"$stop\" no longer applies to Slicer main $main ($files)"
+fi
+rebased=$(git -C "$W" rev-parse HEAD)
+
+# Dependency pins of main that differ from v5.12.4 (informational).
+deps=$(git -C "$S" diff v5.12.4 "$main" -- 'SuperBuild/External_*.cmake' | python3 -c '
+import json, re, sys
+pins, cur = {}, None
+for line in sys.stdin:
+    m = re.match(r"diff --git a/SuperBuild/External_(\S+)\.cmake", line)
+    if m: cur = m.group(1); continue
+    m = re.match(r"([-+])\s*\"([0-9a-f]{40})\"", line) or re.match(r"([-+])\s*set\(_git_tag \"([0-9a-f]{40})\"", line)
+    if cur and m:
+        pins.setdefault(cur, {})["v5.12.4" if m.group(1) == "-" else "main"] = m.group(2)[:10]
+print(json.dumps([dict(project=k, **v) for k, v in sorted(pins.items())]))')
+
+if [ "$main" = "$pinned" ] &&
+   [ "$(git rev-parse HEAD)" = "$(git rev-parse -q --verify refs/remotes/origin/preview || true)" ]; then
+  result=unchanged; detail="Slicer main is still $main"; exit 0
+fi
+
+# 3. Patch series, pin.
+git rm -q -r --ignore-unmatch "$patchdir"
+mkdir -p "$patchdir"
+git -C "$W" format-patch -q --zero-commit --no-signature -o "$repo/$patchdir" "$main..$rebased"
+git -C "$W" checkout -q --detach "$main"
+major=$(sed -n 's/^ *set(Slicer_VERSION_MAJOR "\([0-9]*\)")$/\1/p' "$W/CMakeLists.txt" | head -1)
+minor=$(sed -n 's/^ *set(Slicer_VERSION_MINOR "\([0-9]*\)")$/\1/p' "$W/CMakeLists.txt" | head -1)
+patch=$(sed -n 's/^ *set(Slicer_VERSION_PATCH "\([0-9]*\)")$/\1/p' "$W/CMakeLists.txt" | head -1)
+date=$(git -C "$S" log -1 --format=%cs "$main")
+version="$major.$minor.${patch:-0}+$date"
+hash=$($GUIX hash -x --serializer=nar "$W")
+sed -i -e "s|^(define %slicer-preview-commit \"[0-9a-f]*\")\$|(define %slicer-preview-commit \"$main\")|" \
+       -e "s|^(define %slicer-preview-version \"[^\"]*\")\$|(define %slicer-preview-version \"$version\")|" \
+       -e "s|^  (base32 \"[0-9a-z]*\"))\$|  (base32 \"$hash\"))|" "$module"
+grep -q "\"$main\"" "$module" && grep -q "\"$hash\"" "$module" || fail error "could not rewrite the pin in $module"
+git add "$module" "$patchdir"
+
+# 4. Build and test.
+G=($GUIX time-machine -C channels-lock.scm --)
+if ! "${G[@]}" build -L "$repo/systole" --no-grafts slicer-all-preview >/dev/null 2>"$work/build.log"; then
+  fail build-failed "$(grep -m1 -o 'build of /gnu/store/[^ ]*\.drv failed' "$work/build.log" || tail -1 "$work/build.log")"
+fi
+home=$(mktemp -d)
+if ! "${G[@]}" shell -L "$repo/systole" --no-grafts --pure slicer-all-preview coreutils -- \
+     env HOME="$home" QT_QPA_PLATFORM=offscreen \
+     timeout 600 Slicer --no-splash --python-script "$repo/tests/slicer/smoke-test.py" \
+     >"$work/smoke.log" 2>&1; then
+  rm -rf "$home"
+  fail test-failed "$(grep -m3 '^SMOKE FAIL' "$work/smoke.log" | tr '\n' ' ' || tail -1 "$work/smoke.log")"
+fi
+rm -rf "$home"
+# The exception line ending each Python traceback of the log.
+errors=$(python3 - "$work/smoke.log" <<'EOF'
+import json, sys
+errors, in_traceback = [], False
+for line in open(sys.argv[1], errors="replace"):
+    line = line.rstrip("\n")
+    if line.startswith("Traceback (most recent call last):"):
+        in_traceback = True
+    elif in_traceback and line and not line[0].isspace():
+        errors.append(line)
+        in_traceback = False
+print(json.dumps(sorted(set(errors))))
+EOF
+)
+
+# 5. Commit and publish (nothing to commit when only main moved).
+git diff --cached --quiet || git commit -q "${sign[@]}" -m "[ENH][packages/slicer-preview] Update to Slicer main of $date" \
+  -m "Slicer main $main, with the patch series rebased onto it (branch $branch of the SystoleOS Slicer fork, $rebased).  Built and smoke-tested by scripts/slicer-preview-update."
+if $push; then
+  # The channel first: the vendored series is what users build; the fork
+  # branch is where it is maintained.
+  git push -q origin preview
+  [ "$rebased" = "$old_tip" ] ||
+    git -C "$S" push -q --force-with-lease="refs/heads/$branch:$old_tip" "$fork_push" "$rebased:refs/heads/$branch"
+fi
+result=updated; detail="Slicer main $main as $version"
