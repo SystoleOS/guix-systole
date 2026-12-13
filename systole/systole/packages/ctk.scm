@@ -84,9 +84,6 @@
              "-DCTK_BUILD_QTDESIGNER_PLUGINS:BOOL=ON"
              ;; "-DCTK_BUILD_QTDESIGNER_PLUGINS:BOOL=${Slicer_BUILD_QT_DESIGNER_PLUGINS}"
              ;; "-DCTK_INSTALL_QTPLUGIN_DIR:STRING=${Slicer_INSTALL_QtPlugins_DIR}"
-             ;; -------------------------- CTKdata flags --------------------------
-             ;; NOTE: Testing should be reviewed and added at some point
-             "-DCTK_ENABLE_CTKDATA:BOOL=OFF" ;CTKData is only needed for testing
              ;; ---------------------------- VTK flags ----------------------------
              "-DCTK_USE_SYSTEM_VTK:BOOL=ON"
              ;; ---------------------------- ITK flags ----------------------------
@@ -102,7 +99,6 @@
              "-DCTK_LIB_Visualization/VTK/Widgets_USE_TRANSFER_FUNCTION_CHARTS:BOOL=ON"  ; -> Needs GuiSupportQT
              "-DCTK_LIB_ImageProcessing/ITK/Core:BOOL=ON"                                ; /
              "-DCTK_LIB_PluginFramework:BOOL=OFF"
-             "-DCTK_PLUGIN_org.commontk.eventbus:BOOL=OFF"
              ;; ---------------------- PythonQt wrapping ----------------------
              "-DCTK_LIB_Scripting/Python/Core:BOOL=OFF"
              "-DCTK_LIB_Scripting/Python/Core_PYTHONQT_USE_VTK:BOOL=OFF"
@@ -227,8 +223,6 @@ as 3D Slicer.")
               "-DBUILD_TESTING:BOOL=OFF"
               "-DCTK_INSTALL_LIB_DIR=lib"
               "-DCTK_BUILD_QTDESIGNER_PLUGINS:BOOL=ON"
-              ;; -------------------------- CTKdata flags --------------------------
-              "-DCTK_ENABLE_CTKDATA:BOOL=OFF"
               ;; ---------------------------- VTK flags ----------------------------
               "-DCTK_USE_SYSTEM_VTK:BOOL=ON"
               ;; ---------------------------- ITK flags ----------------------------
@@ -244,7 +238,6 @@ as 3D Slicer.")
               "-DCTK_LIB_Visualization/VTK/Widgets_USE_TRANSFER_FUNCTION_CHARTS:BOOL=ON"
               "-DCTK_LIB_ImageProcessing/ITK/Core:BOOL=ON"
               "-DCTK_LIB_PluginFramework:BOOL=OFF"
-              "-DCTK_PLUGIN_org.commontk.eventbus:BOOL=OFF"
               ;; ---------------------- PythonQt wrapping — ON ---------------------
               "-DCTK_LIB_Scripting/Python/Core:BOOL=ON"
               ;; VTK bridge ON: ctkVTKPythonQtWrapperFactory is required by Slicer
