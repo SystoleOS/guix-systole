@@ -243,12 +243,37 @@
     (source
      (origin
        (inherit (package-source slicerexecutionmodel))
-       (patches (remove (lambda (patch)
-                          (string-contains (if (string? patch)
-                                               patch
-                                               (local-file-name patch))
-                                           "0003-comp-re-enable-itk-io-factory"))
-                        (origin-patches (package-source slicerexecutionmodel))))))
+       (patches
+        (append
+         (remove (lambda (patch)
+                   (string-contains (if (string? patch)
+                                        patch
+                                        (local-file-name patch))
+                                    "0003-comp-re-enable-itk-io-factory"))
+                 (origin-patches (package-source slicerexecutionmodel)))
+         ;; Command-line modules of projects built against the installed
+         ;; SlicerExecutionModel need the SEMMacroBuildCLI defaults.
+         (search-patches
+          "0004-COMP-Set-the-SEMMacroBuildCLI-defaults-in-the-instal.patch")))))
+    (arguments
+     ;; ARGUMENTS is the inherited value, evaluated for this package, so that
+     ;; its (this-package-input "itk-slicer") is the ITK of this package;
+     ;; (package-arguments slicerexecutionmodel) would capture the ITK of
+     ;; slicerexecutionmodel.
+     (substitute-keyword-arguments arguments
+       ((#:configure-flags flags)
+        ;; Install command-line modules where Slicer looks for them, as
+        ;; SuperBuild/External_SlicerExecutionModel.cmake does.
+        #~(append #$flags
+                  (list (string-append
+                         "-DSlicerExecutionModel_DEFAULT_CLI_INSTALL_"
+                         "RUNTIME_DESTINATION:STRING=lib/Slicer-5.12/cli-modules")
+                        (string-append
+                         "-DSlicerExecutionModel_DEFAULT_CLI_INSTALL_"
+                         "LIBRARY_DESTINATION:STRING=lib/Slicer-5.12/cli-modules")
+                        (string-append
+                         "-DSlicerExecutionModel_DEFAULT_CLI_INSTALL_"
+                         "ARCHIVE_DESTINATION:STRING=lib/Slicer-5.12/cli-modules"))))))
     (inputs (modify-inputs (package-inputs slicerexecutionmodel)
               (replace "itk-slicer" itk-slicer-5.4.6)))))
 

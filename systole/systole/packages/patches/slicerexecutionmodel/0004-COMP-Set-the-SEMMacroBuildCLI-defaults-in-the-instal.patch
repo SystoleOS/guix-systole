@@ -1,0 +1,71 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sun, 13 Dec 2026 11:31:44 +0100
+Subject: [PATCH] COMP: Set the SEMMacroBuildCLI defaults in the install-tree
+ config
+
+The install-tree SlicerExecutionModelConfig.cmake did not define the
+SlicerExecutionModel_DEFAULT_CLI_* variables that the build-tree one
+defines, so that SEMMacroBuildCLI used empty install destinations for
+command-line modules of projects built against an installed
+SlicerExecutionModel ("install FILES given no DESTINATION!") and no
+library wrapper source.
+
+Define them as the build-tree configuration does, with the library
+wrapper source pointing to its installed copy.
+---
+ SlicerExecutionModelInstallConfig.cmake.in | 44 ++++++++++++++++++++++
+ 1 file changed, 44 insertions(+)
+
+diff --git a/SlicerExecutionModelInstallConfig.cmake.in b/SlicerExecutionModelInstallConfig.cmake.in
+index e4342a3..7355004 100644
+--- a/SlicerExecutionModelInstallConfig.cmake.in
++++ b/SlicerExecutionModelInstallConfig.cmake.in
+@@ -46,3 +46,47 @@ set(SlicerExecutionModel_LIBRARIES ModuleDescriptionParser)
+ set(SlicerExecutionModel_LIBRARY_DIRS
+   "${_sem_dir}/ModuleDescriptionParser"
+   )
++
++# If not already defined, set the defaults used by SEMMacroBuildCLI.cmake, as
++# the build-tree configuration does.
++if(NOT DEFINED SlicerExecutionModel_DEFAULT_CLI_RUNTIME_OUTPUT_DIRECTORY)
++  set(SlicerExecutionModel_DEFAULT_CLI_RUNTIME_OUTPUT_DIRECTORY
++    "@SlicerExecutionModel_DEFAULT_CLI_RUNTIME_OUTPUT_DIRECTORY_CONFIG@")
++endif()
++if(NOT DEFINED SlicerExecutionModel_DEFAULT_CLI_LIBRARY_OUTPUT_DIRECTORY)
++  set(SlicerExecutionModel_DEFAULT_CLI_LIBRARY_OUTPUT_DIRECTORY
++    "@SlicerExecutionModel_DEFAULT_CLI_LIBRARY_OUTPUT_DIRECTORY_CONFIG@")
++endif()
++if(NOT DEFINED SlicerExecutionModel_DEFAULT_CLI_ARCHIVE_OUTPUT_DIRECTORY)
++  set(SlicerExecutionModel_DEFAULT_CLI_ARCHIVE_OUTPUT_DIRECTORY
++    "@SlicerExecutionModel_DEFAULT_CLI_ARCHIVE_OUTPUT_DIRECTORY_CONFIG@")
++endif()
++if(NOT DEFINED SlicerExecutionModel_DEFAULT_CLI_INSTALL_RUNTIME_DESTINATION)
++  set(SlicerExecutionModel_DEFAULT_CLI_INSTALL_RUNTIME_DESTINATION
++    "@SlicerExecutionModel_DEFAULT_CLI_INSTALL_RUNTIME_DESTINATION_CONFIG@")
++endif()
++if(NOT DEFINED SlicerExecutionModel_DEFAULT_CLI_INSTALL_LIBRARY_DESTINATION)
++  set(SlicerExecutionModel_DEFAULT_CLI_INSTALL_LIBRARY_DESTINATION
++    "@SlicerExecutionModel_DEFAULT_CLI_INSTALL_LIBRARY_DESTINATION_CONFIG@")
++endif()
++if(NOT DEFINED SlicerExecutionModel_DEFAULT_CLI_INSTALL_ARCHIVE_DESTINATION)
++  set(SlicerExecutionModel_DEFAULT_CLI_INSTALL_ARCHIVE_DESTINATION
++    "@SlicerExecutionModel_DEFAULT_CLI_INSTALL_ARCHIVE_DESTINATION_CONFIG@")
++endif()
++if(NOT DEFINED SlicerExecutionModel_DEFAULT_CLI_EXECUTABLE_LINK_FLAGS)
++  set(SlicerExecutionModel_DEFAULT_CLI_EXECUTABLE_LINK_FLAGS
++    "@SlicerExecutionModel_DEFAULT_CLI_EXECUTABLE_LINK_FLAGS@")
++endif()
++if(NOT DEFINED SlicerExecutionModel_DEFAULT_CLI_LIBRARY_LINK_FLAGS)
++  set(SlicerExecutionModel_DEFAULT_CLI_LIBRARY_LINK_FLAGS
++    "@SlicerExecutionModel_DEFAULT_CLI_LIBRARY_LINK_FLAGS@")
++endif()
++if(NOT DEFINED SlicerExecutionModel_DEFAULT_CLI_LIBRARY_WRAPPER_CXX)
++  # The installed copy, not the source file the build tree refers to.
++  set(SlicerExecutionModel_DEFAULT_CLI_LIBRARY_WRAPPER_CXX
++    "${_sem_dir}/CMake/SEMCommandLineLibraryWrapper.cxx")
++endif()
++if(NOT DEFINED SlicerExecutionModel_DEFAULT_CLI_TARGETS_FOLDER_PREFIX)
++  set(SlicerExecutionModel_DEFAULT_CLI_TARGETS_FOLDER_PREFIX
++    "@SlicerExecutionModel_DEFAULT_CLI_TARGETS_FOLDER_PREFIX_CONFIG@")
++endif()
