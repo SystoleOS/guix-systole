@@ -22,14 +22,13 @@
 ;;; Facade module for the Slicer package stack.  The actual definitions
 ;;; live in per-concern modules:
 ;;;
-;;;   (systole packages slicer-factory)  shared build infrastructure:
-;;;       slicerexecutionmodel and the loadable/scripted/CLI module
-;;;       factories, parameterized on the base Slicer package.
-;;;   (systole packages slicer-5-8)      everything Slicer 5.8.
-;;;   (systole packages slicer-5-10)     everything Slicer 5.10.
+;;;   (systole packages slicerexecutionmodel)  SlicerExecutionModel.
 ;;;   (systole packages slicer-5-12)     everything Slicer 5.12.
 ;;;   (systole packages slicer-preview)  slicer-preview, tracking upstream
 ;;;       main with the 5.12 patch series and dependency stack.
+;;;   (systole packages slicer-5-8), (systole packages slicer-5-10)
+;;;       the retired Slicer 5.8 and 5.10: deprecated aliases of the
+;;;       Slicer 5.12 packages.
 ;;;
 ;;; The per-version module names use "-5-8"/"-5-10" rather than
 ;;; "-5.8"/"-5.10": Guile's load-path search treats a dot in the last
@@ -37,10 +36,10 @@
 ;;; ".scm", so dotted module names can never be autoloaded.
 ;;;
 ;;; This module re-exports every public binding from all of these so that
-;;; existing users -- `guix install -L … slicer-5.8`, other channel
+;;; existing users -- `guix install -L … slicer-5.12`, other channel
 ;;; modules with #:use-module (systole packages slicer), and
 ;;; `(@ (systole packages slicer) …)` references -- keep working
-;;; unchanged.  Adding a public binding to any of the three modules
+;;; unchanged.  Adding a public binding to any of these modules
 ;;; automatically re-exports it here.
 ;;;
 ;;; Code:
@@ -49,7 +48,7 @@
   (let ((interface (module-public-interface (current-module))))
     (for-each (lambda (name)
                 (module-use! interface (resolve-interface name)))
-              '((systole packages slicer-factory)
+              '((systole packages slicerexecutionmodel)
                 (systole packages slicer-5-8)
                 (systole packages slicer-5-10)
                 (systole packages slicer-5-12)

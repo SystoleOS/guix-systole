@@ -28,9 +28,9 @@ Every fork follows the same layout:
   vendored files to that commit with `patch -p1` gives the same tree as the
   branch.
 - **One branch per series.**  When packages apply different patches to the
-  same upstream commit, each gets its own branch, as
-  `guix-systole-<module>-{module,scripted-module,cli}-<version>` for the
-  standalone module packages of Slicer 5.8 and 5.10.
+  same upstream commit, each gets its own branch, named after the package
+  or series (`Systole-patches-5.12.4` and `Systole-patches-5.12.4-runtime`
+  in Slicer).
 - **Superseded branches move to `archive/<name>-<year>`** (a rename, so
   their history stays reachable) instead of being deleted or overwritten.
 
@@ -57,7 +57,7 @@ plain diffs with a free-text description (CTK `0004`/`0005`, vtkAddon
 
 | Fork | Upstream | Patch branches |
 |---|---|---|
-| [Slicer](https://github.com/SystoleOS/Slicer) | Slicer/Slicer | `Systole-patches-5.12.4`, `Systole-patches-5.12.4-runtime`, `Systole-patches-preview` (rebased onto Slicer main daily, see `slicer-preview.md`), `Systole-patches-5.10.0`, `Systole-patches-5.8.1`, module branches of 5.8/5.10 |
+| [Slicer](https://github.com/SystoleOS/Slicer) | Slicer/Slicer | `Systole-patches-5.12.4`, `Systole-patches-5.12.4-runtime`, `Systole-patches-preview` (rebased onto Slicer main daily, see `slicer-preview.md`) |
 | [CTK](https://github.com/SystoleOS/CTK) | commontk/CTK | `Systole-patches-5.8`, `-5.10`, `-5.12` |
 | [vtkAddon](https://github.com/SystoleOS/vtkAddon) | Slicer/vtkAddon | `Systole-patches-5.8`, `-5.10`, `-5.12` |
 | [SlicerExecutionModel](https://github.com/SystoleOS/SlicerExecutionModel) | Slicer/SlicerExecutionModel | `Systole-patches-5.8`, `-5.10`, `-5.12` |

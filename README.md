@@ -70,10 +70,9 @@ guix weather -m manifest.scm                  # substitute coverage
   - **Preview: `slicer-preview`** — tracks Slicer main (5.13 development) on
     the 5.12 dependency stack; application only, no per-module packages.
     Maintained, but expect breakage.
-  - **Frozen: 5.8 and 5.10** (`slicer-5.8`/`slicer-all-5.8`,
-    `slicer-5.10`/`slicer-all-5.10`) — kept so existing profiles keep
-    evaluating, but they receive no updates or fixes (including the
-    single-ITK/single-MPI fixes applied to 5.12). Move to 5.12.
+  - **Retired: 5.8 and 5.10** — their package names (`slicer-5.8`,
+    `slicer-all-5.10`, ...) are deprecated aliases of the 5.12 packages,
+    to be removed in a later release. Move to the 5.12 names.
 - **VTK / ITK** (`vtk-slicer`, `vtkaddon`, `itk-slicer`) — visualization
   and image processing, Slicer variants
 - **CTK** (`ctk`, `ctkapplauncher`) — Common Toolkit for biomedical

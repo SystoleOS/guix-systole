@@ -1,3 +1,12 @@
+# Slicer packaging notes (retired 5.8/5.10 stacks)
+
+> These notes record how the Slicer 5.8 and 5.10 stacks were packaged,
+> module by module with `slicer-factory.scm`.  Those stacks are retired
+> (their package names are deprecated aliases of the 5.12 packages) and
+> the notes are kept for their history.  For the current model see
+> [architecture.md](architecture.md) and
+> [slicer-development.md](slicer-development.md).
+
 
 # Table of Contents
 

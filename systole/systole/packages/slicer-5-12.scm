@@ -70,8 +70,7 @@
   #:use-module (systole packages teem)
   #:use-module (systole packages vtk)
   #:use-module (systole packages)
-  #:use-module ((systole packages slicer-factory)
-                #:select (slicerexecutionmodel))
+  #:use-module (systole packages slicerexecutionmodel)
   #:use-module (systole packages slicer-project)
   #:use-module (srfi srfi-1)
   )
@@ -132,7 +131,7 @@
 (define %slicer-5.12-hash (base32 "0696mlgfb8lp1igs22mi5aaaq9gb0z3am04ykh51i7ggrd6xa87c"))
 
 ;; SlicerExecutionModel built against the 5.12 stack's ITK.  The shared
-;; `slicerexecutionmodel' in (systole packages slicer-factory) is built
+;; `slicerexecutionmodel' in (systole packages slicerexecutionmodel) is built
 ;; against itk-slicer 5.4.0 (and through it vtk-slicer 9.2), so using it
 ;; here put a second ITK and a second VTK, with identical sonames, into the
 ;; same Slicer process.  Only ITK is swapped: SEM has no other stack input.

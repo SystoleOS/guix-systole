@@ -211,7 +211,7 @@ hash guix
 ```bash
 # Test building packages (channel root is the systole/ subdirectory)
 guix build -L systole vtk-slicer
-guix build -L systole slicer-5.8
+guix build -L systole slicer-5.12
 
 # Or build everything the channel publishes
 guix build -m manifest.scm

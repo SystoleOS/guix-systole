@@ -12,8 +12,8 @@
 #           package applies them, relative to systole/systole/packages/patches
 #           (comma-separated, globs allowed); "-" to skip that check
 #
-# Only the stacks under active development are listed: the Slicer 5.8 and
-# 5.10 stacks are frozen.
+# Only the stacks under active development are listed: Slicer 5.8 and 5.10
+# are retired.
 Slicer	Systole-patches-5.12.4-runtime	Slicer/Slicer	tag:v5.*	slicer-5.12/*.patch
 CTK	Systole-patches-5.12	commontk/CTK	default	ctk/0006-*,ctk/0002-*,ctk/0007-*,ctk/0008-*,ctk/0009-*
 vtkAddon	Systole-patches-5.12	Slicer/vtkAddon	default	0007-ENH-packages-vtk-use-CMAKE-GNUInstallDirs.patch

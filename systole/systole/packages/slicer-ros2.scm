@@ -90,7 +90,7 @@
                                "/lib/Slicer-5.12")
                 ;; vtkAddon 9.6's vtkWrapPython.cmake still reads the
                 ;; FindPythonLibs-era PYTHON_LIBRARY for the *Python.so
-                ;; wrappers' link line (see slicer-factory.scm).
+                ;; wrappers' link line.
                 (string-append "-DPYTHON_LIBRARY=" #$python
                                "/lib/libpython"
                                #$(version-major+minor

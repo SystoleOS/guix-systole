@@ -60,8 +60,6 @@
                          (string-append systole-patches "/ctk")
                          (string-append systole-patches "/igsio")
                          (string-append systole-patches "/qrestapi")
-                         (string-append systole-patches "/slicer-5.8")
-                         (string-append systole-patches "/slicer-5.10")
                          (string-append systole-patches "/slicer-igsio")
                          (string-append systole-patches "/slicer-igt")
                          (string-append systole-patches "/slicer-layerdm")
@@ -84,8 +82,8 @@
                    ((module-ref (resolve-module '(gnu packages)) '%patch-path)))))
 
 ;; Version-scoped patch helper for Slicer packages.
-;; Using local-file bypasses the global %patch-path so that 5.8 and 5.10
-;; patches with identical relative names resolve independently.
+;; Using local-file bypasses the global %patch-path so that the 5.12 and
+;; preview series, whose patches share names, resolve independently.
 (define (slicer-patch version name)
   "Return the patch file NAME under patches/slicer-VERSION/.
 NAME may include a subdirectory prefix, e.g. \"terminologies/0001-ENH-…\"."

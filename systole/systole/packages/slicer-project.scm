@@ -31,10 +31,7 @@
 ;;; the modules and extensions it uses, and the very same packages make up a
 ;;; development environment (guix shell <packages>) and a runtime one.
 ;;;
-;;; This is how the Slicer 5.12 stack and later are packaged.  The module
-;;; factories of (systole packages slicer-factory), make-slicer-loadable-module,
-;;; make-slicer-scripted-module and make-slicer-cli-module, serve the frozen
-;;; 5.8 and 5.10 stacks and slicer-preview, which patch Slicer differently.
+;;; This is how the Slicer 5.12 stack and slicer-preview are packaged.
 ;;;
 ;;; Code:
 

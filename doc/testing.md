@@ -36,7 +36,7 @@ passes:
    every exported package (name + version) — currently ~340 packages —
    so malformed definitions surface.
 3. **API contract**: verify a curated list of load-bearing public names
-   (e.g. `slicer-5.8`, `slicer-all-5.10`, the factory functions) still
+   (e.g. `slicer-5.12`, `slicer-all-5.12`, `slicer-preview`) still
    exists.
 
 Run it directly:
