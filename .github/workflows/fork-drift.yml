@@ -1,0 +1,65 @@
+name: "Fork drift (weekly report)"
+
+# REPORT-ONLY.  The SystoleOS forks keep the vendored patch series as git
+# branches (doc/forks.md).  scripts/fork-drift compares each patch branch of
+# etc/fork-drift.tsv with upstream (how far behind, which patches upstream
+# already has, whether the series still applies) and with the vendored
+# patches (whether fork and channel still agree).  Findings land in the job
+# summary and in one issue labelled `fork-drift` (its body is replaced every
+# week; closed when there is nothing to report).
+#
+# It only reads public repositories, so it needs no secret: the issue is
+# written with this repository's own token.  It never pushes to a fork.
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'   # Mondays 06:00 UTC
+  workflow_dispatch: {}
+  pull_request:
+    paths:
+      - 'etc/fork-drift.tsv'
+      - 'scripts/fork-drift'
+      - '.github/workflows/fork-drift.yml'
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: fork-drift
+  cancel-in-progress: false
+
+jobs:
+  report:
+    name: fork drift (report)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LABEL: fork-drift
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compare the patch branches with upstream and the vendored patches
+        run: |
+          python3 scripts/fork-drift > report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Update the report issue
+        if: github.event_name != 'pull_request'
+        run: |
+          gh label create "$LABEL" --color C5DEF5 \
+            --description "Weekly report on the SystoleOS forks (non-gating)" 2>/dev/null || true
+          run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          printf '\n_Run: %s_\n' "$run_url" >> report.md
+          n=$(gh issue list --label "$LABEL" --state open --json number --jq '.[0].number // empty')
+          # Two sections, both "Nothing." when there is nothing to do.
+          if [ "$(grep -c '^Nothing\.$' report.md)" -eq 2 ]; then
+            [ -z "$n" ] || gh issue close "$n" --comment "Nothing to report on $(date -u +%F): $run_url"
+          elif [ -n "$n" ]; then
+            gh issue edit "$n" --body-file report.md
+            gh issue comment "$n" --body "Report refreshed on $(date -u +%F): $run_url"
+          else
+            gh issue create --title "SystoleOS fork drift" --label "$LABEL" --body-file report.md
+          fi

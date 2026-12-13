@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""Report how the patch branches of the SystoleOS forks drift from upstream.
+
+For every branch of etc/fork-drift.tsv (see doc/forks.md), compare the
+branch, which is the package's upstream commit plus the vendored patches,
+with upstream and with the vendored patches:
+
+- behind:     commits upstream has gained since the package's commit;
+- upstreamed: patches of the branch that upstream already carries;
+- on target:  whether the rest of the series still applies to upstream;
+- vendored:   whether the branch still equals the vendored patches applied
+              to the package's commit (the fork and the channel agree).
+
+Prints a Markdown report on stdout.  Needs only git, patch and network
+access to github.com; it never writes to any repository.
+
+  scripts/fork-drift [--manifest FILE] [--patches DIR] [--work DIR]
+"""
+
+import argparse
+import fnmatch
+import glob
+import os
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ENV = dict(os.environ,
+           GIT_TERMINAL_PROMPT="0",
+           GIT_AUTHOR_NAME="fork-drift", GIT_AUTHOR_EMAIL="fork-drift@invalid",
+           GIT_COMMITTER_NAME="fork-drift", GIT_COMMITTER_EMAIL="fork-drift@invalid")
+
+
+def git(repo, *args, check=True):
+    r = subprocess.run(["git", "-C", repo, *args], env=ENV, text=True,
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if check and r.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args)}: {r.stderr.strip()}")
+    return r.stdout.strip() if check else r
+
+
+def version_key(tag):
+    parts = []
+    for p in tag.lstrip("v").replace("-", ".").split("."):
+        parts.append((0, int(p), "") if p.isdigit() else (1, 0, p))
+    return parts
+
+
+class Fork:
+    """A treeless clone of a fork, with its upstream fetched alongside."""
+
+    def __init__(self, work, name, upstream):
+        self.path = os.path.join(work, name + ".git")
+        self.up = f"https://github.com/{upstream}"
+        if not os.path.isdir(self.path):
+            subprocess.run(["git", "clone", "-q", "--bare", "--filter=blob:none",
+                            f"https://github.com/SystoleOS/{name}", self.path],
+                           env=ENV, check=True)
+        # Upstream commits are fetched without their blobs too; make upstream a
+        # promisor remote so that git fetches them lazily from there, not from
+        # the fork (which may not have them).
+        if git(self.path, "remote", check=False).stdout.split().count("upstream") == 0:
+            git(self.path, "remote", "add", "upstream", self.up)
+            git(self.path, "config", "remote.upstream.promisor", "true")
+            git(self.path, "config", "remote.upstream.partialclonefilter", "blob:none")
+        self.fetched = {}
+        self.worktree = None
+
+    def target(self, spec):
+        if spec in self.fetched:
+            return self.fetched[spec]
+        if spec == "default":
+            head = git(self.path, "ls-remote", "--symref", self.up, "HEAD")
+            branch = head.split()[1].removeprefix("refs/heads/")
+            git(self.path, "fetch", "-q", "--filter=blob:none", "upstream",
+                f"+refs/heads/{branch}:refs/upstream/{branch}")
+            name, ref = branch, f"refs/upstream/{branch}"
+        elif spec.startswith("tag:"):
+            pattern = spec[4:]
+            tags = [l.split("refs/tags/")[1] for l in
+                    git(self.path, "ls-remote", "--tags", "--refs", self.up).splitlines()]
+            tags = [t for t in tags if fnmatch.fnmatch(t, pattern)]
+            if not tags:
+                raise RuntimeError(f"no upstream tag matches {pattern}")
+            name = max(tags, key=version_key)
+            git(self.path, "fetch", "-q", "--filter=blob:none", "--no-tags", "upstream",
+                f"+refs/tags/{name}:refs/upstream-tags/{name}")
+            ref = f"refs/upstream-tags/{name}"
+        else:
+            raise RuntimeError(f"bad target {spec}")
+        self.fetched[spec] = (name, git(self.path, "rev-parse", ref + "^{commit}"))
+        return self.fetched[spec]
+
+    def checkout(self, commit):
+        if self.worktree is None:
+            self.worktree = tempfile.mkdtemp(prefix="fork-drift-")
+            git(self.path, "worktree", "add", "-q", "--detach", self.worktree, commit)
+        else:
+            git(self.worktree, "checkout", "-q", "--detach", "-f", commit)
+            git(self.worktree, "clean", "-q", "-fdx")
+        return self.worktree
+
+    def close(self):
+        if self.worktree:
+            git(self.path, "worktree", "remove", "--force", self.worktree, check=False)
+
+
+def subject(repo, commit):
+    return git(repo, "log", "-1", "--format=%s", commit)
+
+
+def check(fork, branch, target, vendored, patches_dir):
+    r = {"branch": branch}
+    tip = git(fork.path, "rev-parse", f"refs/heads/{branch}")
+    r["target"], t = fork.target(target)
+    base = git(fork.path, "merge-base", tip, t, check=False).stdout.strip()
+    if not base:
+        r["error"] = f"no history in common with upstream {r['target']}"
+        return r
+    r["base"] = base
+    r["patches"] = int(git(fork.path, "rev-list", "--count", f"{base}..{tip}"))
+    r["behind"] = int(git(fork.path, "rev-list", "--count", f"{base}..{t}"))
+
+    # Patches upstream carries already (same diff, possibly another commit).
+    cherry = git(fork.path, "cherry", t, tip, base).splitlines()
+    r["upstreamed"] = [subject(fork.path, l[2:]) for l in cherry if l.startswith("-")]
+
+    # Does the rest of the series apply to the upstream target?
+    if r["behind"] == 0:
+        r["applies"] = None
+    else:
+        wt = fork.checkout(t)
+        res = git(wt, "-c", "core.hooksPath=/dev/null", "rebase", "-q",
+                  "--onto", t, base, tip, check=False)
+        if res.returncode == 0:
+            r["applies"] = True
+        else:
+            stop = git(wt, "rev-parse", "-q", "--verify", "REBASE_HEAD", check=False).stdout.strip()
+            r["applies"] = False
+            r["conflict"] = subject(fork.path, stop) if stop else res.stderr.strip()[-200:]
+            git(wt, "rebase", "--abort", check=False)
+
+    # Does the branch equal the vendored patches applied to the package's commit?
+    if vendored == "-":
+        r["vendored"] = None
+    else:
+        files = []
+        for item in vendored.split(","):
+            hits = sorted(glob.glob(os.path.join(patches_dir, item)))
+            if not hits:
+                r["vendored"] = f"no vendored file matches `{item}`"
+                return r
+            files += hits
+        wt = fork.checkout(base)
+        for f in files:
+            with open(f, "rb") as fh:
+                p = subprocess.run(["patch", "-s", "--force", "--no-backup-if-mismatch",
+                                    "-p1", "-d", wt], stdin=fh,
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            if p.returncode != 0:
+                r["vendored"] = f"`{os.path.relpath(f, patches_dir)}` does not apply to the package's commit"
+                return r
+        git(wt, "add", "-A")
+        tree = git(wt, "write-tree")
+        r["vendored"] = True if tree == git(fork.path, "rev-parse", f"{tip}^{{tree}}") \
+            else f"the branch differs from the {len(files)} vendored patches"
+    return r
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--manifest", default=os.path.join(ROOT, "etc/fork-drift.tsv"))
+    ap.add_argument("--patches", default=os.path.join(ROOT, "systole/systole/packages/patches"))
+    ap.add_argument("--work", help="directory for the clones (default: a temporary one)")
+    a = ap.parse_args()
+    work = a.work or tempfile.mkdtemp(prefix="fork-drift-")
+    os.makedirs(work, exist_ok=True)
+
+    rows = []
+    with open(a.manifest) as fh:
+        for line in fh:
+            if line.strip() and not line.startswith("#"):
+                rows.append(line.rstrip("\n").split("\t"))
+
+    forks, results = {}, []
+    for name, branch, upstream, target, vendored in rows:
+        try:
+            fork = forks.get(name) or forks.setdefault(name, Fork(work, name, upstream))
+            results.append((name, upstream, check(fork, branch, target, vendored, a.patches)))
+        except Exception as e:  # report and carry on with the other branches
+            results.append((name, upstream, {"branch": branch, "error": str(e)}))
+        print(f"checked {name} {branch}", file=sys.stderr)
+    for fork in forks.values():
+        fork.close()
+
+    attention, bump = [], []
+    out = ["# SystoleOS fork drift", "",
+           "Patch branches of the SystoleOS forks (`etc/fork-drift.tsv`, see `doc/forks.md`) "
+           "compared with upstream and with the vendored patches.", "",
+           "| Fork | Branch | Patches | Upstream | Behind | Upstreamed | Series on upstream | Matches vendored |",
+           "|---|---|---|---|---|---|---|---|"]
+    for name, upstream, r in results:
+        link = f"[{name}](https://github.com/SystoleOS/{name}/tree/{r['branch']})"
+        if "error" in r:
+            out.append(f"| {link} | `{r['branch']}` | | | | | | error: {r['error']} |")
+            attention.append(f"{name} `{r['branch']}`: {r['error']}")
+            continue
+        up = f"[{r['target']}](https://github.com/{upstream}/compare/{r['base'][:12]}...{r['target']})"
+        applies = {None: "—", True: "applies"}.get(r.get("applies"), "conflicts")
+        vend = r.get("vendored")
+        vend_s = {None: "—", True: "yes"}.get(vend, "**no**") if vend in (None, True) else "**no**"
+        out.append(f"| {link} | `{r['branch']}` | {r['patches']} | {up} | {r['behind']} | "
+                   f"{len(r['upstreamed']) or ''} | {applies} | {vend_s} |")
+        if vend not in (None, True):
+            attention.append(f"{name} `{r['branch']}`: {vend} — regenerate the vendored series "
+                             "from the branch, or update the branch (doc/forks.md)")
+        if r["upstreamed"]:
+            attention.append(f"{name} `{r['branch']}`: upstream {r['target']} already has "
+                             + "; ".join(f"“{s}”" for s in r["upstreamed"])
+                             + " — drop them when the package moves to it")
+        if r.get("applies") is False:
+            bump.append(f"{name} `{r['branch']}`: the series no longer applies to upstream "
+                             f"{r['target']} (stops at “{r['conflict']}”); a bump needs a rebase")
+    out += ["", "## Needs attention", ""]
+    out += [f"- {s}" for s in attention] or ["Nothing."]
+    out += ["", "## Before the next bump", "",
+            "Series that upstream has moved away from: moving the package to the "
+            "upstream target needs a rebase of the branch first.", ""]
+    out += [f"- {s}" for s in bump] or ["Nothing."]
+    print("\n".join(out))
+
+
+if __name__ == "__main__":
+    main()

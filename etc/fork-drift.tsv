@@ -1,0 +1,28 @@
+# Patch branches of the SystoleOS forks checked by scripts/fork-drift
+# (see doc/forks.md).  One branch per line, tab-separated:
+#
+#   fork  branch  upstream  target  vendored
+#
+# fork      repository under github.com/SystoleOS
+# branch    patch branch: the package's upstream commit + the vendored patches
+# upstream  owner/name of the upstream repository on GitHub
+# target    what to compare with: "default" (upstream's default branch) or
+#           "tag:GLOB" (the newest tag matching GLOB, by version order)
+# vendored  the vendored patch files the branch must equal, in the order the
+#           package applies them, relative to systole/systole/packages/patches
+#           (comma-separated, globs allowed); "-" to skip that check
+#
+# Only the stacks under active development are listed: the Slicer 5.8 and
+# 5.10 stacks are frozen.
+Slicer	Systole-patches-5.12.4-runtime	Slicer/Slicer	tag:v5.*	slicer-5.12/*.patch
+CTK	Systole-patches-5.12	commontk/CTK	default	ctk/0006-*,ctk/0002-*,ctk/0007-*,ctk/0008-*,ctk/0009-*
+vtkAddon	Systole-patches-5.12	Slicer/vtkAddon	default	0007-ENH-packages-vtk-use-CMAKE-GNUInstallDirs.patch
+SlicerExecutionModel	Systole-patches-5.12	Slicer/SlicerExecutionModel	default	slicerexecutionmodel/0001-*,slicerexecutionmodel/0002-*,slicerexecutionmodel/0004-*
+qRestAPI	Systole-patches	commontk/qRestAPI	default	qrestapi/*.patch
+IGSIO	Systole-patches	IGSIO/IGSIO	default	igsio/0001-ENH-Add-install-tree-*,igsio/0002-ENH-Restrict-*,igsio/0003-COMP-Fall-back-*,igsio/0004-*,igsio/0005-*,igsio/0006-*,igsio/0007-*
+SlicerIGSIO	Systole-patches	IGSIO/SlicerIGSIO	default	slicer-igsio/*.patch
+OpenIGTLinkIO	Systole-patches	IGSIO/OpenIGTLinkIO	default	openigtlinkio/*.patch
+SlicerOpenIGTLink	Systole-patches	openigtlink/SlicerOpenIGTLink	default	slicer-openigtlink/*.patch
+PlusLib	Systole-patches	PlusToolkit/PlusLib	default	plustoolkit/*.patch
+PlusApp	Systole-patches	PlusToolkit/PlusApp	default	plusapp/*.patch
+SlicerIGT	Systole-patches	SlicerIGT/SlicerIGT	default	slicer-igt/*.patch

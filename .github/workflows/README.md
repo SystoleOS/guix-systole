@@ -65,6 +65,17 @@ to one issue labelled `lint-network` (body replaced weekly, closed when
 clean).  CVE findings are reviewed, never allowlisted.  The merge gate
 (`guix-lint-check.yml`) runs `guix lint --no-network` only.
 
+### fork-drift.yml (report only)
+**Triggers:** weekly (Mondays 06:00 UTC), `workflow_dispatch`, and PRs
+that touch the script or its manifest (report in the job summary only).
+**Runs:** `scripts/fork-drift` on the patch branches of
+`etc/fork-drift.tsv` (see `doc/forks.md`): commits upstream gained since
+the package's commit, patches upstream already carries, whether the
+series still applies to upstream, and whether the branch still equals the
+vendored patches.  No Guix and no secret: it reads public repositories
+and writes one issue labelled `fork-drift` (body replaced weekly, closed
+when clean).  Locally: `scripts/fork-drift --work /tmp/fork-drift`.
+
 ### substitute-health.yml
 **Triggers:** daily at 08:00 UTC (schedule; default branch only) and
 `workflow_dispatch`.
