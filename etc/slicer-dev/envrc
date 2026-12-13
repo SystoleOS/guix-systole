@@ -1,0 +1,64 @@
+# -*- mode: sh; -*-
+# direnv environment for developing a 3D Slicer extension against the Slicer
+# packages of guix-systole, which are both a runtime and a development
+# installation (see doc/slicer-development.md).
+# Template: guix-systole etc/slicer-dev/envrc.
+#
+# Files next to this one:
+#   channels.scm  pins; generate with guix-systole's scripts/slicer-dev-channels
+#                 so that Slicer is downloaded from substitutes.systoleos.io
+#   manifest.scm  the Slicer packages the extension builds against (e.g.
+#                 slicer-all-5.12, or slicer-5.12 and the module packages it
+#                 uses), its other dependencies, and the build tools (cmake,
+#                 ninja, gcc-toolchain@14: the GCC the packages are built with)
+#
+# The profile lives in .guix-sdk/ (a GC root) and is rebuilt only when
+# channels.scm or manifest.scm change.  Tunables (set before `direnv allow`,
+# e.g. in ~/.config/direnv/direnvrc or .envrc.local):
+#   SLICER_SDK_SUBSTITUTE_URLS  substitute servers, in order
+#   SLICER_SDK_LOAD_PATH        extra guix -L directory (an unmerged
+#                               guix-systole checkout's systole/ dir)
+#   SLICER_SDK_BUILD_DIR        build tree whose modules Slicer loads
+#                               (default: ./build)
+
+watch_file channels.scm manifest.scm .envrc.local
+[ -f .envrc.local ] && source_env .envrc.local
+
+: "${SLICER_SDK_SUBSTITUTE_URLS:=https://substitutes.systoleos.io https://substitutes.nonguix.org https://bordeaux.guix.gnu.org https://ci.guix.gnu.org}"
+
+_sdk_dir="$PWD/.guix-sdk"
+_sdk_profile="$_sdk_dir/profile"
+_sdk_stamp="$_sdk_dir/stamp"
+
+if [ ! -e "$_sdk_profile" ] || [ channels.scm -nt "$_sdk_stamp" ] \
+     || [ manifest.scm -nt "$_sdk_stamp" ]; then
+  mkdir -p "$_sdk_dir"
+  log_status "building the Slicer development profile (first run downloads the stack)"
+  if guix time-machine -C channels.scm -- \
+       package -p "$_sdk_profile" -m manifest.scm \
+       ${SLICER_SDK_LOAD_PATH:+-L "$SLICER_SDK_LOAD_PATH"} \
+       --substitute-urls="$SLICER_SDK_SUBSTITUTE_URLS"; then
+    touch "$_sdk_stamp"
+  else
+    log_error "guix could not build the Slicer development profile; environment not loaded"
+    return 1
+  fi
+fi
+
+# The search paths of the profile replace those of the calling environment:
+# compiler and library search paths inherited from other profiles would mix
+# headers and libraries of other builds into the extension.  PATH is the
+# exception, so that the user's own tools stay available.
+_sdk_path="$PATH"
+eval "$(guix package -p "$_sdk_profile" --search-paths=exact)"
+export PATH="$_sdk_profile/bin:$_sdk_path"
+unset _sdk_path
+
+# Let Slicer (bin/Slicer from the profile) load the modules of the build
+# tree without installing them.
+_sdk_version=$(cd "$_sdk_profile/lib" && ls -d Slicer-* 2>/dev/null | head -n 1)
+_sdk_version="${_sdk_version#Slicer-}"
+_sdk_build="${SLICER_SDK_BUILD_DIR:-$PWD/build}/lib/Slicer-$_sdk_version"
+export SLICER_ADDITIONAL_MODULE_PATHS="$_sdk_build/qt-loadable-modules:$_sdk_build/qt-scripted-modules:$_sdk_build/cli-modules${SLICER_ADDITIONAL_MODULE_PATHS:+:$SLICER_ADDITIONAL_MODULE_PATHS}"
+
+unset _sdk_dir _sdk_profile _sdk_stamp _sdk_version _sdk_build

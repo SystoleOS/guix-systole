@@ -1,0 +1,99 @@
+# Developing Slicer extensions with the Slicer packages
+
+The Slicer 5.12 packages of this channel are a runtime *and* a development
+installation of Slicer: the same packages you run Slicer from are what you
+build modules and extensions against.  There is no separate SDK package and
+no launcher.
+
+- `slicer-5.12` installs the application and a complete development tree: a
+  relocatable `SlicerConfig.cmake`, the Slicer libraries as imported targets,
+  their headers, and the CMake infrastructure for modules.
+- Each module of Slicer (`slicer-markups-5.12`, `slicer-segmentations-5.12`,
+  ...) and each extension (`slicer-sofa`, `slicer-liver`, ...) is a package of
+  its own, built against the installed Slicer like any extension, and
+  installed as a CMake package (`lib/Slicer-5.12/cmake/<name>/`) that other
+  projects find through `CMAKE_PREFIX_PATH`.
+- `bin/Slicer` sets up its own environment and loads the modules of the
+  profile, listed in `SLICER_ADDITIONAL_MODULE_PATHS`.
+- Python packages installed from Slicer (`slicer.util.pip_install`) go to a
+  per-user directory, `~/.config/slicer.org/Slicer-5.12-python`.
+
+These changes are a patch series on Slicer, meant to go upstream (branches
+`Systole-patches-5.12.4` and `Systole-patches-5.12.4-runtime` of the
+Slicer-Systole repository).
+
+## A development environment for an extension
+
+Put three files at the root of the extension:
+
+`manifest.scm`, the packages it builds against plus the build tools, e.g. for
+SlicerSOFA:
+
+```scheme
+(specifications->manifest
+ (list "slicer-all-5.12" "sofa-framework"
+       "cmake" "ninja" "gcc-toolchain@14"))
+```
+
+Use the GCC the packages are built with (GCC 14, that of Guix's
+`cmake-build-system`), not the latest `gcc-toolchain`.  Besides matching the
+C++ ABI of the packages, this avoids a Guix bug: the libstdc++ of Guix's
+GCC 16 is configured without C99 support, so even `std::isnan` from `<cmath>`
+fails to compile (`'__builtin_isnan' is not a member of 'std'`;
+<https://codeberg.org/guix/guix/issues/12637>).
+
+`channels.scm`, pinned to a guix-systole commit the build hub has built, so
+that Slicer is downloaded instead of built:
+
+```bash
+scripts/slicer-dev-channels > channels.scm
+```
+
+`.envrc`, copied from [`etc/slicer-dev/envrc`](../etc/slicer-dev/envrc).  On
+`direnv allow` it builds the profile into `.guix-sdk/`
+(a GC root; rebuilt only when `channels.scm` or `manifest.scm` change) and
+loads its environment.  Add `.guix-sdk/` and `build/` to `.gitignore`.
+
+Then build as usual:
+
+```bash
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+Slicer          # loads the modules of build/ too
+```
+
+`find_package(Slicer)` finds the installed Slicer through `CMAKE_PREFIX_PATH`,
+and with it every module and extension package of the profile, so an
+extension linking to, e.g., `vtkSlicerMarkupsModuleLogic` builds unchanged.
+To load only some modules: `find_package(Slicer COMPONENTS Markups)`.
+An extension with a superbuild of its own dependencies is configured with it
+disabled, its dependencies coming from the profile (e.g.
+`-DSlicerSOFA_SUPERBUILD=OFF`).
+
+## Substitutes
+
+The hub builds the channel with the guix and nonguix commits of its
+`channels-lock.scm` and publishes the results at
+`https://substitutes.systoleos.io`.  `scripts/slicer-dev-channels` writes those
+pins with the last guix-systole commit the hub built (from
+`https://substitutes.systoleos.io/ci-status.txt`).  Any other pin set builds
+Slicer locally.
+
+The machine must trust the hub's signing key once:
+
+```bash
+sudo guix archive --authorize <<'EOF'
+(public-key (ecc (curve Ed25519)
+  (q #BDA8A12E3AAC702388C280F5004F01C989B7A8F98513A812EA97703793D99FFA#)))
+EOF
+```
+
+or, on Guix System, add it to the `authorized-keys` of `guix-service-type`.
+
+## Packaging an extension
+
+`make-slicer-extension` of `(systole packages slicer-project)` packages an
+extension from its source, with the packages of the modules and extensions it
+uses as `#:propagated-inputs`; see `slicer-liver.scm` and `slicer-sofa.scm`.
+The modules of Slicer itself use `make-slicer-module`, which builds a
+directory of the Slicer source as a project of its own.

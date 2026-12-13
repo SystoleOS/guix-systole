@@ -229,7 +229,8 @@ patches above.
 ## Patch workflow
 
 Patches are git commits on named branches of a Slicer fork checkout
-(conventionally `~/src/Slicer/Slicer-Systole`):
+(conventionally the `wt` project `~/src/Slicer-Systole`, one worktree per
+branch):
 
 - Base branches: `guix-systole-slicer-5.8` (forked at upstream commit
   `11eaf62e5a70b828021ff8beebbdd14d10d4f51c`) and
@@ -243,7 +244,7 @@ Patches are git commits on named branches of a Slicer fork checkout
 Regenerate a module's patch series with an absolute output directory:
 
 ```bash
-cd ~/src/Slicer/Slicer-Systole
+cd "$(wt -C ~/src/Slicer-Systole path <branch>)"
 git format-patch -N <base-commit>..HEAD \
   --output-directory /path/to/guix-systole/systole/systole/packages/patches/slicer-<version>/<name>/
 ```
