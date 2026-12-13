@@ -94,12 +94,7 @@ embed the Python scripting language into your Qt applications.")
 ;;; Public instances
 ;;;
 
-(define-public pythonqt-commontk
-  (make-pythonqt-commontk))                     ; Guix default python
-
-(define-public pythonqt-commontk-for-slicer-5.10
-  (make-pythonqt-commontk #:name "pythonqt-commontk-for-slicer-5.10"
-                           #:python-pkg python-3.12))
+                     ; Guix default python
 
 ;; Slicer 5.12 stack.  Pin from commontk/CTK 5056664a
 ;; (CMakeExternals/PythonQt.cmake: patched-v4.1.0-2026-06-05-9992368e9),
@@ -110,3 +105,11 @@ embed the Python scripting language into your Qt applications.")
                            #:python-version "3.12"
                            #:commit "74dcd675e1515324cd7467a328d63dd25d263679"
                            #:hash (base32 "11wkjv2yskpjhjv15bc2d7a891ybry9w8sadh81bllj0dywrhpqq")))
+
+;; Packages of the retired Slicer 5.8 and 5.10 stacks.
+(define-public pythonqt-commontk
+  (deprecated-package "pythonqt-commontk" pythonqt-commontk-for-slicer-5.12))
+
+(define-public pythonqt-commontk-for-slicer-5.10
+  (deprecated-package "pythonqt-commontk-for-slicer-5.10"
+                      pythonqt-commontk-for-slicer-5.12))

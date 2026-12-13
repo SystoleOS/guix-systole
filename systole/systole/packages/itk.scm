@@ -41,7 +41,7 @@
   #:use-module (systole packages slicer-dependencies)
   #:use-module (systole packages vtk))
 
-(define-public itk-slicer
+(define %itk-slicer
   (package
     (inherit insight-toolkit)
     (name "itk-slicer")
@@ -149,58 +149,9 @@
 
     (home-page "https://github.com/Slicer/ITK/")))
 
-(define-public itk-slicer-source
-  ;; Upstream ITK source at the exact commit used by itk-slicer.
-  ;; No build patches — suitable as a read-only reference for code search.
-  (package
-    (inherit itk-slicer)
-    (name "itk-slicer-source")
-    (source (origin (inherit (package-source itk-slicer))
-                    (patches '())))
-    (build-system copy-build-system)
-    (outputs '("out"))
-    (inputs '())
-    (propagated-inputs '())
-    (native-search-paths '())
-    (arguments
-     ;; The git checkout is already the bare source tree; install it as-is.
-     (list #:install-plan #~'(("." "/"))))
-    (synopsis "ITK source tree (Slicer variant)")
-    (description
-     "Upstream ITK source tree at the exact commit used by @code{itk-slicer},
-without any Guix-specific build patches.  Useful as a read-only reference for
-code search and API exploration.")))
-
-;;
-;; Slicer 5.10 variant — ITK 5.4.4
-;;
-
-;; ITK 5.4.4 for use by the Slicer 5.10 stack.
-;; Inherits all configure flags and remote modules from itk-slicer (5.4.0);
-;; only the source commit and vtk dependency are updated.
-(define-public itk-slicer-5.4.4
-  (package
-    (inherit itk-slicer)
-    (name "itk-slicer")
-    (version "5.4.4")
-    (source
-     (origin
-       (method git-fetch)
-       (uri (git-reference
-             (url "https://github.com/Slicer/ITK")
-             (commit "e5dd69339bf0c436db3650eadd3c2a940c330b77")))
-       (file-name (git-file-name name version))
-       (sha256
-        (base32 "1dxkpd6ws691a4km48w5waii1148wnmkjrd84xv0pkdbbbay46k7"))))
-    (inputs (modify-inputs (package-inputs itk-slicer)
-              (delete "vtk-slicer")
-              (prepend vtk-slicer-9.5)
-              (prepend python-3.12)))
-    (home-page "https://github.com/Slicer/ITK/")))
-
-;; NOTE: itk-slicer uses vtk-slicer (Python-enabled) after the vtk.scm rename.
+;; NOTE: %itk-slicer uses vtk-slicer (Python-enabled) after the vtk.scm rename.
 ;; ITK Python wrapping (ITK_WRAP_PYTHON) remains OFF because python-pygccxml
-;; is not packaged in Guix.  Once available, extend itk-slicer with:
+;; is not packaged in Guix.  Once available, extend %itk-slicer with:
 ;;   #:configure-flags: cons* "-DITK_WRAPPING:BOOL=ON" "-DITK_WRAP_PYTHON:BOOL=ON"
 ;;   #:native-inputs: prepend castxml python-pygccxml
 ;;   #:inputs: prepend python
@@ -360,13 +311,13 @@ library.")
 ;;
 
 ;; ITK 5.4.6 for use by the Slicer 5.12 stack.
-;; Inherits all configure flags and remote modules from itk-slicer (5.4.0);
+;; Inherits all configure flags and remote modules from %itk-slicer (5.4.0);
 ;; only the source commit and vtk dependency are updated.
 ;; Pin from Slicer v5.12.2 SuperBuild/External_ITK.cmake
 ;; (slicer-v5.4.6-2026-04-20-f7ff6ad).
 (define-public itk-slicer-5.4.6
   (package
-    (inherit itk-slicer)
+    (inherit %itk-slicer)
     (name "itk-slicer")
     (version "5.4.6")
     (source
@@ -378,7 +329,7 @@ library.")
        (file-name (git-file-name name version))
        (sha256
         (base32 "0axahcv40wfw3bc8xn65zgmm412wmd2kl0vqzchhbz503dimyzcm"))))
-    (inputs (modify-inputs (package-inputs itk-slicer)
+    (inputs (modify-inputs (package-inputs %itk-slicer)
               (delete "vtk-slicer")
               (prepend vtk-slicer-9.6)
               (prepend python-3.12)
@@ -389,3 +340,10 @@ library.")
               ;; The DCMTK of the Slicer 5.12 superbuild.
               (replace "dcmtk" dcmtk-for-slicer)))
     (home-page "https://github.com/Slicer/ITK/")))
+
+;; Packages of the retired Slicer 5.8 and 5.10 stacks.
+(define-public itk-slicer
+  (deprecated-package "itk-slicer" itk-slicer-5.4.6))
+
+(define-public itk-slicer-5.4.4
+  (deprecated-package "itk-slicer-5.4.4" itk-slicer-5.4.6))

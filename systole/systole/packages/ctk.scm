@@ -160,27 +160,6 @@ efforts includes the topics DICOM, DICOM Application Hosting, Widgets, and
 Plugin Framework.")
    (license license:asl2.0)))
 
-(define-public ctk-source
-  ;; Upstream CTK source at the exact commit used by ctk.
-  ;; Patches stripped — suitable as a read-only reference for code search.
-  (package
-    (inherit %ctk)
-    (name "ctk-source")
-    (source (origin (inherit (package-source %ctk))
-                    (patches '())))
-    (build-system copy-build-system)
-    (inputs '())
-    (propagated-inputs '())
-    (native-search-paths '())
-    (arguments
-     ;; The git checkout is already the bare source tree; install it as-is.
-     (list #:install-plan #~'(("." "/"))))
-    (synopsis "CTK (Common Toolkit) source tree")
-    (description
-     "Upstream CTK source tree at the exact commit used by @code{ctk},
-without any Guix-specific build patches.  Useful as a read-only reference for
-code search and API exploration.")))
-
 (define-public ctkapplauncher
   (package
    (name "ctkapplauncher")
@@ -226,13 +205,13 @@ as 3D Slicer.")
 ;; and Slicer's qSlicerCorePythonManager unconditionally references this symbol.
 (define* (make-ctk
           #:key
-          (vtk-pkg vtk-slicer)
-          (itk-pkg itk-slicer)
+          (vtk-pkg vtk-slicer-9.6)
+          (itk-pkg itk-slicer-5.4.6)
           ;; The "X.Y" path fragment is derived from python-pkg so include/
           ;; library paths can never disagree with the interpreter.
-          (python-pkg python)
+          (python-pkg python-3.12)
           (python-version (version-major+minor (package-version python-pkg)))
-          (pythonqt-pkg pythonqt-commontk)
+          (pythonqt-pkg pythonqt-commontk-for-slicer-5.12)
           (dcmtk-pkg dcmtk))
   (package
     (inherit %ctk)
@@ -331,31 +310,8 @@ as 3D Slicer.")
 ;;; Public instances
 ;;;
 
-;; Default CTK — VTK 9.2, ITK 5.4.0, Guix default Python (Slicer 5.8 stack)
-(define-public ctk
-  (make-ctk))
-
-;; Slicer 5.10 variant — VTK 9.5, ITK 5.4.4, Python 3.12
-(define-public ctk-for-slicer-5.10
-  (let ((base (make-ctk #:vtk-pkg vtk-slicer-9.5
-                        #:itk-pkg itk-slicer-5.4.4
-                        #:python-pkg python-3.12
-                        #:pythonqt-pkg pythonqt-commontk-for-slicer-5.10)))
-    (package
-      (inherit base)
-      (name "ctk-for-slicer-5.10")
-      (source
-       (origin
-         (inherit (package-source base))
-         (patches (append (origin-patches (package-source base))
-                          (list (search-patch
-                                 "0004-COMP-Fix-vtkStdString-to-QString-conversion-for-VTK-9.5.patch")
-                                (search-patch
-                                 "0005-COMP-Add-currentComponent-API-to-ctkVTKVolumePropert.patch")))))))))
-
 ;; Each CTK patch set is a branch of the SystoleOS CTK fork, regenerated with
-;; git format-patch: Systole-patches-5.8 (0001-0003, ctk),
-;; Systole-patches-5.10 (+ 0004-0005, ctk-for-slicer-5.10) and
+;; git format-patch: Systole-patches-5.8 (0001-0003, the %ctk base) and
 ;; Systole-patches-5.12 (0006, 0002, 0007-0009, ctk-for-slicer-5.12).
 ;;
 ;; Listed at top level so that the long names (kept as they are: they
@@ -372,19 +328,17 @@ as 3D Slicer.")
 
 ;; Slicer 5.12 variant — CTK 5056664a, VTK 9.6, ITK 5.4.6, Python 3.12.
 ;;
-;; Unlike ctk-for-slicer-5.10 (which reuses the %ctk source pin), this variant
-;; bumps the CTK commit to the exact revision referenced by Slicer v5.12.2's
+;; Unlike the %ctk base (the source pin of the retired Slicer 5.8 stack), this
+;; variant bumps the CTK commit to the exact revision referenced by Slicer v5.12.2's
 ;; SuperBuild/External_CTK.cmake.  The patch list is rebuilt for that commit:
 ;;   - 0006 replaces 0001 (DCMTK locating; rebased, upstream reordered the
 ;;     CMakeExternals/DCMTK.cmake blocks).
 ;;   - 0002 (FindPythonQt.cmake install) still applies unchanged.
 ;;   - 0007 replaces 0003 (VTK include dirs with PYTHONQT_USE_VTK; rebased,
 ;;     upstream dropped the VTK 8.90 version conditional).
-;;   - 0004 (vtkStdString→QString) is upstreamed at this commit and dropped.
-;;   - 0005 (ctkVTKVolumeProperty currentComponent API) is ALSO upstreamed
-;;     and dropped: it still applied textually (different spot in the same
-;;     header) but duplicated the now-upstream declarations -- caught as
-;;     "cannot be overloaded" on the first real build.
+;;   - The 5.10 patches 0004 (vtkStdString→QString) and 0005
+;;     (ctkVTKVolumeProperty currentComponent API) are upstream at this
+;;     commit.
 (define-public ctk-for-slicer-5.12
   (let ((base (make-ctk #:vtk-pkg vtk-slicer-9.6
                         #:itk-pkg itk-slicer-5.4.6
@@ -408,3 +362,10 @@ as 3D Slicer.")
          (sha256
           (base32 "1izfcc5png7sswprcp8i0ij2mfpsn11h10y9y8a8sbxfnvdpf9a8"))
          (patches (map search-patch %ctk-for-slicer-5.12-patches)))))))
+
+;; Packages of the retired Slicer 5.8 and 5.10 stacks.
+(define-public ctk
+  (deprecated-package "ctk" ctk-for-slicer-5.12))
+
+(define-public ctk-for-slicer-5.10
+  (deprecated-package "ctk-for-slicer-5.10" ctk-for-slicer-5.12))

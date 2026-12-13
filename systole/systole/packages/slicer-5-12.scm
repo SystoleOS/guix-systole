@@ -73,7 +73,8 @@
   #:use-module (systole packages slicerexecutionmodel)
   #:use-module (systole packages slicer-project)
   #:use-module (srfi srfi-1)
-  )
+  ;; Defined with the package it builds on.
+  #:re-export (slicerexecutionmodel-for-slicer-5.12))
 
 
 ;; The systole Slicer 5.12 series (branches Systole-patches-5.12.4 and
@@ -129,56 +130,6 @@
 ;; the Slicer-Systole repository); see patches/slicer-5.12/.
 (define %slicer-5.12-commit "4e21c19d8360242d88d6ca2490bf52400441b8e1")
 (define %slicer-5.12-hash (base32 "0696mlgfb8lp1igs22mi5aaaq9gb0z3am04ykh51i7ggrd6xa87c"))
-
-;; SlicerExecutionModel built against the 5.12 stack's ITK.  The shared
-;; `slicerexecutionmodel' in (systole packages slicerexecutionmodel) is built
-;; against itk-slicer 5.4.0 (and through it vtk-slicer 9.2), so using it
-;; here put a second ITK and a second VTK, with identical sonames, into the
-;; same Slicer process.  Only ITK is swapped: SEM has no other stack input.
-(define-public slicerexecutionmodel-for-slicer-5.12
-  (package
-    (inherit slicerexecutionmodel)
-    (name "slicerexecutionmodel-for-slicer-5.12")
-    ;; Without patch 0003: its include() override in UseSlicerExecutionModel.cmake
-    ;; breaks when the file is included twice, as projects built against an
-    ;; installed Slicer do; command-line modules built against Slicer link its
-    ;; ITKFactoryRegistration library for IO factory registration instead.
-    (source
-     (origin
-       (inherit (package-source slicerexecutionmodel))
-       (patches
-        (append
-         (remove (lambda (patch)
-                   (string-contains (if (string? patch)
-                                        patch
-                                        (local-file-name patch))
-                                    "0003-comp-re-enable-itk-io-factory"))
-                 (origin-patches (package-source slicerexecutionmodel)))
-         ;; Command-line modules of projects built against the installed
-         ;; SlicerExecutionModel need the SEMMacroBuildCLI defaults.
-         (search-patches
-          "0004-COMP-Set-the-SEMMacroBuildCLI-defaults-in-the-instal.patch")))))
-    (arguments
-     ;; ARGUMENTS is the inherited value, evaluated for this package, so that
-     ;; its (this-package-input "itk-slicer") is the ITK of this package;
-     ;; (package-arguments slicerexecutionmodel) would capture the ITK of
-     ;; slicerexecutionmodel.
-     (substitute-keyword-arguments arguments
-       ((#:configure-flags flags)
-        ;; Install command-line modules where Slicer looks for them, as
-        ;; SuperBuild/External_SlicerExecutionModel.cmake does.
-        #~(append #$flags
-                  (list (string-append
-                         "-DSlicerExecutionModel_DEFAULT_CLI_INSTALL_"
-                         "RUNTIME_DESTINATION:STRING=lib/Slicer-5.12/cli-modules")
-                        (string-append
-                         "-DSlicerExecutionModel_DEFAULT_CLI_INSTALL_"
-                         "LIBRARY_DESTINATION:STRING=lib/Slicer-5.12/cli-modules")
-                        (string-append
-                         "-DSlicerExecutionModel_DEFAULT_CLI_INSTALL_"
-                         "ARCHIVE_DESTINATION:STRING=lib/Slicer-5.12/cli-modules"))))))
-    (inputs (modify-inputs (package-inputs slicerexecutionmodel)
-              (replace "itk-slicer" itk-slicer-5.4.6)))))
 
 ;;;
 ;;; Slicer 5.12

@@ -52,7 +52,7 @@
   #:use-module (systole packages maths)
   #:use-module (systole packages))
 
-;; Private non-Python base — used only for (inherit) in vtk-slicer (Python).
+;; Private non-Python base of the Slicer VTK variants (vtk-slicer-9.6).
 (define %vtk-slicer
   (package
     (inherit imgproc:vtk)
@@ -133,43 +133,6 @@
               (delete "netcdf")
               (append netcdf-slicer python-pyqt tbb openmpi)))))
 
-;; Python-enabled VTK for use by the Slicer stack.
-;; Adds VTK Python wrappers (vtkmodules/*.so) and the Guix python package.
-;; CMake's FindPython3 auto-detects the interpreter from PATH when python is in inputs.
-(define-public vtk-slicer
-  (package
-    (inherit %vtk-slicer)
-    (name "vtk-slicer")
-    (arguments
-     (substitute-keyword-arguments (package-arguments %vtk-slicer)
-       ((#:configure-flags flags)
-        #~(cons "-DVTK_WRAP_PYTHON:BOOL=ON"
-                (delete "-DVTK_WRAP_PYTHON:BOOL=OFF" #$flags)))))
-    (inputs
-     (modify-inputs (package-inputs %vtk-slicer)
-       (prepend python)))))
-
-(define-public vtk-slicer-source
-  ;; Upstream VTK source at the exact commit used by vtk-slicer.
-  ;; No build patches — suitable as a read-only reference for code search.
-  (package
-    (inherit %vtk-slicer)
-    (name "vtk-slicer-source")
-    (source (origin (inherit (package-source %vtk-slicer))
-                    (patches '())))
-    (build-system copy-build-system)
-    (inputs '())
-    (propagated-inputs '())
-    (native-search-paths '())
-    (arguments
-     ;; The git checkout is already the bare source tree; install it as-is.
-     (list #:install-plan #~'(("." "/"))))
-    (synopsis "VTK source tree (Slicer variant)")
-    (description
-     "Upstream VTK source tree at the exact commit used by @code{vtk-slicer},
-without any Guix-specific build patches.  Useful as a read-only reference for
-code search and API exploration.")))
-
 ;; Private non-Python base — used only for (inherit) in vtkaddon (Python).
 (define %vtkaddon
   (let ((commit "b5aa0615a6486b6bdceeb13bd59c2fb9f89cce42")
@@ -228,98 +191,6 @@ code search and API exploration.")))
 project that extend VTK and may be integrated into the VTK library in the
 future.")
     (license license:bsd-3))))
-
-;; Python-enabled vtkAddon.  Links against vtk-slicer so the generated
-;; Python wrappers are consistent with the Python-enabled VTK build.
-(define-public vtkaddon
-  (package
-    (inherit %vtkaddon)
-    (name "vtkaddon")
-    (arguments
-     (substitute-keyword-arguments (package-arguments %vtkaddon)
-       ((#:configure-flags flags)
-        #~(cons "-DvtkAddon_WRAP_PYTHON:BOOL=ON"
-                (delete "-DvtkAddon_WRAP_PYTHON:BOOL=OFF" #$flags)))))
-    (inputs
-     (modify-inputs (package-inputs %vtkaddon)
-       (replace "vtk-slicer" vtk-slicer)
-       (prepend python)))))
-
-;;
-;; Slicer 5.10 variants — VTK 9.5.2 + matching vtkAddon
-;;
-
-;; Private non-Python base for VTK 9.5 — used only for (inherit) in vtk-slicer-9.5.
-(define %vtk-slicer-9.5
-  (package
-    (inherit %vtk-slicer)
-    (version "9.5.2")
-    (source
-     (origin
-       (method git-fetch)
-       ;; Commit from VTK version: slicer-v9.5.2-2025-09-16-7c0494a68
-       (uri (git-reference
-             (url "https://github.com/Slicer/VTK")
-             (commit "e21c90bd874fb15f1dc34986c238462b8aab4af8")))
-       (file-name (git-file-name "vtk-slicer" version))
-       (sha256
-        (base32 "195zmpl61c0fg8xmgrwg3bv7ksp4i6533fm01zcfcnklhprr4j8g"))))))
-
-;; Python-enabled VTK 9.5 for use by the Slicer 5.10 stack.
-(define-public vtk-slicer-9.5
-  (package
-    (inherit %vtk-slicer-9.5)
-    (name "vtk-slicer-9.5")
-    (arguments
-     (substitute-keyword-arguments (package-arguments %vtk-slicer-9.5)
-       ((#:configure-flags flags)
-        #~(cons "-DVTK_WRAP_PYTHON:BOOL=ON"
-                (delete "-DVTK_WRAP_PYTHON:BOOL=OFF" #$flags)))))
-    (inputs
-     (modify-inputs (package-inputs %vtk-slicer-9.5)
-       (prepend python-3.12)))))
-
-;; Private non-Python base for vtkAddon (Slicer 5.10).
-(define %vtkaddon-for-slicer-5.10
-  (let ((commit "b1fa5034077fc04b10457fe25004c65af6091a37")
-        (revision "0"))
-  (package
-    (inherit %vtkaddon)
-    (version (git-version "0.0.0" revision commit))
-    (source
-     (origin
-       (method git-fetch)
-       (uri (git-reference
-             (url "https://github.com/Slicer/vtkAddon")
-             (commit commit)))
-       (file-name (git-file-name "vtkaddon" (git-version "0.0.0" revision commit)))
-       (sha256
-        (base32 "13pshj9m9mr1kiiwbfrzafbv13i5x21xkchwpi7v6d49m9l5h3y1"))
-       (patches (search-patches
-                 "0007-ENH-packages-vtk-use-CMAKE-GNUInstallDirs.patch"
-                 "0001-COMP-Fix-Python-detection-in-vtkMacroKitPythonWrap-f.patch"))))
-    (inputs (modify-inputs (package-inputs %vtkaddon)
-              (replace "vtk-slicer" %vtk-slicer-9.5))))))
-
-;; Python-enabled vtkAddon for Slicer 5.10.
-(define-public vtkaddon-for-slicer-5.10
-  (package
-    (inherit %vtkaddon-for-slicer-5.10)
-    (name "vtkaddon-for-slicer-5.10")
-    (arguments
-     (substitute-keyword-arguments (package-arguments %vtkaddon-for-slicer-5.10)
-       ((#:configure-flags flags)
-        #~(cons "-DvtkAddon_WRAP_PYTHON:BOOL=ON"
-                (delete "-DvtkAddon_WRAP_PYTHON:BOOL=OFF" #$flags)))))
-    (inputs
-     (modify-inputs (package-inputs %vtkaddon-for-slicer-5.10)
-       (replace "vtk-slicer" vtk-slicer-9.5)
-       (prepend python-3.12)))))
-
-;; Deprecated name: the suffix named the VTK it links against, not a vtkAddon
-;; release (vtkAddon has none).  Renamed to match ctk-for-slicer-*.
-(define-public vtkaddon-9.5
-  (deprecated-package "vtkaddon-9.5" vtkaddon-for-slicer-5.10))
 
 ;;
 ;; Slicer 5.12 variants — VTK 9.6.2 + matching vtkAddon
@@ -410,3 +281,19 @@ future.")
 ;; release (vtkAddon has none).  Renamed to match ctk-for-slicer-*.
 (define-public vtkaddon-9.6
   (deprecated-package "vtkaddon-9.6" vtkaddon-for-slicer-5.12))
+
+;; Packages of the retired Slicer 5.8 and 5.10 stacks.
+(define-public vtk-slicer
+  (deprecated-package "vtk-slicer" vtk-slicer-9.6))
+
+(define-public vtkaddon
+  (deprecated-package "vtkaddon" vtkaddon-for-slicer-5.12))
+
+(define-public vtk-slicer-9.5
+  (deprecated-package "vtk-slicer-9.5" vtk-slicer-9.6))
+
+(define-public vtkaddon-for-slicer-5.10
+  (deprecated-package "vtkaddon-for-slicer-5.10" vtkaddon-for-slicer-5.12))
+
+(define-public vtkaddon-9.5
+  (deprecated-package "vtkaddon-9.5" vtkaddon-for-slicer-5.12))
