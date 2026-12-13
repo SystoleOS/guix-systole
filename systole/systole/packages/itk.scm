@@ -38,6 +38,7 @@
   #:use-module (guix packages)
   #:use-module (systole packages maths)
   #:use-module (gnu packages python)
+  #:use-module (systole packages slicer-dependencies)
   #:use-module (systole packages vtk))
 
 (define-public itk-slicer
@@ -384,5 +385,7 @@ library.")
               ;; vtk-slicer-9.6 is built with Open MPI; use the same MPI
               ;; so the 5.12 stack never loads both libmpi ABIs.
               (delete "mpich")
-              (prepend openmpi)))
+              (prepend openmpi)
+              ;; The DCMTK of the Slicer 5.12 superbuild.
+              (replace "dcmtk" dcmtk-for-slicer)))
     (home-page "https://github.com/Slicer/ITK/")))

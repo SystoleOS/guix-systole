@@ -1,0 +1,82 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sat, 12 Dec 2026 16:11:55 +0100
+Subject: [PATCH 8/9] BUG: Find dependencies of installed CTK configured
+ without superbuild
+
+The superbuild records the packages whose imported targets appear in the
+link interface of CTK libraries (CTK_EP_LABEL_FIND_PACKAGE) and
+CTKConfig.cmake calls find_dependency() for each.  When CTK is
+configured directly (CTK_SUPERBUILD=OFF) against installed DCMTK, ITK
+and VTK, as Linux distributions do, nothing records them.  Consumers
+then fail at generate time, e.g.:
+
+  The link interface of target "CTKImageProcessingITKCore" contains:
+    Eigen3::Eigen
+  but the target was not found.
+
+Record each of DCMTK, ITK and VTK that was found outside the superbuild,
+and give the install-tree config its location as an overridable default.
+This replaces the unconditional find_dependency(DCMTK) previously
+hard-coded in CTKConfig.cmake.in, which also fired when DICOM support
+was disabled.
+---
+ CMake/CTKConfig.cmake.in                      |  3 ---
+ .../CTKGenerateCTKConfig.cmake                | 26 +++++++++++++++++++
+ 2 files changed, 26 insertions(+), 3 deletions(-)
+
+diff --git a/CMake/CTKConfig.cmake.in b/CMake/CTKConfig.cmake.in
+index 87f4b33b..fd3ec023 100644
+--- a/CMake/CTKConfig.cmake.in
++++ b/CMake/CTKConfig.cmake.in
+@@ -126,6 +126,3 @@ SET(CTK_BUILD_TYPE @CTK_BUILD_TYPE_CONFIG@)
+ # CTK external projects variables
+ @CTK_SUPERBUILD_EP_VARS_CONFIG@
+ 
+-set(DCMTK_DIR @DCMTK_DIR@)
+-include(CMakeFindDependencyMacro)
+-find_dependency(DCMTK)
+diff --git a/CMake/LastConfigureStep/CTKGenerateCTKConfig.cmake b/CMake/LastConfigureStep/CTKGenerateCTKConfig.cmake
+index e804fdec..7b70f87b 100644
+--- a/CMake/LastConfigureStep/CTKGenerateCTKConfig.cmake
++++ b/CMake/LastConfigureStep/CTKGenerateCTKConfig.cmake
+@@ -90,6 +90,23 @@ install(
+   DESTINATION ${CTK_INSTALL_CMAKE_DIR} COMPONENT Development
+   )
+ 
++#-----------------------------------------------------------------------------
++# Dependencies found outside of the superbuild
++#
++# The superbuild records the packages whose imported targets appear in the
++# link interface of CTK libraries (CTK_EP_LABEL_FIND_PACKAGE), so that
++# CTKConfig.cmake can find them again.  When CTK is configured directly
++# (CTK_SUPERBUILD=OFF) against installed dependencies, nothing records
++# them and consumers fail with e.g. "The link interface of target
++# CTKImageProcessingITKCore contains: Eigen3::Eigen but the target was not
++# found".  Record every such package that was found here.
++foreach(_ctk_dep IN ITEMS DCMTK ITK VTK)
++  if(${_ctk_dep}_DIR AND NOT "${_ctk_dep}_DIR" IN_LIST CTK_EP_LABEL_FIND_PACKAGE)
++    list(APPEND CTK_EP_LABEL_FIND_PACKAGE ${_ctk_dep}_DIR)
++    list(APPEND _ctk_deps_found_outside_superbuild ${_ctk_dep})
++  endif()
++endforeach()
++
+ #-----------------------------------------------------------------------------
+ # Generate list of target to exports
+ set(CTK_TARGETS_TO_EXPORT ${CTK_LIBRARIES} ${CTK_PLUGIN_LIBRARIES})
+@@ -194,6 +211,15 @@ configure_package_config_file(
+ set(CTK_SUPERBUILD_EP_VARS_CONFIG)
+ foreach(varname ${CTK_EP_LABEL_FIND_PACKAGE})
+   string(REPLACE "_DIR" "" package_name "${varname}")
++  if(package_name IN_LIST _ctk_deps_found_outside_superbuild)
++    # An installed dependency does not move with CTK: keep where it was
++    # found as a default, which the consumer can still override.
++    set(CTK_SUPERBUILD_EP_VARS_CONFIG
++     "${CTK_SUPERBUILD_EP_VARS_CONFIG}
++if(NOT ${varname})
++  set(${varname} \"${${varname}}\")
++endif()")
++  endif()
+   set(CTK_SUPERBUILD_EP_VARS_CONFIG
+    "${CTK_SUPERBUILD_EP_VARS_CONFIG}
+ find_dependency(${package_name})")

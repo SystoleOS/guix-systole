@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sat, 12 Dec 2026 17:30:54 +0100
+Subject: [PATCH 9/9] BUG: Propagate PythonQt include directories from
+ CTKScriptingPythonCore
+
+The public headers of CTKScriptingPythonCore include PythonQt and Python
+headers (ctkAbstractPythonManager.h includes PythonQtPythonInclude.h), but
+neither the exported target nor the install-tree CTKConfig.cmake, which
+only lists CTK's own include directory, carries their include
+directories.  Projects built against an installed CTK then fail with
+
+  ctkAbstractPythonManager.h:31:10: fatal error:
+    PythonQtPythonInclude.h: No such file or directory
+
+Add them to the usage requirements of the library.
+---
+ Libs/Scripting/Python/Core/CMakeLists.txt | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/Libs/Scripting/Python/Core/CMakeLists.txt b/Libs/Scripting/Python/Core/CMakeLists.txt
+index 381f40b9..060dcac0 100644
+--- a/Libs/Scripting/Python/Core/CMakeLists.txt
++++ b/Libs/Scripting/Python/Core/CMakeLists.txt
+@@ -49,6 +49,15 @@ ctkMacroBuildLib(
+   LIBRARY_TYPE ${CTK_LIBRARY_MODE}
+   )
+ 
++# The public headers of this library include PythonQt and Python headers
++# (ctkAbstractPythonManager.h includes PythonQtPythonInclude.h), so projects
++# using it need their include directories, also from an installed CTK whose
++# CTKConfig.cmake only lists CTK's own include directory.
++target_include_directories(${PROJECT_NAME} PUBLIC
++  "$<BUILD_INTERFACE:${PYTHONQT_INCLUDE_DIR};${PYTHON_INCLUDE_DIRS}>"
++  "$<INSTALL_INTERFACE:${PYTHONQT_INCLUDE_DIR};${PYTHON_INCLUDE_DIRS}>"
++  )
++
+ # Plugins
+ #if(CTK_BUILD_QTDESIGNER_PLUGINS)
+ #  add_subdirectory(Plugins)

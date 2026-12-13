@@ -45,6 +45,7 @@
   #:use-module (systole packages itk)
   #:use-module (systole packages maths)
   #:use-module (systole packages pythonqt)
+  #:use-module (systole packages slicer-dependencies)
   #:use-module (systole packages vtk)
   #:use-module (systole packages))
 
@@ -231,7 +232,8 @@ as 3D Slicer.")
           ;; library paths can never disagree with the interpreter.
           (python-pkg python)
           (python-version (version-major+minor (package-version python-pkg)))
-          (pythonqt-pkg pythonqt-commontk))
+          (pythonqt-pkg pythonqt-commontk)
+          (dcmtk-pkg dcmtk))
   (package
     (inherit %ctk)
     (name "ctk")
@@ -286,15 +288,15 @@ as 3D Slicer.")
                              "/include/python" #$python-version)
               (string-append "-DPython3_LIBRARY=" #$python-pkg
                              "/lib/libpython" #$python-version ".so")
-              ;; DCMTK — still uses this-package-input (always "dcmtk", never varies)
+              ;; DCMTK — captured directly from factory arg
               (string-append "-DDCMTK_DIR:PATH="
-                             #$(this-package-input "dcmtk")
+                             #$dcmtk-pkg
                              "/lib/cmake/dcmtk"))))
     (inputs
      (list qtbase-5
            qttools-5
            qtsvg-5
-           dcmtk
+           dcmtk-pkg
            vtk-pkg
            itk-pkg
            hdf5-1.10
@@ -351,12 +353,22 @@ as 3D Slicer.")
                                 (search-patch
                                  "0005-COMP-Add-currentComponent-API-to-ctkVTKVolumePropert.patch")))))))))
 
+;; Each CTK patch set is a branch of the SystoleOS CTK fork, regenerated with
+;; git format-patch: Systole-patches-5.8 (0001-0003, ctk),
+;; Systole-patches-5.10 (+ 0004-0005, ctk-for-slicer-5.10) and
+;; Systole-patches-5.12 (0006, 0002, 0007-0009, ctk-for-slicer-5.12).
+;;
 ;; Listed at top level so that the long names (kept as they are: they
 ;; follow the git format-patch series) fit in 90 columns.
 (define %ctk-for-slicer-5.12-patches
   '("0006-ENH-Fix-locating-DCMTK-when-using-CTK-5.12.patch"
     "0002-ENH-Add-FindPythonQt.cmake-to-installed-cmake-modules.patch"
-    "0007-COMP-Fix-VTK-include-dirs-missing-when-PYTHONQT-USE-VTK-5.12.patch"))
+    "0007-COMP-Fix-VTK-include-dirs-missing-when-PYTHONQT-USE-VTK-5.12.patch"
+    ;; Make an installed CTK usable by projects built against it: re-find
+    ;; DCMTK/ITK/VTK (replaces the unconditional find_dependency(DCMTK) of
+    ;; 0006) and propagate the PythonQt include directories.
+    "0008-BUG-Find-dependencies-of-installed-CTK-configured-wi.patch"
+    "0009-BUG-Propagate-PythonQt-include-directories-from-CTKS.patch"))
 
 ;; Slicer 5.12 variant — CTK 5056664a, VTK 9.6, ITK 5.4.6, Python 3.12.
 ;;
@@ -377,7 +389,8 @@ as 3D Slicer.")
   (let ((base (make-ctk #:vtk-pkg vtk-slicer-9.6
                         #:itk-pkg itk-slicer-5.4.6
                         #:python-pkg python-3.12
-                        #:pythonqt-pkg pythonqt-commontk-for-slicer-5.12)))
+                        #:pythonqt-pkg pythonqt-commontk-for-slicer-5.12
+                        #:dcmtk-pkg dcmtk-for-slicer)))
     (package
       (inherit base)
       (name "ctk-for-slicer-5.12")
