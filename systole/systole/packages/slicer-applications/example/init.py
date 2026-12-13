@@ -1,6 +1,7 @@
 # SystoleOS Example Application — startup initialization script.
 #
-# Executed by Slicer after slicerqt.py (Python environment fully initialized).
+# Run at startup by the application's startup file (SLICERRC), once the
+# Python environment is initialized.
 # Use this script to configure application-level defaults, hide unneeded UI
 # elements, or set up application-specific module state.
 
