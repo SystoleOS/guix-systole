@@ -24,7 +24,6 @@
   #:use-module (gnu packages fonts)
   #:use-module (gnu packages imagemagick)
   #:use-module (systole packages slicer)
-  #:use-module (systole packages slicer-igt)
   #:export (make-slicer-application))
 
 ;;;
@@ -245,12 +244,13 @@ export SLICER_INIT_DIR~%"
    #:synopsis    "Example SystoleOS Slicer application with clinical dark theme"
    #:description
    "Full-fledged demonstration of the @code{make-slicer-application} factory.
-Installs 3D Slicer with the IGT extension and Volumes/Markups modules,
+Installs 3D Slicer 5.8 with the Volumes and Markups modules,
 applies a clinical dark-blue Qt stylesheet, and runs an application-specific
 Python init script at startup.  Use this as a starting template for real
 SystoleOS Slicer application profiles."
-   #:modules     (list slicer-igt
-                       slicer-volumes-5.8
+   ;; The factory builds on Slicer 5.8, of which SlicerIGT is no longer
+   ;; packaged (slicer-igt is built against Slicer 5.12).
+   #:modules     (list slicer-volumes-5.8
                        slicer-markups-5.8)
    #:splash      %example-application-splash
    #:stylesheet  (local-file "slicer-applications/example/style.qss")

@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sun, 13 Dec 2026 17:39:33 +0100
+Subject: [PATCH] COMP: Build the VolumeResliceDriver designer plugin in the
+ extension build tree
+
+The plugin was written to ${Slicer_DIR}/bin, inside the Slicer the
+extension is built against, which works only with a writable Slicer build
+tree: built against an installed Slicer, the link fails ("cannot open
+output file").  Write it to the build tree of the extension, next to the
+libraries of the modules, and build it only with
+Slicer_BUILD_QT_DESIGNER_PLUGINS, as the Slicer modules do.
+---
+ VolumeResliceDriver/Widgets/CMakeLists.txt               | 4 +++-
+ .../Widgets/DesignerPlugins/CMakeLists.txt               | 9 ++++++---
+ 2 files changed, 9 insertions(+), 4 deletions(-)
+
+diff --git a/VolumeResliceDriver/Widgets/CMakeLists.txt b/VolumeResliceDriver/Widgets/CMakeLists.txt
+index 2a8b41a..653d438 100644
+--- a/VolumeResliceDriver/Widgets/CMakeLists.txt
++++ b/VolumeResliceDriver/Widgets/CMakeLists.txt
+@@ -43,4 +43,6 @@ SlicerMacroBuildModuleWidgets(
+   )
+ 
+ #-----------------------------------------------------------------------------
+-add_subdirectory(DesignerPlugins)
+\ No newline at end of file
++if(Slicer_BUILD_QT_DESIGNER_PLUGINS)
++  add_subdirectory(DesignerPlugins)
++endif()
+diff --git a/VolumeResliceDriver/Widgets/DesignerPlugins/CMakeLists.txt b/VolumeResliceDriver/Widgets/DesignerPlugins/CMakeLists.txt
+index 604a013..f75b82a 100644
+--- a/VolumeResliceDriver/Widgets/DesignerPlugins/CMakeLists.txt
++++ b/VolumeResliceDriver/Widgets/DesignerPlugins/CMakeLists.txt
+@@ -19,9 +19,12 @@ set(${KIT}_TARGET_LIBRARIES
+   )
+ 
+ #-----------------------------------------------------------------------------
+-# Designer plugins have to be installed at the some location as other
+-# Slicer core designer plugins
+-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${Slicer_DIR}/bin)
++# ctkMacroBuildQtDesignerPlugin writes the plugin to
++# ${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/designer: in this project's build tree,
++# next to the libraries of the modules.
++if(NOT CMAKE_LIBRARY_OUTPUT_DIRECTORY)
++  set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/${Slicer_QTLOADABLEMODULES_LIB_DIR})
++endif()
+ 
+ ctkMacroBuildQtDesignerPlugin(
+   NAME ${KIT}
