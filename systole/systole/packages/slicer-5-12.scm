@@ -76,9 +76,9 @@
   #:use-module (srfi srfi-1)
   )
 
-;; The legacy patch series, used by slicer-next only (which substitutes a
-;; rebased 0007 from the next/ subdirectory, see below).  slicer-5.12 moved
-;; to the series below; slicer-next moves once it is rebased onto main.
+;; The legacy patch series, used by slicer-preview only (which substitutes a
+;; rebased 0007 from the preview/ subdirectory, see below).  slicer-5.12 moved
+;; to the series below; slicer-preview moves once it is rebased onto main.
 (define %slicer-5.12-legacy-patch-names
   (list
    "0001-COMP-Add-vtk-CommonSystem-component-as-requirement.patch"
@@ -735,7 +735,7 @@ loadable and scripted module packages and the Python packages Slicer bundles.")
     (license (package-license slicer-5.12))))
 
 ;;;
-;;; Legacy definitions, used by slicer-next only
+;;; Legacy definitions, used by slicer-preview only
 ;;;
 
 (define %slicer-5.12-legacy
@@ -1059,45 +1059,48 @@ visualization and medical image computing.")
                      "lib/python3.11/site-packages")))))))
 
 ;;;
-;;; Slicer preview (slicer-next)
+;;; Slicer preview (slicer-preview)
 ;;;
 
-;; slicer-next tracks the Slicer main branch (5.13.0 development).  Upstream
-;; main currently uses the SAME dependency pins as v5.12.2 (VTK 9.6.2, ITK
-;; 5.4.6, CTK 5056664a, PythonQt 74dcd675, vtkAddon 2ed3e222, teem, libarchive,
-;; Python 3.12, Qt5), so slicer-next shares the whole 5.12 dependency stack and
-;; differs only in the Slicer source pin.
+;; slicer-preview tracks the Slicer main branch (5.13.0 development).
+;; Upstream main currently uses the SAME dependency pins as v5.12.2 (VTK
+;; 9.6.2, ITK 5.4.6, CTK 5056664a, PythonQt 74dcd675, vtkAddon 2ed3e222, teem,
+;; libarchive, Python 3.12, Qt5), so slicer-preview shares the whole 5.12
+;; dependency stack and differs only in the Slicer source pin.
 ;;
 ;; The 87 base patches are shared with slicer-5.12, except 0007 (Scope CPack
 ;; blocks), which needed a rebase against main (upstream main reworked the
 ;; macOS qt_root_dir detection in CMake/SlicerCPack.cmake); the rebased
-;; variant lives at patches/slicer-5.12/next/ and is generated from the
-;; guix-systole-slicer-next branch in the Slicer-Systole repository.
+;; variant lives at patches/slicer-5.12/preview/ and is generated from the
+;; Systole-patches-preview branch in the Slicer-Systole repository.
 ;;
-;; slicer-next is the base application package ONLY: no per-module
-;; (slicer-<mod>-next) packages and no slicer-all-next meta-package are
+;; slicer-preview is the base application package ONLY: no per-module
+;; (slicer-<mod>-preview) packages and no slicer-all-preview meta-package are
 ;; provided.  Preview users build standalone modules on demand against
-;; slicer-next using the factories in (systole packages slicer-factory).
-(define %slicer-next-commit "394cc5296300bf205c10d00937b2ee2b0126a226")
-(define %slicer-next-hash (base32 "0sysvn25857lrhp6hzg7wmsv3rc8wvrvsvvxxbyyh0q8bvlfmq2r"))
+;; slicer-preview using the factories in (systole packages slicer-factory).
+(define %slicer-preview-commit "394cc5296300bf205c10d00937b2ee2b0126a226")
+;; Version: the Slicer_VERSION of the pinned main commit, then "+" and that
+;; commit's date, so the version orders by date and stays reproducible.
+(define %slicer-preview-version "5.13.0+2026-07-13")
+(define %slicer-preview-hash (base32 "0sysvn25857lrhp6hzg7wmsv3rc8wvrvsvvxxbyyh0q8bvlfmq2r"))
 
-(define-public slicer-next
+(define-public slicer-preview
   (package
     (inherit %slicer-5.12-python-legacy)
-    (name "slicer-next")
-    (version (git-version "5.13.0" "0" %slicer-next-commit))
+    (name "slicer-preview")
+    (version %slicer-preview-version)
     (source
      (origin
        (method git-fetch)
        (uri (git-reference
              (url "https://github.com/Slicer/Slicer")
-             (commit %slicer-next-commit)))
-       (file-name (git-file-name "slicer-next" (git-version "5.13.0" "0" %slicer-next-commit)))
-       (sha256 %slicer-next-hash)
+             (commit %slicer-preview-commit)))
+       (file-name (git-file-name "slicer-preview" %slicer-preview-version))
+       (sha256 %slicer-preview-hash)
        (patches (map (lambda (p)
                        (slicer-patch "5.12"
                                      (if (string=? p "0007-COMP-Scope-CPack-blocks.patch")
-                                         "next/0007-COMP-Scope-CPack-blocks.patch"
+                                         "preview/0007-COMP-Scope-CPack-blocks.patch"
                                          (string-append "legacy/" p))))
                      %slicer-5.12-legacy-patch-names))))
     ;; A main-branch build installs into lib/Slicer-5.13 (Slicer_VERSION is

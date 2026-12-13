@@ -174,7 +174,7 @@ test_build() {
 NETWORK_CHECKERS="home-page,source,github-url,cve,refresh,archival,synopsis,gnu-description"
 NETWORK_LINT_EXTRA=(
     "slicer-all-5.12"
-    "slicer-next"
+    "slicer-preview"
 )
 
 # Closures whose derivations must compute on every PR: the user-facing
@@ -189,7 +189,7 @@ DERIVATION_TARGETS=(
     "slicer-all-5.8"
     "slicer-all-5.10"
     "slicer-all-5.12"
-    "slicer-next"
+    "slicer-preview"
 )
 
 # Print a report (Markdown) of every network-checker diagnostic located in

@@ -67,7 +67,7 @@ guix weather -m manifest.scm                  # substitute coverage
   for how the modularization works.
   - **Stable: 5.12** (`slicer-5.12`/`slicer-all-5.12`) — tracks upstream's
     latest 5.12.x release. Maintained.
-  - **Preview: `slicer-next`** — tracks Slicer main (5.13 development) on
+  - **Preview: `slicer-preview`** — tracks Slicer main (5.13 development) on
     the 5.12 dependency stack; application only, no per-module packages.
     Maintained, but expect breakage.
   - **Frozen: 5.8 and 5.10** (`slicer-5.8`/`slicer-all-5.8`,
