@@ -1,0 +1,115 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sun, 13 Dec 2026 10:28:14 +0100
+Subject: [PATCH 26/40] ENH: Build the Extension Wizard also without the
+ extensions manager
+
+The ExtensionWizard module, the SlicerWizard Python package, the
+slicerExtensionWizard script and the extension templates were built only
+with Slicer_BUILD_EXTENSIONMANAGER_SUPPORT, although none of them uses the
+extensions manager: the wizard creates and edits extension sources from the
+templates and adds module paths to the settings.  A Slicer built without
+the extensions manager, e.g. for offline use or installed by a package
+manager, could therefore not create extensions, although it can build them.
+
+Build them like any other scripted module, whenever Python is enabled.
+
+The templates directory also builds the LoadableCustomMarkups template as
+a test module; build it only when testing and loadable modules are enabled,
+as it needs both.
+---
+ CMakeLists.txt                                | 8 ++------
+ Modules/Scripted/CMakeLists.txt               | 6 +-----
+ Utilities/Scripts/CMakeLists.txt              | 2 +-
+ Utilities/Scripts/SlicerWizard/CMakeLists.txt | 2 +-
+ Utilities/Templates/CMakeLists.txt            | 4 +++-
+ 5 files changed, 8 insertions(+), 14 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 589d897c88..722b8648d2 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1189,9 +1189,7 @@ add_subdirectory(Libs)
+ add_subdirectory(Base)
+ add_subdirectory(Resources)
+ add_subdirectory(Utilities/Scripts)
+-if(Slicer_BUILD_EXTENSIONMANAGER_SUPPORT)
+-  add_subdirectory(Utilities/Scripts/SlicerWizard)
+-endif()
++add_subdirectory(Utilities/Scripts/SlicerWizard)
+ 
+ #-----------------------------------------------------------------------------
+ # Macro useful to build ModuleLogic, ModuleMRML and ModuleWidgets libraries
+@@ -1223,9 +1221,7 @@ add_subdirectory(
+ #-----------------------------------------------------------------------------
+ # Templates
+ #-----------------------------------------------------------------------------
+-if(Slicer_BUILD_EXTENSIONMANAGER_SUPPORT)
+-  add_subdirectory(Utilities/Templates)
+-endif()
++add_subdirectory(Utilities/Templates)
+ 
+ #-----------------------------------------------------------------------------
+ set(Slicer_USE_FILE ${Slicer_BINARY_DIR}/UseSlicer.cmake)
+diff --git a/Modules/Scripted/CMakeLists.txt b/Modules/Scripted/CMakeLists.txt
+index 37c99ba997..42aca45be1 100644
+--- a/Modules/Scripted/CMakeLists.txt
++++ b/Modules/Scripted/CMakeLists.txt
+@@ -1,6 +1,7 @@
+ set(modules
+   CropVolumeSequence
+   DataProbe
++  ExtensionWizard
+   ImportItkSnapLabel
+   PerformanceTests
+   SampleData
+@@ -11,11 +12,6 @@ set(modules
+   VectorToScalarVolume
+   WebServer
+   )
+-if(Slicer_BUILD_EXTENSIONMANAGER_SUPPORT)
+-  list(APPEND modules
+-    ExtensionWizard
+-    )
+-endif()
+ if(Slicer_USE_NUMPY)
+   list(APPEND modules
+     Endoscopy
+diff --git a/Utilities/Scripts/CMakeLists.txt b/Utilities/Scripts/CMakeLists.txt
+index fa53b0b756..30cbb5bf54 100644
+--- a/Utilities/Scripts/CMakeLists.txt
++++ b/Utilities/Scripts/CMakeLists.txt
+@@ -98,7 +98,7 @@ if(UNIX AND NOT APPLE)
+   endif()
+ endif()
+ 
+-if(Slicer_BUILD_EXTENSIONMANAGER_SUPPORT AND Slicer_USE_PYTHONQT)
++if(Slicer_USE_PYTHONQT)
+   # Determine name of Python interpreter
+   #
+   # NOTE: Do NOT use ${PYTHON_EXECUTABLE}; when using our own Python, it is set
+diff --git a/Utilities/Scripts/SlicerWizard/CMakeLists.txt b/Utilities/Scripts/SlicerWizard/CMakeLists.txt
+index 6e9ff9ba8b..85c7674710 100644
+--- a/Utilities/Scripts/SlicerWizard/CMakeLists.txt
++++ b/Utilities/Scripts/SlicerWizard/CMakeLists.txt
+@@ -28,7 +28,7 @@ set(SlicerWizard_PYTHON_SCRIPTS
+   WizardHelpFormatter.py
+   )
+ 
+-if(Slicer_BUILD_EXTENSIONMANAGER_SUPPORT AND Slicer_USE_PYTHONQT)
++if(Slicer_USE_PYTHONQT)
+   ctkMacroCompilePythonScript(
+     TARGET_NAME SlicerWizard
+     SCRIPTS "${SlicerWizard_PYTHON_SCRIPTS}"
+diff --git a/Utilities/Templates/CMakeLists.txt b/Utilities/Templates/CMakeLists.txt
+index b824e9fb99..633f409aaf 100644
+--- a/Utilities/Templates/CMakeLists.txt
++++ b/Utilities/Templates/CMakeLists.txt
+@@ -9,4 +9,6 @@ include(SlicerExtensionTemplatesGenerator)
+ # Test LoadableCustomMarkups module.
+ # TODO: it would be nicer to instantiate the template so that it has a more
+ # descriptive name than the default "TemplateKey".
+-add_subdirectory(Modules/LoadableCustomMarkups)
++if(BUILD_TESTING AND Slicer_BUILD_QTLOADABLEMODULES)
++  add_subdirectory(Modules/LoadableCustomMarkups)
++endif()

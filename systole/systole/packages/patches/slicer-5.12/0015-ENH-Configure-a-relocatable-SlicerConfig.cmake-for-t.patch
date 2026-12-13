@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Rafael Palomar <rafael.palomar@ous-research.no>
 Date: Sat, 12 Dec 2026 17:07:22 +0100
-Subject: [PATCH 15/36] ENH: Configure a relocatable SlicerConfig.cmake for the
+Subject: [PATCH 15/40] ENH: Configure a relocatable SlicerConfig.cmake for the
  install tree
 
 With Slicer_INSTALL_DEVELOPMENT, the build-tree SlicerConfig.cmake was
@@ -25,10 +25,10 @@ The compilers Slicer was built with are not enforced for an installation,
 which is typically used with the compiler of the system it is installed on.
 ---
  CMake/SlicerConfig.cmake.in                   |   5 +-
- ...erFunctionConfigureInstallTreeConfig.cmake | 180 ++++++++++++++++++
+ ...erFunctionConfigureInstallTreeConfig.cmake | 184 ++++++++++++++++++
  CMake/SlicerGenerateSlicerConfig.cmake        |  15 ++
  CMakeLists.txt                                |   3 +-
- 4 files changed, 201 insertions(+), 2 deletions(-)
+ 4 files changed, 205 insertions(+), 2 deletions(-)
  create mode 100644 CMake/SlicerFunctionConfigureInstallTreeConfig.cmake
 
 diff --git a/CMake/SlicerConfig.cmake.in b/CMake/SlicerConfig.cmake.in
@@ -56,10 +56,10 @@ index 0a3aa7376e..f088fbdcf7 100644
  set(vtkAddon_CMAKE_DIR "@vtkAddon_CMAKE_DIR@")
 diff --git a/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake b/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake
 new file mode 100644
-index 0000000000..9737c8e65d
+index 0000000000..eb3b924d19
 --- /dev/null
 +++ b/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake
-@@ -0,0 +1,180 @@
+@@ -0,0 +1,184 @@
 +################################################################################
 +#
 +#  Program: 3D Slicer
@@ -129,8 +129,8 @@ index 0000000000..9737c8e65d
 +  # Where projects write the VTK wrap hierarchy files of their libraries: their
 +  # own build tree, as Slicer writes its own into its build tree.
 +  set(Slicer_VTK_WRAP_HIERARCHY_DIR "\${CMAKE_BINARY_DIR}")
-+  # Logos are only used to build custom applications, from a build tree.
-+  set(Slicer_LOGOS_RESOURCE "")
++  # Logos compiled into module libraries, for their acknowledgment text.
++  set(Slicer_LOGOS_RESOURCE "${_prefix}/${_install_SHARE}/Resources/qSlicer.qrc")
 +  # Test data of an installed Slicer is not available.
 +  set(Slicer_ExternalData_OBJECT_STORES "")
 +
@@ -225,6 +225,10 @@ index 0000000000..9737c8e65d
 +    ${Slicer_SOURCE_DIR}/License.txt
 +    ${Slicer_SOURCE_DIR}/README.md
 +    DESTINATION ${_install_SHARE} COMPONENT Development)
++  install(FILES ${Slicer_SOURCE_DIR}/Resources/qSlicer.qrc
++    DESTINATION ${_install_SHARE}/Resources COMPONENT Development)
++  install(DIRECTORY ${Slicer_SOURCE_DIR}/Resources/Logos
++    DESTINATION ${_install_SHARE}/Resources COMPONENT Development)
 +  install(DIRECTORY ${Slicer_CXX_MODULE_TEST_TEMPLATES_DIR}/
 +    DESTINATION ${_install_templates}/Cxx COMPONENT Development
 +    FILES_MATCHING PATTERN "*.in")

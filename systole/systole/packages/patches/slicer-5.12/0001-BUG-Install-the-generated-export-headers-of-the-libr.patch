@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Rafael Palomar <rafael.palomar@ous-research.no>
 Date: Thu, 23 Jul 2026 12:22:13 +0200
-Subject: [PATCH 01/36] BUG: Install the generated export headers of the
+Subject: [PATCH 01/40] BUG: Install the generated export headers of the
  libraries
 
 The per-library export headers (vtkMRMLExport.h, ...) are generated in the

@@ -207,17 +207,21 @@
    "0023-BUG-Build-Sequences-designer-plugins-only-with-Slice.patch"
    "0024-COMP-Include-vtkWin32OutputWindow.h-in-test-drivers-.patch"
    "0025-BUG-Install-designer-plugins-in-the-Qt-plugins-direc.patch"
-   "0026-ENH-Run-the-application-directly-when-built-without-.patch"
-   "0027-ENH-Install-binaries-with-a-runtime-search-path-with.patch"
-   "0028-BUG-Add-runtime-paths-of-CTK-VTK-and-vtkAddon-instal.patch"
-   "0029-ENH-Write-the-environment-settings-of-the-applicatio.patch"
-   "0030-ENH-Read-additional-module-paths-from-SLICER_ADDITIO.patch"
-   "0031-ENH-Add-Python-paths-of-modules-listed-in-SLICER_ADD.patch"
-   "0032-BUG-Disable-user-site-packages-only-when-PYTHONNOUSE.patch"
-   "0033-ENH-Install-Python-packages-per-user-when-Slicer-is-.patch"
-   "0034-BUG-Leave-no-extensions-manager-traces-when-it-is-no.patch"
-   "0035-BUG-Run-tests-directly-when-Slicer-is-built-without-.patch"
-   "0036-BUG-Load-Qt-plugins-from-the-paths-of-the-environmen.patch"))
+   "0026-ENH-Build-the-Extension-Wizard-also-without-the-exte.patch"
+   "0027-COMP-Build-ResampleScalarVectorDWIVolume-without-con.patch"
+   "0028-BUG-Install-itkTestMain.h-used-by-the-tests-of-comma.patch"
+   "0029-ENH-Run-the-application-directly-when-built-without-.patch"
+   "0030-ENH-Install-binaries-with-a-runtime-search-path-with.patch"
+   "0031-BUG-Add-runtime-paths-of-CTK-VTK-and-vtkAddon-instal.patch"
+   "0032-ENH-Write-the-environment-settings-of-the-applicatio.patch"
+   "0033-ENH-Read-additional-module-paths-from-SLICER_ADDITIO.patch"
+   "0034-ENH-Add-Python-paths-of-modules-listed-in-SLICER_ADD.patch"
+   "0035-BUG-Disable-user-site-packages-only-when-PYTHONNOUSE.patch"
+   "0036-ENH-Install-Python-packages-per-user-when-Slicer-is-.patch"
+   "0037-BUG-Leave-no-extensions-manager-traces-when-it-is-no.patch"
+   "0038-BUG-Run-tests-directly-when-Slicer-is-built-without-.patch"
+   "0039-BUG-Load-Qt-plugins-from-the-paths-of-the-environmen.patch"
+   "0040-BUG-Run-the-installed-Extension-Wizard-script-withou.patch"))
 
 ;; the Slicer-Systole repository); see patches/slicer-5.12/.
 (define %slicer-5.12-commit "4e21c19d8360242d88d6ca2490bf52400441b8e1")

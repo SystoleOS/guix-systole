@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Rafael Palomar <rafael.palomar@ous-research.no>
 Date: Sun, 13 Dec 2026 00:56:24 +0100
-Subject: [PATCH 35/36] BUG: Run tests directly when Slicer is built without a
+Subject: [PATCH 38/40] BUG: Run tests directly when Slicer is built without a
  launcher
 
 Tests of Slicer and of projects built against it start executables with
@@ -53,7 +53,7 @@ index 7d6d243252..d1eeaa1c5f 100644
  
  //-----------------------------------------------------------------------------
 diff --git a/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake b/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake
-index 3d24e6e192..8bf1cb658f 100644
+index 29d680c917..8828143582 100644
 --- a/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake
 +++ b/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake
 @@ -27,7 +27,7 @@
@@ -86,7 +86,7 @@ index 3d24e6e192..8bf1cb658f 100644
  
    # The compilers Slicer was built with are not required to build against an
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index e233666fd7..1938e8e59e 100644
+index 1bbb15ac28..47b520cf62 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -861,8 +861,16 @@ if(Slicer_SUPERBUILD)

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Rafael Palomar <rafael.palomar@ous-research.no>
 Date: Sat, 12 Dec 2026 17:06:57 +0100
-Subject: [PATCH 13/36] ENH: Link to vtkAddon through an imported target
+Subject: [PATCH 13/40] ENH: Link to vtkAddon through an imported target
 
 The configuration file installed by vtkAddon only sets variables
 (vtkAddon_INCLUDE_DIRS, vtkAddon_LIB_DIR, ...).  The libraries linking

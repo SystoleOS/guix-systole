@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Rafael Palomar <rafael.palomar@ous-research.no>
 Date: Tue, 6 May 2025 10:14:00 +0200
-Subject: [PATCH 04/36] COMP: Require the VTK IOExportGL2PS module used by
+Subject: [PATCH 04/40] COMP: Require the VTK IOExportGL2PS module used by
  qMRMLWidgets
 
 qMRMLPlotView uses vtkGL2PSExporter (VTK::IOExportGL2PS), but neither

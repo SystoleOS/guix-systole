@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Rafael Palomar <rafael.palomar@ous-research.no>
 Date: Sat, 28 Feb 2026 14:52:02 +0100
-Subject: [PATCH 07/36] BUG: Fall back to no module when the saved home module
+Subject: [PATCH 07/40] BUG: Fall back to no module when the saved home module
  is not available
 
 When the Modules/HomeModule setting names a module that is not loaded

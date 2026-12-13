@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Rafael Palomar <rafael.palomar@ous-research.no>
 Date: Tue, 24 Feb 2026 18:51:49 +0100
-Subject: [PATCH 08/36] BUG: List SubjectHierarchy plugins of all installed
+Subject: [PATCH 08/40] BUG: List SubjectHierarchy plugins of all installed
  modules
 
 SubjectHierarchyPlugins/__init__.py lists the plugin files next to it to

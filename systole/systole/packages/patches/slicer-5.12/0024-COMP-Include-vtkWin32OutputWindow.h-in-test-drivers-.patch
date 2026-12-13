@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Rafael Palomar <rafael.palomar@ous-research.no>
 Date: Sun, 13 Dec 2026 01:28:12 +0100
-Subject: [PATCH 24/36] COMP: Include vtkWin32OutputWindow.h in test drivers
+Subject: [PATCH 24/40] COMP: Include vtkWin32OutputWindow.h in test drivers
  only on Windows
 
 VTK installs vtkWin32OutputWindow.h only on Windows, so that the C++ test

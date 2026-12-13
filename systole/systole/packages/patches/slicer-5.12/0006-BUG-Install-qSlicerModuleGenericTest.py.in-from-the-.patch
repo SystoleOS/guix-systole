@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Rafael Palomar <rafael.palomar@ous-research.no>
 Date: Sun, 22 Feb 2026 15:45:16 +0100
-Subject: [PATCH 06/36] BUG: Install qSlicerModuleGenericTest.py.in from the
+Subject: [PATCH 06/40] BUG: Install qSlicerModuleGenericTest.py.in from the
  source tree
 
 The template was installed from ${CMAKE_CURRENT_BINARY_DIR}, where it is
