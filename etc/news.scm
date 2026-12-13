@@ -6,6 +6,35 @@
 (channel-news
  (version 0)
 
+ (entry (commit "b62611c58991d08f8e2e7b2f930332efc8f34507")
+        (title (en "Slicer 5.12: command-line modules, CropVolume and the Extension Wizard"))
+        (body
+         (en "@code{slicer-all-5.12} now also installs the 33 command-line
+(CLI) modules Slicer builds by default, such as Threshold Scalar Volume,
+Grayscale Model Maker and N4ITK Bias Field Correction, each as its own
+@code{slicer-@var{name}-5.12} package, the CropVolume module, and the
+Extension Wizard (@code{slicer-extensionwizard-5.12}).
+
+With the @command{slicerExtensionWizard} command of @code{slicer-5.12} you
+can create an extension with scripted, loadable and CLI modules and build
+it against the packages with CMake alone; see
+@file{doc/slicer-development.md}.")))
+
+ (entry (commit "2073d05491bef302e531f5e82d0c494e8052fad5")
+        (title (en "@code{slicer-next} is now @code{slicer-preview}; Slicer 5.12 is a development kit"))
+        (body
+         (en "The Slicer preview stack, which follows Slicer main, is now
+called @code{slicer-preview} (and @code{slicer-all-preview}), with version
+@code{5.13.0+@var{date}}, the date of the Slicer commit it builds.  The
+@code{slicer-next} names are gone: please update your manifests.
+
+The installed @code{slicer-5.12} is now a Slicer development kit as well as
+the application: modules and extensions build against it with CMake, as
+against a Slicer build tree, and the same packages make up the runtime.
+Slicer runs without its launcher and installs Python packages with
+@code{pip_install} into your user directory.  Slicer-Liver, LayerDM and
+SlicerSOFA are built this way.")))
+
  (entry (commit "75f81361b5f2db0cfdf8112bec36765ad138885f")
         (title (en "Channel signing keys: hardware-held signer, one key retired"))
         (body
