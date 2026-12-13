@@ -17,12 +17,13 @@
 
 (define-module (systole packages claude-skills)
   #:use-module ((guix licenses) #:prefix license:)
+  #:use-module (guix build-system copy)
   #:use-module (guix build-system trivial)
   #:use-module (guix gexp)
   #:use-module (guix packages)
   #:use-module (systole packages ctk)
   #:use-module (systole packages itk)
-  #:use-module (systole packages slicer)
+  #:use-module (systole packages slicer-5-12)
   #:use-module (systole packages vtk))
 
 ;;;
@@ -192,9 +193,9 @@ BLOCK-CONTENT is a computed-file whose content becomes the body of the
            "That directory contains `SKILL.md` with a two-layer reference:\n"
            "Layer 1 covers GNU Guix fundamentals (packages, gexps, build systems,\n"
            "local-file, computed-file, factory patterns, trivial builds);\n"
-           "Layer 2 documents the guix-systole Slicer patch workflow (branch naming,\n"
-           "git format-patch, make-slicer-loadable-module, inter-module dependency\n"
-           "wiring, CMakeLists preambles, known build issues, testing commands).\n"
+           "Layer 2 documents how guix-systole packages Slicer 5.12: the SDK and\n"
+           "runtime patch series, make-slicer-module and make-slicer-extension,\n"
+           "module dependencies, slicer-preview and the fork patch workflow.\n"
            "\n"
            "**Immutable store paths (no setup required):**\n"
            "\n"
@@ -214,26 +215,26 @@ BLOCK-CONTENT is a computed-file whose content becomes the body of the
            "\n"
            "**Quick search examples:**\n"
            "```bash\n"
-           "# Find make-slicer-loadable-module usage patterns\n"
-           "grep -n 'make-slicer-loadable-module' "
+           "# How Slicer modules are packaged\n"
+           "grep -n 'make-slicer-module-5.12' "
            #$(file-append guix-systole-scm-source)
-           "/systole/systole/packages/slicer.scm | head -20\n"
+           "/systole/systole/packages/slicer-5-12.scm | head -20\n"
            "\n"
-           "# Find inter-module dependency patterns\n"
-           "grep -B2 -A8 'extra-configure-flags' "
+           "# Extensions built against the installed Slicer\n"
+           "grep -n -A12 'make-slicer-extension' "
            #$(file-append guix-systole-scm-source)
-           "/systole/systole/packages/slicer.scm | head -50\n"
+           "/systole/systole/packages/slicer-liver.scm\n"
            "\n"
-           "# List existing patch subdirectories\n"
-           "ls " #$(file-append guix-systole-scm-source)
-           "/systole/systole/packages/patches/slicer-5.8/\n"
+           "# Developing extensions with the Slicer packages\n"
+           "less " #$(file-append guix-systole-scm-source)
+           "/doc/slicer-development.md\n"
            "```\n")
           port)))))
 
 (define-public guix-systole-dev-skill
   (make-claude-skill
    #:name "guix-systole-dev"
-   #:version "5.8.1"
+   #:version "5.12.4"
 
    #:skill-md
    (local-file "skills/guix-systole-dev/SKILL.md")
@@ -275,6 +276,36 @@ Slicer-Systole development fork."
 ;;; slicer-skill
 ;;;
 
+(define (source-tree pkg)
+  "Return a package installing the source tree of PKG, without its patches,
+as a read-only reference for code search."
+  (package
+    (inherit pkg)
+    (name (string-append (package-name pkg) "-source"))
+    (source (origin (inherit (package-source pkg))
+                    (patches '())))
+    (build-system copy-build-system)
+    (outputs '("out"))
+    (inputs '())
+    (native-inputs '())
+    (propagated-inputs '())
+    (native-search-paths '())
+    (search-paths '())
+    (arguments
+     ;; The git checkout is already the bare source tree; install it as-is.
+     (list #:install-plan #~'(("." "/"))))
+    (synopsis (string-append "Source tree of " (package-name pkg)))
+    (description
+     (string-append "Upstream source tree of @code{" (package-name pkg)
+                    "}, without the Guix patches, as a read-only reference
+for code search."))))
+
+;; The sources of the Slicer 5.12 stack.
+(define %slicer-skill-slicer-source (source-tree slicer-5.12))
+(define %slicer-skill-vtk-source (source-tree vtk-slicer-9.6))
+(define %slicer-skill-itk-source (source-tree itk-slicer-5.4.6))
+(define %slicer-skill-ctk-source (source-tree ctk-for-slicer-5.12))
+
 ;; Block body for slicer-skill.  All data-source store paths are baked in via
 ;; #$(file-append ...) at package build time.  The SKILL_DIR prefix (runtime)
 ;; is prepended by the generated script.
@@ -295,10 +326,10 @@ Slicer-Systole development fork."
            "\n"
            "| Variable | Store path |\n"
            "|---|---|\n"
-           "| Slicer source | `" #$(file-append slicer-source-5.8) "` |\n"
-           "| VTK source    | `" #$(file-append vtk-slicer-source) "` |\n"
-           "| ITK source    | `" #$(file-append itk-slicer-source) "` |\n"
-           "| CTK source    | `" #$(file-append ctk-source) "` |\n"
+           "| Slicer source | `" #$(file-append %slicer-skill-slicer-source) "` |\n"
+           "| VTK source    | `" #$(file-append %slicer-skill-vtk-source) "` |\n"
+           "| ITK source    | `" #$(file-append %slicer-skill-itk-source) "` |\n"
+           "| CTK source    | `" #$(file-append %slicer-skill-ctk-source) "` |\n"
            "\n"
            "The guix-systole patches applied to Slicer are at:\n"
            "`$SKILL_DIR/patches/` (see Layer 2 in SKILL.md for a patch index).\n"
@@ -306,19 +337,19 @@ Slicer-Systole development fork."
            "**Quick search examples:**\n"
            "```bash\n"
            "grep -rn 'class qSlicerMarkupsModule' "
-           #$(file-append slicer-source-5.8) "/\n"
+           #$(file-append %slicer-skill-slicer-source) "/\n"
            "grep -rn 'slicerMacroBuildLoadableModule' "
-           #$(file-append slicer-source-5.8) "/Modules/Loadable/\n"
-           "find " #$(file-append slicer-source-5.8)
+           #$(file-append %slicer-skill-slicer-source) "/Modules/Loadable/\n"
+           "find " #$(file-append %slicer-skill-slicer-source)
            "/Libs/MRML/Core -name 'vtkMRML*Node.h'\n"
-           "grep -rn 'class CTK_EXPORT' " #$(file-append ctk-source) "/\n"
+           "grep -rn 'class CTK_EXPORT' " #$(file-append %slicer-skill-ctk-source) "/\n"
            "```\n")
           port)))))
 
 (define-public slicer-skill
   (make-claude-skill
    #:name "slicer"
-   #:version "5.8.1"
+   #:version "5.12.4"
 
    #:skill-md
    (local-file "skills/slicer/SKILL.md")
@@ -327,16 +358,16 @@ Slicer-Systole development fork."
    ;; search them for Layer 2 context (runtime behavior differences).
    #:extra-data
    (list (cons "patches"
-               (local-file "patches/slicer-5.8" #:recursive? #t)))
+               (local-file "patches/slicer-5.12" #:recursive? #t)))
 
    #:block-content %slicer-block-content
 
    ;; All source packages at the exact commits the compiled packages use.
    #:propagated-inputs
-   (list slicer-source-5.8
-         vtk-slicer-source
-         itk-slicer-source
-         ctk-source)
+   (list %slicer-skill-slicer-source
+         %slicer-skill-vtk-source
+         %slicer-skill-itk-source
+         %slicer-skill-ctk-source)
 
    #:synopsis "Claude skill for 3D Slicer development"
    #:description

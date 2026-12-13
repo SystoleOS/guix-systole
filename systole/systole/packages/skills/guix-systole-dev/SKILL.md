@@ -2,10 +2,10 @@
 name: guix-systole-dev
 description: >
   Develop and extend the guix-systole Guix channel. Use for questions about
-  adding Slicer module packages, writing patches, using make-slicer-loadable-module
-  and make-slicer-scripted-module, wiring inter-module dependencies, running
-  guix build/lint, and understanding the channel architecture.
-version: "5.8.1"
+  adding Slicer module and extension packages, writing patches, using
+  make-slicer-module and make-slicer-extension, wiring module dependencies,
+  running guix build/lint, and understanding the channel architecture.
+version: "5.12.4"
 requires: []
 ---
 
@@ -37,25 +37,26 @@ The channel directory is `systole/`.  All package definitions live under
 
 ```
 systole/
+  systole/packages.scm          # systole-patches, %patch-path, slicer-patch
   systole/packages/
-    slicer.scm                  # facade: re-exports the three modules below
-    slicer-factory.scm          # module factories + slicerexecutionmodel
-    slicer-5-8.scm              # Slicer 5.8.1 stack (slicer-5.8, modules, slicer-all-5.8)
-    slicer-5-10.scm             # Slicer 5.10.0 stack (slicer-5.10, modules, slicer-all-5.10)
-    vtk.scm                     # VTK packages
-    itk.scm                     # ITK packages
-    ctk.scm                     # CTK packages
-    pythonqt.scm                # PythonQt packages
+    slicer.scm                  # facade: re-exports the Slicer modules below
+    slicer-project.scm          # make-slicer-module, make-slicer-extension
+    slicer-5-12.scm             # Slicer 5.12: slicer-5.12, its modules, slicer-all-5.12
+    slicer-preview.scm          # slicer-preview, slicer-all-preview (Slicer main)
+    slicer-5-8.scm, slicer-5-10.scm  # retired: deprecated aliases of the 5.12 packages
+    slicerexecutionmodel.scm    # SlicerExecutionModel
+    slicer-liver.scm, slicer-sofa.scm, slicer-igt.scm, igsio.scm, ...  # extensions
+    slicer-applications.scm     # make-slicer-application
+    vtk.scm, itk.scm, ctk.scm, pythonqt.scm  # the dependency stack
     claude-skills.scm           # Claude skill packages (this skill!)
-    patches/slicer-5.8/         # Slicer 5.8 patches (base series + per-module subdirs)
-    patches/slicer-5.10/        # Slicer 5.10 patches (same layout)
+    patches/slicer-5.12/        # the Slicer 5.12 patch series
+    patches/slicer-preview/     # the same series rebased onto Slicer main
     skills/                     # SKILL.md files for each skill package
 ```
 
-The per-version module names use `-5-8`/`-5-10` because Guile refuses dots in
-the last module-name component.  Python is always enabled: the canonical
-packages are `slicer-5.8`/`slicer-5.10` (there is **no** `slicer-python-*`
-family; non-Python bases are private `%`-prefixed definitions).
+Module names use `-5-12` rather than `-5.12` because Guile refuses dots in the
+last module-name component.  Python is always enabled: the canonical package is
+`slicer-5.12`; the non-Python base is the private `%slicer-5.12`.
 
 ### Package Records
 
@@ -63,7 +64,7 @@ Key fields in `(package ...)`:
 
 | Field | Purpose |
 |---|---|
-| `name` | String package name (e.g., `"slicer-markups-5.8"`) |
+| `name` | String package name (e.g., `"slicer-markups-5.12"`) |
 | `version` | Version string |
 | `source` | `(origin ...)` or `#f` for meta-packages |
 | `build-system` | e.g., `cmake-build-system`, `trivial-build-system` |
@@ -89,12 +90,6 @@ Gexps are Guix's build-side expression syntax:
 - `(local-file "path" #:recursive? #t)` — include a local directory
 - `(with-imported-modules '((guix build utils)) #~(...))` — import modules into builder
 
-Path from package to subpath:
-```scheme
-(file-append some-package "/bin/some-tool")
-;; expands to e.g. "/gnu/store/abc...-some-package-1.0/bin/some-tool"
-```
-
 ### Build Systems
 
 **cmake-build-system**: standard CMake configure/build/install.
@@ -115,54 +110,26 @@ patches are referenced in `(origin ...)` with
 `(patches (search-patches "0001-foo.patch"))`; the searched directories are
 registered in `%patch-path` in `systole/systole/packages.scm`.
 
-Slicer patches are **version-scoped**: they live under
-`patches/slicer-5.8/` and `patches/slicer-5.10/` and are resolved by the
-`slicer-patch` helper from `(systole packages)`, which uses `local-file` so
-5.8 and 5.10 patches with identical relative names resolve independently:
+The Slicer series are resolved by the `slicer-patch` helper of
+`(systole packages)`, which uses `local-file` so that the 5.12 and preview
+series, whose patches share names, resolve independently:
 
 ```scheme
-(slicer-patch "5.8" "markups/0001-foo.patch")
-;; => local-file for patches/slicer-5.8/markups/0001-foo.patch
+(slicer-patch "5.12" "0018-ENH-Install-projects-built-against-Slicer-as-CMake-p.patch")
+;; => local-file for patches/slicer-5.12/0018-...
 ```
 
-The module factories call it for you: their `#:patches` lists are file names
-relative to `patches/slicer-<version>/`, and they **replace** the base
-package's patches (standalone module builds never see the base series).
-
-### Factory Functions
-
-Defined in `slicer-factory.scm`, version-neutral; each per-version module
-(`slicer-5-8.scm`, `slicer-5-10.scm`) defines local wrappers with `#:slicer`,
-`#:slicer-version` (and `#:pythonqt` for loadable modules) pre-applied.
-
-**`make-slicer-loadable-module`** builds `Modules/Loadable/<subdir>` as a
-standalone CMake project against an installed Slicer:
-
-| Argument | Purpose |
-|---|---|
-| `#:name` | Package name string, e.g., `"slicer-volumes-5.8"` |
-| `#:module-subdir` | Subdir under `Modules/Loadable/`, e.g., `"Volumes"` |
-| `#:patches` | List of patch names relative to `patches/slicer-<version>/` |
-| `#:synopsis`, `#:description` | Package metadata |
-| `#:extra-inputs` | Inter-module build-time deps (headers + libs) |
-| `#:extra-configure-flags` | Additional CMake `-D` flags (as a gexp list) |
-| `#:propagated-inputs` | Inter-module runtime (dlopen) deps |
-| `#:slicer`, `#:slicer-version`, `#:pythonqt` | Pre-applied by the per-version wrappers |
-
-**`make-slicer-scripted-module`**: same pattern for `Modules/Scripted/<subdir>`
-(no `#:pythonqt`).
-
-**`make-slicer-cli-module`**: builds `Modules/CLI/<subdir>` against
-SlicerExecutionModel + ITK only; executables install to
-`lib/Slicer-<version>/cli-modules`.
+`slicer-5-12.scm` lists the series in `%slicer-5.12-patch-names`;
+`slicer-preview.scm` takes every file of `patches/slicer-preview/`.
 
 ### Key Gotchas
 
 - **Always use absolute `-L` path**: `guix build -L $(pwd)/systole` — `local-file`
   resolves relative to the `.scm` file location, not the working directory.
 - **`(inherit ...)` replaces only listed fields** — all others come from the parent.
-- **Patches in the base Slicer package are NOT applied to standalone module
-  builds** — modules replace the patches list entirely (they don't append).
+- **Modules are built from the patched Slicer source**: `make-slicer-module`
+  uses `(package-source slicer)`, so a fix to a module is a patch of the Slicer
+  series, not a per-module patch.
 
 ### Testing Commands
 
@@ -172,14 +139,14 @@ guix repl -L systole <<< ',m (systole packages slicer)'
 guix repl -L systole <<< ',m (systole packages claude-skills)'
 
 # Build a specific package
-guix build -L $(pwd)/systole slicer-cameras-5.8
-guix build -L $(pwd)/systole slicer-all-5.8
+guix build -L $(pwd)/systole slicer-cameras-5.12
+guix build -L $(pwd)/systole slicer-all-5.12
 
 # Lint (skip archival check which needs network)
-guix lint -L systole --exclude=archival slicer-cameras-5.8
+guix lint -L systole --exclude=archival slicer-cameras-5.12
 
 # Enter a test shell
-guix shell -L systole slicer-all-5.8
+guix shell -L $(pwd)/systole slicer-all-5.12
 
 # Run all fast tests
 ./scripts/run-tests.sh
@@ -188,229 +155,111 @@ guix shell -L systole slicer-all-5.8
 
 ---
 
-## Layer 2 — guix-systole Slicer Patch Workflow
+## Layer 2 — guix-systole Slicer Packaging
 
-### Repository Layout
+`doc/slicer-development.md` and `doc/architecture.md` (in
+`$GUIX_SYSTOLE_SOURCE`) are the reference; this is the summary.
 
+### The Model
+
+- `slicer-5.12` is the application and a complete development tree (the SDK):
+  a relocatable `SlicerConfig.cmake`, the Slicer libraries as imported
+  targets, their headers and the CMake infrastructure for modules.  It is
+  built without its modules, without the CTK launcher and without the
+  superbuild.
+- Every module of the Slicer source is a package of its own, built unmodified
+  against the installed Slicer as a one-module project and installed as the
+  CMake package `SlicerModule<Module>` (`lib/Slicer-5.12/cmake/`).
+- Extensions are built the same way against the installed Slicer and the
+  packages of the modules and extensions they use, which they find through
+  `CMAKE_PREFIX_PATH`.  No CMakeLists preamble patches, no hand-written include
+  or link directories.
+- At run time `bin/Slicer` loads the modules of the profile, listed by Guix in
+  `SLICER_ADDITIONAL_MODULE_PATHS`.
+- `slicer-all-5.12` is Slicer, all its modules and the Python packages Slicer
+  bundles.
+
+### Packaging a Module of Slicer
+
+In `slicer-5-12.scm`, with `make-slicer-module-5.12 MODULE KIND
+#:dependencies`, KIND being `"Loadable"`, `"Scripted"` or `"CLI"`:
+
+```scheme
+(define-public slicer-markups-5.12
+  (make-slicer-module-5.12 "Markups" "Loadable"
+   #:dependencies (list slicer-annotations-5.12 slicer-subjecthierarchy-5.12
+                        slicer-terminologies-5.12 slicer-colors-5.12)))
 ```
-patches/slicer-5.8/
-  0001-...patch  0002-...patch  ...      # Applied to slicer-5.8 (base build)
-  markups/0001-...  0002-...             # Applied to slicer-markups-5.8 only
-  subjecthierarchy/0001-... ...
-  cli/<name>/0001-...                    # Per-CLI-module preamble patches
-  colors/  units/  tables/  ...          # One subdir per module that needs patches
-patches/slicer-5.10/                     # Same layout for the 5.10 stack
+
+The dependencies are the module packages whose libraries it links to or that
+it needs at run time; they are propagated.  The package is named
+`slicer-<module in lowercase>-5.12`.  Add it to the matching module list
+(`%slicer-5.12-loadable-modules`, `-scripted-modules`, `-cli-modules`) so
+`slicer-all-5.12` includes it.  The wrapper records the module in the
+`slicer-module` property, from which `slicer-all-preview` builds the same
+module against `slicer-preview`.
+
+### Packaging an Extension
+
+`make-slicer-extension` of `(systole packages slicer-project)`:
+
+```scheme
+(make-slicer-extension
+ #:name "slicer-liver"
+ #:version (git-version "0" revision commit)
+ #:source (origin ...)
+ #:slicer slicer-5.12
+ #:slicer-version "5.12"
+ #:propagated-inputs (list slicer-markups-5.12 slicer-segmentations-5.12
+                           slicer-layerdm-5.12)
+ #:synopsis "..." #:description "..." #:home-page "..." #:license ...)
 ```
 
-### Slicer-Systole Git Repository
+It also takes `#:inputs`, `#:native-inputs`, `#:configure-flags` (a gexp) and
+`#:phases`.  An extension with a superbuild of its own dependencies is
+configured with it disabled (e.g. `-DSlicerSOFA_SUPERBUILD=OFF`), its
+dependencies being packages.  Examples: `slicer-liver.scm`, `slicer-sofa.scm`,
+`slicer-igt.scm`, `igsio.scm` (`slicer-igsio`).
 
-The patches are git commits in `$SLICER_SYSTOLE_DIR` (default: `~/src/Slicer/Slicer-Systole`).
+### Patches and the Forks
 
-**Base commits** (all branches of a stack must start at its base):
-
-| Stack | Base commit | Base branch |
-|---|---|---|
-| 5.8 | `11eaf62e5a70b828021ff8beebbdd14d10d4f51c` | `guix-systole-slicer-5.8` |
-| 5.10 | `a2b6d082be04274a849884fbb1e85634a9df90fb` | `guix-systole-slicer-5.10` |
-
-**Branch naming**:
-
-| Type | Branch pattern |
-|---|---|
-| Main Slicer patches | `guix-systole-slicer-<version>` |
-| Loadable module | `guix-systole-<name>-module-<x.y.z>` |
-| Scripted module | `guix-systole-<name>-scripted-module-<x.y.z>` |
-
-### Creating / Updating a Module Branch
+Every patch series is a branch of a SystoleOS fork on GitHub, regenerated into
+the channel; `doc/forks.md` has the conventions and the list of forks.  For
+Slicer, the branches `Systole-patches-5.12.4` (SDK) and
+`Systole-patches-5.12.4-runtime` (on top) of <https://github.com/SystoleOS/Slicer>,
+checked out in `$SLICER_SYSTOLE_DIR`.  To change a patch, commit on (or rebase)
+the branch, then regenerate the whole series:
 
 ```bash
-cd $SLICER_SYSTOLE_DIR
-
-# Create a new branch from the base commit (5.8 shown)
-git checkout 11eaf62e -b guix-systole-<name>-module-5.8.1
-
-# Make your changes to Modules/Loadable/<Name>/CMakeLists.txt etc.
-# Then commit with the guix-systole format:
-git commit -m "[ENH][packages/slicer] Add standalone build support for <Name>"
-
-# Export patches (ALWAYS use absolute --output-directory, version-scoped dir)
-git format-patch -N 11eaf62e..HEAD \
-  --output-directory <repo>/systole/systole/packages/patches/slicer-5.8/<name>/
+rm systole/systole/packages/patches/slicer-5.12/0*.patch
+git -C "$SLICER_SYSTOLE_DIR" format-patch -q --zero-commit --no-signature \
+  -o "$PWD/systole/systole/packages/patches/slicer-5.12" \
+  4e21c19..Systole-patches-5.12.4-runtime   # 4e21c19 = v5.12.4
 ```
 
-**Commit format**: `[Prefix][Component] Title`
-- Prefixes: `BUG:` `COMP:` `DOC:` `ENH:` `PERF:` `STYLE:` `WIP:`
-- Components: `packages/slicer`, `packages/vtk`, etc.
-- **NEVER add `Co-Authored-By: Claude` to commits.**
+and update `%slicer-5.12-patch-names` if files were added or renamed.  Commit
+messages follow Slicer's conventions (`BUG:`, `ENH:`, `COMP:`), since the
+series is meant to go upstream.
 
-### CMakeLists Preamble for Loadable Modules
+### slicer-preview
 
-Add this to the top of `Modules/Loadable/<Name>/CMakeLists.txt`:
-
-```cmake
-cmake_minimum_required(VERSION 3.16.3...3.19.7 FATAL_ERROR)
-project(<Name>)
-set(CMAKE_CXX_STANDARD "17")
-find_package(Slicer REQUIRED)
-include(${Slicer_USE_FILE})
-if(NOT Slicer_INSTALL_QTLOADABLEMODULES_SHARE_DIR)
-  set(Slicer_INSTALL_QTLOADABLEMODULES_SHARE_DIR
-      "./share/Slicer-${Slicer_VERSION}/qt-loadable-modules")
-endif()
-if(NOT Slicer_INSTALL_QTLOADABLEMODULES_LIB_DIR)
-  set(Slicer_INSTALL_QTLOADABLEMODULES_LIB_DIR
-      "./lib/Slicer-${Slicer_VERSION}/qt-loadable-modules")
-endif()
-```
-
-### CMakeLists Preamble for Scripted Modules
-
-```cmake
-cmake_minimum_required(VERSION 3.16.3...3.19.7 FATAL_ERROR)
-project(<Name>)
-set(CMAKE_CXX_STANDARD "17")
-find_package(Slicer REQUIRED)
-include(${Slicer_USE_FILE})
-if(NOT Slicer_QTSCRIPTEDMODULES_LIB_DIR)
-  set(Slicer_QTSCRIPTEDMODULES_LIB_DIR
-      "lib/Slicer-${Slicer_VERSION}/qt-scripted-modules")
-endif()
-if(NOT Slicer_INSTALL_QTSCRIPTEDMODULES_LIB_DIR)
-  set(Slicer_INSTALL_QTSCRIPTEDMODULES_LIB_DIR
-      "lib/Slicer-${Slicer_VERSION}/qt-scripted-modules")
-endif()
-```
-
-### Basic make-slicer-loadable-module Usage
-
-Definitions go in the per-version module (`slicer-5-8.scm` shown), using its
-local factory wrapper.  Patch names are relative to `patches/slicer-5.8/`:
-
-```scheme
-;; Minimal (no inter-module deps)
-(define-public slicer-units-5.8
-  (make-slicer-loadable-module
-   #:name "slicer-units-5.8"
-   #:module-subdir "Units"
-   #:patches (list "units/0001-ENH-Add-standalone-build-support.patch")
-   #:synopsis "3D Slicer Units loadable module"
-   #:description "..."))
-
-;; With inter-module dependencies
-(define-public slicer-data-5.8
-  (make-slicer-loadable-module
-   #:name "slicer-data-5.8"
-   #:module-subdir "Data"
-   #:patches (list "data/0001-ENH-Add-standalone-build-support.patch")
-   #:extra-inputs
-   (list slicer-cameras-5.8
-         slicer-subjecthierarchy-5.8)
-   #:extra-configure-flags
-   #~(list (string-append "-DqSlicerSubjectHierarchyModuleWidgets_INCLUDE_DIRS="
-                          #$(file-append slicer-subjecthierarchy-5.8
-                             "/include/Slicer-5.8/qt-loadable-modules/SubjectHierarchy"))
-           (string-append "-DEXTRA_MODULE_LIB_DIRS="
-                          #$(file-append slicer-cameras-5.8
-                             "/lib/Slicer-5.8/qt-loadable-modules")
-                          ";"
-                          #$(file-append slicer-subjecthierarchy-5.8
-                             "/lib/Slicer-5.8/qt-loadable-modules")))
-   ;; Runtime (dlopen) deps must be in the profile alongside this module.
-   #:propagated-inputs
-   (list slicer-cameras-5.8
-         slicer-subjecthierarchy-5.8)
-   #:synopsis "3D Slicer Data loadable module"
-   #:description "..."))
-```
-
-### make-slicer-scripted-module Usage
-
-```scheme
-(define-public slicer-sampledata-5.8
-  (make-slicer-scripted-module
-   #:name "slicer-sampledata-5.8"
-   #:module-subdir "SampleData"
-   #:patches (list "sampledata/0001-ENH-Add-standalone-build-support.patch")
-   #:synopsis "3D Slicer SampleData scripted module"
-   #:description "..."))
-```
-
-### Inter-Module Dependency Wiring
-
-**Include path pattern**: `<pkg>/include/Slicer-<version>/qt-loadable-modules/<LibName>`
-**Lib path pattern**: `<pkg>/lib/Slicer-<version>/qt-loadable-modules`
-
-Multiple lib dirs are joined with `;` (CMake list separator):
-```scheme
-(string-append #$(file-append pkg-a "/lib/Slicer-5.8/qt-loadable-modules")
-               ";"
-               #$(file-append pkg-b "/lib/Slicer-5.8/qt-loadable-modules"))
-```
-
-In `CMakeLists.txt`, add `LINK_DIRECTORIES ${EXTRA_MODULE_LIB_DIRS}` to ALL macro
-calls: `slicerMacroBuildLoadableModule`, `SlicerMacroBuildModuleMRML`,
-`SlicerMacroBuildModuleLogic`, `SlicerMacroBuildModuleWidgets`.
-
-### Adding a New Module — Checklist
-
-1. **Check the source** in `$GUIX_SYSTOLE_SOURCE` to see if it's already packaged.
-2. **Check `$SLICER_SOURCE/Modules/Loadable/<Name>/CMakeLists.txt`** for dependencies.
-3. **Create the branch** in `$SLICER_SYSTOLE_DIR` from the stack's base commit.
-4. **Add the CMakeLists preamble** (loadable or scripted variant).
-5. **Add `LINK_DIRECTORIES ${EXTRA_MODULE_LIB_DIRS}`** to all macro calls.
-6. **Commit and export patches** with `git format-patch` into
-   `patches/slicer-<version>/<name>/`.
-7. **Add the package definition** in `slicer-5-8.scm` (or `slicer-5-10.scm`)
-   using the module's local factory wrapper.
-8. **Add to `%slicer-5.8-loadable-modules`** (or the scripted/CLI list) so
-   `slicer-all-5.8` picks it up.
-9. **Syntax check**: `guix repl -L systole <<< ',m (systole packages slicer)'`
-10. **Build**: `guix build -L $(pwd)/systole slicer-<name>-5.8`
-
-### ABI Rule
-
-**Every module builds against the canonical base Slicer of its stack**
-(`slicer-5.8` or `slicer-5.10`), which is Python-enabled — the per-version
-factory wrappers hardcode this.  `SlicerConfig.cmake` unconditionally sets
-`Slicer_USE_PYTHONQT=ON`, so modules produce Python wrappers matching the
-application's ABI.  Never mix Python-enabled and non-Python VTK/CTK variants
-in one build — CMake fails with "Some but not all targets already defined".
-
-### Known Build Issues
-
-| Symptom | Root cause | Fix |
-|---|---|---|
-| `Slicer_INSTALL_QTLOADABLEMODULES_*` vars empty | `Slicer_BUILD_QTLOADABLEMODULES=OFF` in install tree | Add preamble guards (see above) |
-| `VTK_INCLUDE_DIRS` empty | VTK 9.x changed CMake interface | Add `VTK::CommonCore` to `TARGET_LIBRARIES` |
-| `ITK_INCLUDE_DIRS` not found | ITK not auto-added | Add `${ITK_INCLUDE_DIRS}` to `INCLUDE_DIRECTORIES` |
-| `qSlicerBaseQTCore` undefined | `--as-needed` drops empty `Slicer_GUI_LIBRARY` | Fixed in patches 0025, 0030 |
-| `ctkAbstractPythonManager::executeString()` undefined | Not transitively linked in standalone | Add `CTKScriptingPythonCore` to `TARGET_LIBRARIES` |
-| `Python3::Python` not linked | Scripted effects use Python C API directly | Add `Python3::Python` to `${KIT}_TARGET_LIBRARIES` when `Slicer_USE_PYTHONQT` |
-| `PYTHON_EXECUTABLE` empty | Called before `find_package(Python3)` | Patch to add fallback to `Python3_EXECUTABLE` (patch 0036) |
-| `Slicer_BINARY_DIR` empty in install config | Scripted subdirs use build-tree var | Use `${CMAKE_BINARY_DIR}` + `file(MAKE_DIRECTORY ...)` |
+`slicer-preview` is Slicer `main` with the same series rebased onto it
+(fork branch `Systole-patches-preview`, vendored in `patches/slicer-preview/`),
+on the 5.12 dependency stack.  `scripts/slicer-preview-update` moves it to the
+head of `main` and the build hub runs it daily; see `doc/slicer-preview.md`.
 
 ### Searching the .scm Snapshot
 
 ```bash
-# Find make-slicer-loadable-module usage patterns
-grep -n 'make-slicer-loadable-module' \
-  $GUIX_SYSTOLE_SOURCE/systole/systole/packages/slicer-5-8.scm | head -20
+# How the modules of Slicer are packaged
+grep -n 'make-slicer-module-5.12' $GUIX_SYSTOLE_SOURCE/systole/systole/packages/slicer-5-12.scm
 
-# Find inter-module dependency patterns (extra-configure-flags)
-grep -B2 -A8 'extra-configure-flags' \
-  $GUIX_SYSTOLE_SOURCE/systole/systole/packages/slicer-5-8.scm | head -60
+# The module and extension factories
+less $GUIX_SYSTOLE_SOURCE/systole/systole/packages/slicer-project.scm
 
-# List packaged modules
-grep -n 'define-public slicer-' \
-  $GUIX_SYSTOLE_SOURCE/systole/systole/packages/slicer-5-8.scm
+# Extensions
+grep -ln 'make-slicer-extension' $GUIX_SYSTOLE_SOURCE/systole/systole/packages/*.scm
 
-# Find existing patch subdirectories
-ls $GUIX_SYSTOLE_SOURCE/systole/systole/packages/patches/slicer-5.8/
-
-# Look at a specific module's package definition
-grep -A30 'define-public slicer-markups-5.8' \
-  $GUIX_SYSTOLE_SOURCE/systole/systole/packages/slicer-5-8.scm
-
-# The factory implementations themselves
-less $GUIX_SYSTOLE_SOURCE/systole/systole/packages/slicer-factory.scm
+# The Slicer package itself (configure flags, search paths)
+grep -n -A40 'define-public slicer-5.12' $GUIX_SYSTOLE_SOURCE/systole/systole/packages/slicer-5-12.scm
 ```

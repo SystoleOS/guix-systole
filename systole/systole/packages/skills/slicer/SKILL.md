@@ -6,7 +6,7 @@ description: >
   Slicer Python scripting, C++ module development, extension development, Qt-based
   module UI, segmentation, volume rendering, DICOM workflows, the Slicer build
   system, and guix-systole specific runtime behavior.
-version: "5.8.1"
+version: "5.12.4"
 requires: []
 ---
 
@@ -23,11 +23,11 @@ All paths are baked into the `slicer-skill` package at build time.  Run
 
 | Variable | Content |
 |---|---|
-| `SLICER_SOURCE` | 3D Slicer source tree (`slicer-source-5.8`) |
-| `VTK_SOURCE` | VTK source tree (`vtk-slicer-source`) |
-| `ITK_SOURCE` | ITK source tree (`itk-slicer-source`) |
-| `CTK_SOURCE` | CTK source tree (`ctk-source`) |
-| `SLICER_PATCHES` | guix-systole patches applied to Slicer (`patches/slicer/`) |
+| `SLICER_SOURCE` | 3D Slicer 5.12.4 source tree, unpatched (source of `slicer-5.12`) |
+| `VTK_SOURCE` | VTK 9.6 source tree, unpatched (source of `vtk-slicer-9.6`) |
+| `ITK_SOURCE` | ITK 5.4.6 source tree, unpatched (source of `itk-slicer-5.4.6`) |
+| `CTK_SOURCE` | CTK source tree, unpatched (source of `ctk-for-slicer-5.12`) |
+| `SLICER_PATCHES` | the patch series applied to Slicer 5.12 (`$SKILL_DIR/patches/`, from `patches/slicer-5.12/`) |
 
 ---
 
@@ -62,7 +62,7 @@ Read these reference implementations:
 - **Loadable modules** (C++ + Qt): `$SLICER_SOURCE/Modules/Loadable/Volumes/` or
   `Markups/`.  Pattern: `qSlicer*Module`, widget, logic, MRML node classes.
 - **CLI modules**: `$SLICER_SOURCE/Modules/CLI/AddScalarVolumes/` — XML descriptor
-  + C++/Python executable.  Note: CLI is **disabled** in guix-systole (see Layer 2).
+  + C++/Python executable.  In guix-systole each is a package of its own (see Layer 2).
 
 ### MRML Scene Graph
 
@@ -139,103 +139,131 @@ CTK provides the Qt-based widget library, plugin framework, and DICOM stack.
 
 ## Layer 2 — guix-systole Slicer Differences
 
-This section documents how guix-systole Slicer **diverges from upstream** behavior.
+This section documents how guix-systole Slicer 5.12 **diverges from upstream**.
 Read this when upstream documentation gives conflicting or confusing results.
+The changes are a patch series on Slicer v5.12.4, meant to go upstream:
+branch `Systole-patches-5.12.4` (patches 0001–0028, the SDK: an installed Slicer
+usable as a development tree) and `Systole-patches-5.12.4-runtime` on top of it
+(0029–0040: running without the CTK launcher), in
+<https://github.com/SystoleOS/Slicer>.  `slicer-preview` carries the same series
+rebased onto Slicer `main`.
+
+### Packages
+
+- `slicer-5.12` is the application plus a complete development tree.  It is
+  built with `Slicer_BUILD_QTLOADABLEMODULES`, `Slicer_BUILD_QTSCRIPTEDMODULES`
+  and `Slicer_BUILD_CLI` off.
+- Every module of the Slicer source is a package of its own
+  (`slicer-markups-5.12`, `slicer-segmenteditor-5.12`,
+  `slicer-resamplescalarvolume-5.12`, ...), built unmodified against the
+  installed Slicer as a one-module project, and installed as the CMake package
+  `SlicerModule<Module>` in `lib/Slicer-5.12/cmake/`.
+- `slicer-all-5.12` is Slicer with all its modules and the Python packages
+  Slicer bundles (numpy, scipy, SimpleITK, pydicom, requests, pip).  A profile
+  with only `slicer-5.12` has no modules (not even Data).
+- Extensions (`slicer-liver`, `slicer-sofa`, `slicer-igt`, ...) are built the
+  same way, against the installed Slicer and the module packages they use.
 
 ### Runtime Differences
 
-**`bin/Slicer` is a direct ELF binary symlink**
-`bin/Slicer` → `bin/SlicerApp-real`.  There is no launcher wrapper script.  You can
-run `gdb bin/SlicerApp-real` directly.  See patch `0045`–`0048` in `$SLICER_PATCHES`.
+**No launcher.**  `bin/Slicer` is the application executable itself
+(`Slicer_USE_CTKAPPLAUNCHER=OFF`); there is no `SlicerApp-real` and no
+`PythonSlicer`.  Patch `0029`.  Binaries find their libraries through a
+runtime search path relative to their location (`0030`), and the application
+reads its environment settings (Python paths, library paths) from a settings
+file written for the install tree, as upstream does on macOS (`0031`, `0032`).
+`gdb bin/Slicer` works directly.
 
-**Module discovery via environment variable**
-Modules are discovered through `SLICER_ADDITIONAL_MODULE_PATHS` (a Guix
-`native-search-path`), not via `--additional-module-path` CLI flags.  The env var
-scans both `qt-loadable-modules` and `qt-scripted-modules` directories in the
-profile.  The CLI flag `--additional-module-path` (singular) only keeps the last
-value and should not be used for multiple paths.  Patch: `0045`.
+**Module discovery via `SLICER_ADDITIONAL_MODULE_PATHS`.**  Slicer also loads
+the modules in the directories listed in this variable, separated as in
+`PATH` (`0033`).  The Guix search path of `slicer-5.12` sets it from the
+`lib/Slicer-5.12/qt-loadable-modules`, `qt-scripted-modules` and
+`cli-modules` directories of the profile.  The Python directories of the listed
+modules (wrapping of their libraries, `MarkupsLib`, ...) are added to the
+Python path (`0034`).
 
-**`LD_LIBRARY_PATH` extended at startup**
-At process startup, Slicer extends `LD_LIBRARY_PATH` with every directory listed in
-`SLICER_ADDITIONAL_MODULE_PATHS`.  This ensures `dlopen` can find side-libraries of
-loadable modules.  Patch: `0046`.
+**Python.**  Slicer embeds Guix's Python 3.12 (`Slicer_USE_SYSTEM_python=ON`).
+Python packages of the profile come through `GUIX_PYTHONPATH`
+(`lib/python3.12/site-packages`).  `slicer.util.pip_install` installs into a
+per-user directory (`PYTHONUSERBASE`, e.g. `~/.config/slicer.org/Slicer-5.12-python`)
+because the installation is read-only (`0036`); user site packages are enabled
+unless `PYTHONNOUSERSITE` is set (`0035`).
 
-**`PYTHONPATH` assembled at startup**
-`PYTHONPATH` is prepended with `CTK_LIBRARY_DIR:vtkAddon_LIB_DIR:SLICER_PYTHONPATH`
-at startup.  `CTK_LIBRARY_DIR` and `vtkAddon_LIB_DIR` are compile-time constants
-baked into `vtkSlicerConfigure.h`.  `SLICER_PYTHONPATH` is a Guix `native-search-path`
-that scans `bin/Python`, `lib/Slicer-5.8`, and `lib/python3.11/site-packages` in the
-profile.  Patches: `0046`, `0048`.
+**Qt plugins.**  The Qt plugin paths of the environment settings are added to
+the application's library paths, so the designer plugins of Slicer and CTK are
+found and `.ui` files of scripted modules load their custom widgets (`0039`);
+the designer plugins are installed in Slicer's Qt plugins directory (`0025`).
 
-**Qt plugin path registered at startup**
-`QCoreApplication::addLibraryPath(CTK_LIBRARY_DIR)` is called in
-`preInitializeApplication()`, making CTK's Qt plugins available.  `QTWEBENGINE_DISABLE_SANDBOX=1`
-is also set.  Patch: `0047`.
+**Startup file.**  Upstream's `SLICERRC` mechanism is unchanged: Slicer runs
+`.slicerrc.py` from its home, else the file named by `SLICERRC`, else
+`~/.slicerrc.py`.  `make-slicer-application` uses it for application profiles.
 
 ### Build Configuration Differences
 
 | Option | guix-systole value | Upstream default |
 |---|---|---|
-| `Slicer_BUILD_CLI` | `OFF` | `ON` |
+| `Slicer_SUPERBUILD` | `OFF` (dependencies are Guix packages) | `ON` |
+| `Slicer_USE_CTKAPPLAUNCHER` | `OFF` | `ON` |
+| `Slicer_BUILD_CLI` | `OFF` (CLI modules are packages of their own) | `ON` |
 | `Slicer_BUILD_CLI_SUPPORT` | `ON` | `ON` |
+| `Slicer_BUILD_QTLOADABLEMODULES` | `OFF` (packages of their own) | `ON` |
+| `Slicer_BUILD_QTSCRIPTEDMODULES` | `OFF` (packages of their own) | `ON` |
 | `Slicer_BUILD_EXTENSIONMANAGER_SUPPORT` | `OFF` | `ON` |
-| `Slicer_BUILD_QTLOADABLEMODULES` | `OFF` (built separately) | `ON` |
-| `Slicer_BUILD_QTSCRIPTEDMODULES` | `OFF` (built separately) | `ON` |
-| `Slicer_USE_PYTHONQT` | `ON` | `ON` |
+| `Slicer_BUILD_APPLICATIONUPDATE_SUPPORT` | `OFF` | `ON` |
+| `Slicer_BUILD_WEBENGINE_SUPPORT` | `OFF` | `ON` |
 | `Slicer_BUILD_ITKPython` | `OFF` | varies |
-| `Slicer_BUILD_DICOM_SUPPORT` | `ON` | `ON` |
+| `Slicer_INSTALL_DEVELOPMENT` | `ON` | `OFF` |
+| `Slicer_STORE_SETTINGS_IN_APPLICATION_HOME_DIR` | `OFF` | `ON` |
 
-**Implication of `Slicer_BUILD_CLI=OFF`**: CLI module executables are not available.
-The CLI support library (`vtkSlicerCLIModuleLogic`) IS built (via
-`Slicer_BUILD_CLI_SUPPORT=ON`), but no CLI executables exist.  Modules that depend
-on `vtkSlicerCLIModuleLogic.h` (e.g., CropVolume) cannot be built standalone.
+The Extension Wizard is built although the extensions manager is not (`0026`),
+and its installed `slicerExtensionWizard` script runs without a launcher
+(`0040`).
 
-### Standalone Module Development with guix-systole
+### Building Modules and Extensions against the Installed Slicer
 
-When building a loadable module as a standalone Guix package (not inside Slicer's
-superbuild), the module's top-level `CMakeLists.txt` must include this preamble
-before any Slicer macros:
+No preamble or hand-written include and link directories are needed.  The
+installed `SlicerConfig.cmake` is relocatable (`0015`), the Slicer libraries
+are imported targets (`SlicerTargets.cmake`, `0012`), and module libraries join
+the export set of their project (`0017`).  At the end of its configuration a
+project built against Slicer installs itself as a CMake package (`0018`), and
+`find_package(Slicer)` loads the installed module and extension packages found
+through `CMAKE_PREFIX_PATH` (`0019`); `find_package(Slicer COMPONENTS Markups)`
+loads only those.  So an extension linking to `vtkSlicerMarkupsModuleLogic`
+builds unchanged:
 
-```cmake
-cmake_minimum_required(VERSION 3.16.3...3.19.7 FATAL_ERROR)
-project(<ModuleName>)
-set(CMAKE_CXX_STANDARD "17")
-find_package(Slicer REQUIRED)
-include(${Slicer_USE_FILE})
-if(NOT Slicer_INSTALL_QTLOADABLEMODULES_SHARE_DIR)
-  set(Slicer_INSTALL_QTLOADABLEMODULES_SHARE_DIR
-      "./share/Slicer-${Slicer_VERSION}/qt-loadable-modules")
-endif()
-if(NOT Slicer_INSTALL_QTLOADABLEMODULES_LIB_DIR)
-  set(Slicer_INSTALL_QTLOADABLEMODULES_LIB_DIR
-      "./lib/Slicer-${Slicer_VERSION}/qt-loadable-modules")
-endif()
+```bash
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
 ```
 
-The install directory guards are needed because `Slicer_BUILD_QTLOADABLEMODULES=OFF`
-in the install tree leaves those variables empty.  Patch `0037` in `$SLICER_PATCHES`
-explains the root cause.
-
-Add `LINK_DIRECTORIES ${EXTRA_MODULE_LIB_DIRS}` to all CMake macro calls when the
-module depends on other standalone modules (see existing loadable modules in
-`guix-systole` for examples).
+in a profile with `slicer-all-5.12`, `cmake`, `ninja` and `gcc-toolchain@14`
+(see `doc/slicer-development.md` of guix-systole).
 
 ### Reading the Patches
 
-The patches directory `$SLICER_PATCHES` contains all modifications applied to the
-upstream Slicer source.  Each patch is a git commit on the
-`guix-systole-slicer-5.8` branch.  Key patches:
+`$SLICER_PATCHES` holds the series in order; each patch is a commit of the fork
+branches above with an upstream-style message.  Key patches:
 
 | Patch | What it does |
 |---|---|
-| `0037-COMP-Fix-module-install-dir-variables-for-install-tr.patch` | Exposes `QTLOADABLEMODULES_*` install-dir variables in the install tree; guards recalculation in `UseSlicer.cmake` |
-| `0045-ENH-Read-SLICER_ADDITIONAL_MODULE_PATHS-env-var.patch` | Module discovery from env var |
-| `0046-ENH-Extend-LD_LIBRARY_PATH-and-PYTHONPATH.patch` | Runtime library and Python path setup |
-| `0047-ENH-Register-CTK-plugin-path.patch` | Qt plugin path and WebEngine sandbox |
-| `0048-ENH-Prepend-CTK-and-vtkAddon-lib-dirs-to-PYTHONPATH.patch` | Compile-time lib dir constants in `vtkSlicerConfigure.h.in` |
+| `0012` | Install an export set of the Slicer libraries (`SlicerTargets.cmake`) |
+| `0013` | Link to vtkAddon through an imported target |
+| `0014` | Record external projects found without the superbuild |
+| `0015` | Configure a relocatable `SlicerConfig.cmake` for the install tree |
+| `0017` | Add module libraries to the install export set |
+| `0018` | Install projects built against Slicer as CMake packages |
+| `0019` | Find installed modules and extensions from an installed Slicer |
+| `0021` | Install the `ui_*.h` headers generated for installed Qt libraries |
+| `0029` | Run the application directly when built without a launcher |
+| `0030`, `0031` | Runtime search path of installed binaries; runtime paths of CTK, VTK and vtkAddon |
+| `0032` | Write the environment settings of the application without a launcher |
+| `0033` | Read additional module paths from `SLICER_ADDITIONAL_MODULE_PATHS` |
+| `0034` | Add Python paths of modules listed in `SLICER_ADDITIONAL_MODULE_PATHS` |
+| `0035`, `0036` | User site packages; per-user `pip_install` when Slicer is not writable |
+| `0039` | Load Qt plugins from the paths of the environment settings |
 
-Per-module patches live in subdirectories: `$SLICER_PATCHES/markups/`,
-`$SLICER_PATCHES/segmentations/`, `$SLICER_PATCHES/subjecthierarchy/`, etc.
+The rest install files an installed Slicer lacked (export headers, templates,
+`.hxx` files, `itkTestMain.h`) or fix module builds outside the Slicer tree.
 
 ---
 
