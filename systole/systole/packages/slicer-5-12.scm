@@ -775,6 +775,12 @@ visualization and medical image computing.")
 (define-public slicer-webserver-5.12
   (make-slicer-module-5.12 "WebServer" "Scripted"))
 
+(define-public slicer-extensionwizard-5.12
+  (make-slicer-module-5.12 "ExtensionWizard" "Scripted"
+   ;; GitPython, which the Slicer superbuild installs for the wizard, to make
+   ;; new extensions git repositories.
+   #:dependencies (list python-gitpython)))
+
 (define-public slicer-lineprofile-5.12
   (make-slicer-module-5.12 "LineProfile" "Scripted"))
 
@@ -886,7 +892,8 @@ visualization and medical image computing.")
         slicer-dicomlib-5.12
         slicer-dicom-5.12
         slicer-dicomplugins-5.12
-        slicer-dicompatcher-5.12))
+        slicer-dicompatcher-5.12
+        slicer-extensionwizard-5.12))
 
 ;; Slicer 5.12 with all its modules and the Python packages Slicer bundles.
 (define-public slicer-all-5.12
