@@ -139,7 +139,7 @@
     ((systole packages libarchive) libarchive-slicer)
     ((systole packages qrestapi) qrestapi)
     ((systole packages openigtlink) openigtlink slicer-openigtlink openigtlinkio)
-    ((systole packages igsio) igsio slicer-igsio-common)
+    ((systole packages igsio) igsio slicer-igsio)
     ((systole packages plustoolkit) pluslib plusapp)
     ((systole packages slicer-igt) slicer-igt)
     ((systole packages sofa) sofa-framework)

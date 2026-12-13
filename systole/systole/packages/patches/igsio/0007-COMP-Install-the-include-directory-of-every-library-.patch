@@ -1,0 +1,72 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sun, 13 Dec 2026 17:36:19 +0100
+Subject: [PATCH] COMP: Install the include directory of every library with its
+ target
+
+The libraries are installed with their headers in IGSIO_INCLUDE_INSTALL,
+but vtkIGSIOCommon, vtkSequenceIO, vtkIGSIOCodecs and
+vtkVolumeReconstruction declared their install include directory with
+variables that are not defined (<target>_INSTALL_INCLUDE_DIR,
+IGSIOLIB_INCLUDE_INSTALL).  Their imported targets in an installed IGSIO
+had no include directory, so projects linking to them did not find the
+IGSIO headers.  Use IGSIO_INCLUDE_INSTALL, as vtkIGSIOCalibration does.
+---
+ Codecs/CMakeLists.txt               | 2 +-
+ IGSIOCommon/CMakeLists.txt          | 2 +-
+ SequenceIO/CMakeLists.txt           | 2 +-
+ VolumeReconstruction/CMakeLists.txt | 2 +-
+ 4 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/Codecs/CMakeLists.txt b/Codecs/CMakeLists.txt
+index 00f815a..ebd0b37 100644
+--- a/Codecs/CMakeLists.txt
++++ b/Codecs/CMakeLists.txt
+@@ -75,7 +75,7 @@ install(TARGETS ${PROJECT_NAME} EXPORT ${PROJECT_NAME}
+ foreach(p IN LISTS ${PROJECT_NAME}_INCLUDE_DIRS)
+   target_include_directories(${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${p}>)
+ endforeach()
+-target_include_directories(${PROJECT_NAME} PUBLIC $<INSTALL_INTERFACE:${${PROJECT_NAME}_INSTALL_INCLUDE_DIR}>)
++target_include_directories(${PROJECT_NAME} PUBLIC $<INSTALL_INTERFACE:${IGSIO_INCLUDE_INSTALL}>)
+ 
+ GENERATE_EXPORT_HEADER(${PROJECT_NAME})
+ 
+diff --git a/IGSIOCommon/CMakeLists.txt b/IGSIOCommon/CMakeLists.txt
+index c08f1c5..da11414 100644
+--- a/IGSIOCommon/CMakeLists.txt
++++ b/IGSIOCommon/CMakeLists.txt
+@@ -127,7 +127,7 @@ unset(_lower_name)
+ foreach(p IN LISTS ${PROJECT_NAME}_INCLUDE_DIRS)
+   target_include_directories(${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${p}>)
+ endforeach()
+-target_include_directories(${PROJECT_NAME} PUBLIC $<INSTALL_INTERFACE:${${PROJECT_NAME}_INSTALL_INCLUDE_DIR}>)
++target_include_directories(${PROJECT_NAME} PUBLIC $<INSTALL_INTERFACE:${IGSIO_INCLUDE_INSTALL}>)
+ 
+ GENERATE_EXPORT_HEADER(${PROJECT_NAME})
+ 
+diff --git a/SequenceIO/CMakeLists.txt b/SequenceIO/CMakeLists.txt
+index f388cd2..2176832 100644
+--- a/SequenceIO/CMakeLists.txt
++++ b/SequenceIO/CMakeLists.txt
+@@ -93,7 +93,7 @@ unset(_lower_name)
+ foreach(p IN LISTS ${PROJECT_NAME}_INCLUDE_DIRS)
+   target_include_directories(${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${p}>)
+ endforeach()
+-target_include_directories(${PROJECT_NAME} PUBLIC $<INSTALL_INTERFACE:${${PROJECT_NAME}_INSTALL_INCLUDE_DIR}>)
++target_include_directories(${PROJECT_NAME} PUBLIC $<INSTALL_INTERFACE:${IGSIO_INCLUDE_INSTALL}>)
+ 
+ GENERATE_EXPORT_HEADER(${PROJECT_NAME})
+ 
+diff --git a/VolumeReconstruction/CMakeLists.txt b/VolumeReconstruction/CMakeLists.txt
+index 4935864..e057d07 100644
+--- a/VolumeReconstruction/CMakeLists.txt
++++ b/VolumeReconstruction/CMakeLists.txt
+@@ -55,7 +55,7 @@ add_library(${PROJECT_NAME} ${${PROJECT_NAME}_SRCS} ${${PROJECT_NAME}_HDRS})
+ foreach(p IN LISTS ${PROJECT_NAME}_INCLUDE_DIRS)
+   target_include_directories(${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${p}>)
+ endforeach()
+-target_include_directories(${PROJECT_NAME} PUBLIC $<INSTALL_INTERFACE:${IGSIOLIB_INCLUDE_INSTALL}>)
++target_include_directories(${PROJECT_NAME} PUBLIC $<INSTALL_INTERFACE:${IGSIO_INCLUDE_INSTALL}>)
+ target_link_libraries(${PROJECT_NAME}
+   PUBLIC ${${PROJECT_NAME}_LIBS}
+   PRIVATE ${${PROJECT_NAME}_LIBS_PRIVATE}

@@ -62,6 +62,7 @@
                          (string-append systole-patches "/qrestapi")
                          (string-append systole-patches "/slicer-5.8")
                          (string-append systole-patches "/slicer-5.10")
+                         (string-append systole-patches "/slicer-igsio")
                          (string-append systole-patches "/slicer-igt")
                          (string-append systole-patches "/slicer-layerdm")
                          (string-append systole-patches "/slicer-sofa")

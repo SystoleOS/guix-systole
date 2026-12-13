@@ -44,6 +44,8 @@
   #:use-module (systole packages maths)
   #:use-module (systole packages pythonqt)
   #:use-module (systole packages slicer)
+  #:use-module (systole packages slicer-5-12)
+  #:use-module (systole packages slicer-project)
   #:use-module (systole packages vtk)
   #:use-module (systole packages ctk)
   #:use-module (systole packages))
@@ -74,7 +76,8 @@
                "0003-COMP-Fall-back-to-find_library-when-vtkAddonTargets..patch"
                "0004-COMP-Install-vtkigsiocalibration_export.h-generated-header.patch"
                "0005-COMP-Always-install-VolumeReconstruction-headers-on-all-platforms.patch"
-               "0006-COMP-Add-missing-iostream-includes-for-VTK-9.6.patch"))))
+               "0006-COMP-Add-missing-iostream-includes-for-VTK-9.6.patch"
+               "0007-COMP-Install-the-include-directory-of-every-library-.patch"))))
    (build-system cmake-build-system)
    (arguments
     (list #:tests? #f
@@ -155,103 +158,51 @@ SlicerIGSIO 3D Slicer extensions.")
    (license license:bsd-3)))
 
 ;;;
-;;; SlicerIGSIOCommon — Slicer loadable module providing IGSIO-Slicer bridge
+;;; SlicerIGSIO — the 3D Slicer extension bridging IGSIO to Slicer
 ;;;
 
-(define %slicer-igsio-commit "1a89776c9f1c8bbbad62000561aa892afe1e7077")
-(define %slicer-igsio-version (git-version "0.0.0" "0" %slicer-igsio-commit))
-
-(define %slicer-igsio-source
-  (origin
-   (method git-fetch)
-   (uri (git-reference
-         (url "https://github.com/IGSIO/SlicerIGSIO")
-         (commit %slicer-igsio-commit)))
-   (file-name (git-file-name "slicer-igsio" %slicer-igsio-version))
-   (sha256
-    (base32 "0wwb6irfygx4jnmksni3kl9wzm7awvq3xdvzlb5pissj3bzy27g8"))
-   (patches (search-patches
-             "0001-ENH-Add-standalone-CMake-preamble-for-SlicerIGSIOCom.patch"
-             "0002-COMP-Guard-vtkIGSIOMkvSequenceIO-include-behind-IGSI.patch"
-             "0003-COMP-Add-missing-iostream-include-to-SlicerIGSIOCommon.patch"))))
-
-;;; Factory for SlicerIGSIOCommon.
-(define* (make-slicer-igsio-common
-          #:key
-          (name "slicer-igsio-common")
-          (extra-inputs '())
-          (extra-configure-flags #~'()))
-  (package
-   (name name)
-   (version %slicer-igsio-version)
-   (source
-    (origin (inherit %slicer-igsio-source)))
-   (build-system cmake-build-system)
-   (arguments
-    (list #:tests? #f
-          #:validate-runpath? #f
-          #:out-of-source? #t
-          #:configure-flags
-          #~(append
-             (list "-DCMAKE_BUILD_TYPE:STRING=Release"
-                   "-DBUILD_TESTING:BOOL=OFF"
-                   (string-append "-DSlicer_DIR="
-                                  #$slicer-5.12 "/lib/Slicer-5.12")
-                   (string-append "-DPYTHONQT_INSTALL_DIR="
-                                  #$pythonqt-commontk-for-slicer-5.12)
-                   (string-append "-DIGSIO_DIR="
-                                  #$igsio "/lib/cmake/IGSIO")
-                   ;; vtkAddon 9.6's vtkWrapPython.cmake still reads the
-                   ;; FindPythonLibs-era PYTHON_LIBRARY for the *Python.so
-                   ;; wrappers' link line (see slicer-factory.scm).
-                   (string-append "-DPYTHON_LIBRARY=" #$python-3.12
-                                  "/lib/libpython"
-                                  #$(version-major+minor
-                                     (package-version python-3.12))
-                                  ".so"))
-             #$extra-configure-flags)
-          #:phases
-          #~(modify-phases %standard-phases
-              (replace 'configure
-                (lambda* (#:key configure-flags #:allow-other-keys)
-                  (apply invoke "cmake"
-                         "-S" (string-append (getcwd) "/SlicerIGSIOCommon")
-                         "-B" "build"
-                         (string-append "-DCMAKE_INSTALL_PREFIX=" #$output)
-                         configure-flags)
-                  (chdir "build"))))))
-   (inputs (fold (lambda (pkg acc)
-                   (modify-inputs acc (prepend pkg)))
-                 (modify-inputs (package-inputs slicer-5.12)
-                   (prepend slicer-5.12)
-                   (prepend igsio))
-                 extra-inputs))
-   (home-page "https://github.com/IGSIO/SlicerIGSIO")
-   (synopsis "SlicerIGSIO common library — IGSIO-to-Slicer bridge")
-   (description
-    "The SlicerIGSIOCommon loadable module provides @code{vtkSlicerIGSIOCommon}
-and @code{vtkSlicerIGSIOLogger}, which bridge IGSIO algorithms (volume
-reconstruction, sequence I/O) to the 3D Slicer MRML scene and logging
-infrastructure.  It is a dependency of the VolumeReconstruction module in
-SlicerIGT.")
-   (license license:bsd-3)))
+(define-public slicer-igsio
+  (let ((commit "1a89776c9f1c8bbbad62000561aa892afe1e7077")
+        (revision "0"))
+    (make-slicer-extension
+     #:name "slicer-igsio"
+     #:version (git-version "0.0.0" revision commit)
+     #:source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/IGSIO/SlicerIGSIO")
+             (commit commit)))
+       (file-name (git-file-name "slicer-igsio" commit))
+       (sha256
+        (base32 "0wwb6irfygx4jnmksni3kl9wzm7awvq3xdvzlb5pissj3bzy27g8"))
+       (patches
+        (search-patches
+         "0001-COMP-Remove-unused-vtkIGSIOMkvSequenceIO.h-include.patch"
+         "0002-COMP-Include-iostream-for-the-std-streams-of-vtkSlic.patch"
+         "0003-ENH-Build-SlicerIGSIOCommon-with-SlicerMacroBuildMod.patch")))
+     #:slicer slicer-5.12
+     #:slicer-version "5.12"
+     ;; IGSIO is a package of its own (built without its MKV, VP9 and GPU
+     ;; parts), so no superbuild.
+     #:configure-flags
+     #~(list "-DSlicerIGSIO_SUPERBUILD=OFF"
+             "-DSlicerIGSIO_USE_VP9=OFF"
+             "-DSlicerIGSIO_USE_GPU=OFF"
+             (string-append "-DIGSIO_DIR=" #$igsio "/lib/cmake/IGSIO"))
+     #:propagated-inputs (list igsio
+                               slicer-sequences-5.12
+                               slicer-volumes-5.12)
+     #:synopsis "3D Slicer extension giving access to the IGSIO library"
+     #:description
+     "SlicerIGSIO is a 3D Slicer utility extension of the Image Guided Surgery
+InterOperability (IGSIO) organization.  It bridges IGSIO algorithms (volume
+reconstruction, sequence I/O) to the Slicer MRML scene with the
+SlicerIGSIOCommon library, and provides the SequenceIO, VideoUtil and
+MetafileImporter modules.  Extensions such as SlicerIGT depend on it.  Built
+without the VP9 codec and GPU support."
+     #:home-page "https://github.com/IGSIO/SlicerIGSIO"
+     #:license license:bsd-3)))
 
 (define-public slicer-igsio-common
-  (make-slicer-igsio-common
-   #:name "slicer-igsio-common"
-   #:extra-inputs (list slicer-sequences-5.12 slicer-volumes-5.12)
-   #:extra-configure-flags
-   #~(list
-      (string-append
-       "-DvtkSlicerSequencesModuleMRML_INCLUDE_DIRS="
-       #$slicer-sequences-5.12
-       "/include/Slicer-5.12/qt-loadable-modules/vtkSlicerSequencesModuleMRML")
-      (string-append
-       "-DvtkSlicerVolumesModuleLogic_INCLUDE_DIRS="
-       #$slicer-volumes-5.12
-       "/include/Slicer-5.12/qt-loadable-modules/vtkSlicerVolumesModuleLogic")
-      (string-append
-       "-DEXTRA_MODULE_LIB_DIRS="
-       #$slicer-sequences-5.12 "/lib/Slicer-5.12/qt-loadable-modules"
-       ";" #$slicer-volumes-5.12 "/lib/Slicer-5.12/qt-loadable-modules"))))
-
+  (deprecated-package "slicer-igsio-common" slicer-igsio))
