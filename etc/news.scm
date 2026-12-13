@@ -6,6 +6,34 @@
 (channel-news
  (version 0)
 
+ (entry (commit "776e78f24d8d166a489027ede2155db077f7d2d1")
+        (title (en "Slicer 5.8 and 5.10 are retired"))
+        (body
+         (en "Slicer 5.8 and 5.10 are retired: their packages
+(@code{slicer-5.8}, @code{slicer-all-5.10}, @code{slicer-markups-5.8}, ...)
+and those of their dependencies (@code{ctk}, @code{vtk-slicer},
+@code{vtkaddon}, @code{itk-slicer}, @code{pythonqt-commontk},
+@code{slicerexecutionmodel} and the @code{-for-slicer-5.10} variants) are
+now deprecated names of the Slicer 5.12 packages, and will be removed in a
+later release.  Please use the Slicer 5.12 names, such as
+@code{slicer-all-5.12}; command-line modules lost their inner dashes
+(@code{slicer-add-scalar-volumes-5.8} is
+@code{slicer-addscalarvolumes-5.12}).
+
+@code{make-slicer-application} now builds applications on Slicer 5.12.
+An application's launcher selects its modules and names its startup file
+with @env{SLICERRC}, which applies its stylesheet and runs its init
+script; the custom splash screen is no longer supported.")))
+
+ (entry (commit "c459f3519b151a91e7a81e5fbe8fa3af2da5c9a1")
+        (title (en "SlicerIGT and SlicerIGSIO are Slicer 5.12 extensions"))
+        (body
+         (en "SlicerIGT is now one package, @code{slicer-igt}, built as an
+extension against Slicer 5.12, as is SlicerIGSIO (@code{slicer-igsio}).
+The per-module names (@code{slicer-igt-breachwarning},
+@code{slicer-igt-pivotcalibration}, ...) and @code{slicer-igsio-common}
+are deprecated names of these packages.")))
+
  (entry (commit "b62611c58991d08f8e2e7b2f930332efc8f34507")
         (title (en "Slicer 5.12: command-line modules, CropVolume and the Extension Wizard"))
         (body
