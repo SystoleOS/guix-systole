@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sat, 12 Dec 2026 19:03:14 +0100
+Subject: [PATCH 30/36] ENH: Read additional module paths from
+ SLICER_ADDITIONAL_MODULE_PATHS
+
+Modules and extensions installed separately from Slicer, e.g. by a
+package manager, can only be made available with the
+--additional-module-path(s) command-line arguments or the application
+settings, which a package manager cannot set for its users.
+
+Also consider the paths listed in the SLICER_ADDITIONAL_MODULE_PATHS
+environment variable, separated as in PATH.
+---
+ Base/QTCore/qSlicerCoreCommandOptions.cxx | 13 ++++++++++++-
+ 1 file changed, 12 insertions(+), 1 deletion(-)
+
+diff --git a/Base/QTCore/qSlicerCoreCommandOptions.cxx b/Base/QTCore/qSlicerCoreCommandOptions.cxx
+index 8163eef8ba..4fbd2862d0 100644
+--- a/Base/QTCore/qSlicerCoreCommandOptions.cxx
++++ b/Base/QTCore/qSlicerCoreCommandOptions.cxx
+@@ -179,6 +179,16 @@ QStringList qSlicerCoreCommandOptions::additionalModulePaths() const
+   }
+   // handle rest of pathS
+   allAdditionalModulePaths.append(d->ParsedArgs.value("additional-module-paths").toStringList());
++
++  // Paths listed in the SLICER_ADDITIONAL_MODULE_PATHS environment variable,
++  // separated as in PATH.  This lets environments where modules and
++  // extensions are installed separately from Slicer (e.g. package managers)
++  // make them available without passing command-line arguments.
++  const QString environmentPaths = qEnvironmentVariable("SLICER_ADDITIONAL_MODULE_PATHS");
++  for (const QString& path : environmentPaths.split(QDir::listSeparator(), Qt::SkipEmptyParts))
++  {
++    allAdditionalModulePaths << path;
++  }
+   return allAdditionalModulePaths;
+ }
+ 
+@@ -502,7 +512,8 @@ void qSlicerCoreCommandOptions::addArguments()
+ #else
+                     QVariant::StringList,
+ #endif
+-                    /*no tr*/ "List of additional module path to consider when searching for modules to load.");
++                    /*no tr*/ "List of additional module path to consider when searching for modules to load. "
++                              "Paths listed in the SLICER_ADDITIONAL_MODULE_PATHS environment variable are also considered.");
+ 
+   this->addArgument("modules-to-ignore",
+                     "",

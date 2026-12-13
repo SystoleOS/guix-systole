@@ -1,0 +1,97 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sat, 12 Dec 2026 17:07:22 +0100
+Subject: [PATCH 14/36] BUG: Record external projects found without the
+ superbuild
+
+SlicerConfig.cmake finds the external projects Slicer was built with
+(CTK, ITK, VTK, SlicerExecutionModel, ...) at the locations the
+superbuild recorded in Slicer_EP_LABEL_FIND_PACKAGE.  When Slicer is
+configured directly against installed dependencies (Slicer_SUPERBUILD
+OFF), nothing records them, and projects using Slicer fail with e.g.
+
+  Could not find a package configuration file provided by
+  "SlicerExecutionModel"
+
+Record the location of every external project found by Slicer itself
+that the superbuild did not already record.
+---
+ CMake/SlicerGenerateSlicerConfig.cmake | 65 ++++++++++++++++++++++++++
+ 1 file changed, 65 insertions(+)
+
+diff --git a/CMake/SlicerGenerateSlicerConfig.cmake b/CMake/SlicerGenerateSlicerConfig.cmake
+index 8cb6f58fa8..1254323d10 100644
+--- a/CMake/SlicerGenerateSlicerConfig.cmake
++++ b/CMake/SlicerGenerateSlicerConfig.cmake
+@@ -162,6 +162,71 @@ endif()
+ # Prevent VTK displaying the warning "The `VTK_USE_FILE` is no longer used starting with 8.90."
+ list(APPEND Slicer_EXTERNAL_PROJECTS_NO_USEFILE_CONFIG VTK)
+ 
++# External projects found without the superbuild
++#
++# The superbuild records where each external project is
++# (Slicer_EP_LABEL_FIND_PACKAGE) so that SlicerConfig.cmake can find it
++# again.  When Slicer is configured directly against installed dependencies
++# (Slicer_SUPERBUILD=OFF), nothing records them and projects using Slicer
++# fail to find e.g. SlicerExecutionModel.  Record the location of every
++# external project that was found here.
++foreach(_proj IN LISTS Slicer_EXTERNAL_PROJECTS_CONFIG)
++  if(${_proj}_DIR AND NOT "${_proj}_DIR" IN_LIST Slicer_EP_LABEL_FIND_PACKAGE)
++    set(Slicer_SUPERBUILD_EP_VARS_CONFIG
++     "${Slicer_SUPERBUILD_EP_VARS_CONFIG}
++slicer_config_set_ep(
++  ${_proj}_DIR
++  \"${${_proj}_DIR}\"
++  CACHE STRING \"Path to project build directory or file\" FORCE)
++")
++  endif()
++endforeach()
++# CURL, found by the FindCURL module, which the superbuild records the same way
++# (see SuperBuild/External_curl.cmake).  CURL_LIBRARY is set by FindCURL in the
++# scope of the libraries using it; its cache entry is CURL_LIBRARY_RELEASE.
++set(_curl_library "${CURL_LIBRARY}")
++if(NOT _curl_library)
++  set(_curl_library "${CURL_LIBRARY_RELEASE}")
++endif()
++foreach(_var IN ITEMS CURL_INCLUDE_DIR CURL_LIBRARY)
++  set(_value "${${_var}}")
++  if(_var STREQUAL "CURL_LIBRARY")
++    set(_value "${_curl_library}")
++  endif()
++  if(_value AND NOT "${_var}" IN_LIST Slicer_EP_LABEL_FIND_PACKAGE)
++    set(Slicer_SUPERBUILD_EP_VARS_CONFIG
++     "${Slicer_SUPERBUILD_EP_VARS_CONFIG}
++slicer_config_set_ep(
++  ${_var}
++  \"${_value}\"
++  CACHE STRING \"CURL used to build Slicer\" FORCE)
++")
++  endif()
++endforeach()
++unset(_curl_library)
++unset(_value)
++
++# The Python Slicer embeds, which the superbuild records the same way (see
++# SuperBuild/External_python.cmake): SlicerConfig.cmake finds PythonLibs and
++# PythonInterp, and projects using VTK find Python3 again.  Likewise PythonQt,
++# which UseSlicer.cmake finds from PYTHONQT_INSTALL_DIR.
++if(Slicer_USE_PYTHONQT)
++  foreach(_var IN ITEMS
++      PYTHON_EXECUTABLE PYTHON_INCLUDE_DIR PYTHON_LIBRARY
++      Python3_EXECUTABLE Python3_INCLUDE_DIR Python3_LIBRARY
++      PYTHONQT_INSTALL_DIR)
++    if(${_var} AND NOT "${_var}" IN_LIST Slicer_EP_LABEL_FIND_PACKAGE)
++      set(Slicer_SUPERBUILD_EP_VARS_CONFIG
++       "${Slicer_SUPERBUILD_EP_VARS_CONFIG}
++slicer_config_set_ep(
++  ${_var}
++  \"${${_var}}\"
++  CACHE STRING \"Python used to build Slicer\" FORCE)
++")
++    endif()
++  endforeach()
++endif()
++
+ # Configure Slicer_USE_SYSTEM_* variables
+ set(Slicer_EP_USE_SYSTEM_VARS_CONFIG "")
+ foreach(varname ${Slicer_EP_LABEL_USE_SYSTEM})

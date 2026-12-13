@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sat, 12 Dec 2026 16:40:59 +0100
+Subject: [PATCH 10/36] BUG: Do not install the designer launcher without
+ CTKAppLauncher
+
+With Slicer_USE_CTKAPPLAUNCHER=OFF the application is installed without
+a launcher, but the packaging step still configured and installed
+"SlicerDesigner" as a copy of the CTKAppLauncher executable whenever
+Qt designer plugins were built.  That required CTKAppLauncher at
+configure time and installed a launcher the build was told not to use.
+
+Install the designer launcher only when CTKAppLauncher is used.
+---
+ CMake/SlicerCPack.cmake | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/CMake/SlicerCPack.cmake b/CMake/SlicerCPack.cmake
+index 7b6a4572b4..aac8816931 100644
+--- a/CMake/SlicerCPack.cmake
++++ b/CMake/SlicerCPack.cmake
+@@ -68,7 +68,7 @@ if(Slicer_BUILD_DICOM_SUPPORT AND NOT Slicer_USE_SYSTEM_DCMTK)
+ endif()
+ 
+ # Install Qt designer launcher
+-if(Slicer_BUILD_QT_DESIGNER_PLUGINS)
++if(Slicer_BUILD_QT_DESIGNER_PLUGINS AND Slicer_USE_CTKAPPLAUNCHER)
+   set(executablename "SlicerDesigner")
+   set(build_designer_executable "${QT_BINARY_DIR}/designer${CMAKE_EXECUTABLE_SUFFIX}")
+   if(APPLE)

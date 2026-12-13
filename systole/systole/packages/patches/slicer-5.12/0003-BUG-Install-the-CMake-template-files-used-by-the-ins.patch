@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Fri, 20 Feb 2026 21:47:58 +0100
+Subject: [PATCH 03/36] BUG: Install the CMake template files used by the
+ installed CMake modules
+
+SlicerConfigureDisplayableManagerObjectFactory.cmake configures
+vtkSlicerObjectFactory.h.in and vtkSlicerObjectFactory.cxx.in, and the
+module macros configure qSlicerExport.h.in, but only the *.cmake files of
+CMake/ were installed, so modules with displayable managers could not be
+built against an installed Slicer.
+
+Also install the *.h.in and *.cxx.in files of CMake/.
+---
+ CMakeLists.txt | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index fa46bb0a2e..af9d2c9cf5 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1389,7 +1389,10 @@ endif()
+ # Install CMake modules
+ #-----------------------------------------------------------------------------
+ if(NOT Slicer_INSTALL_NO_DEVELOPMENT)
+-  file(GLOB cmake_files "${CMAKE_CURRENT_SOURCE_DIR}/CMake/*.cmake")
++  file(GLOB cmake_files
++    "${CMAKE_CURRENT_SOURCE_DIR}/CMake/*.cmake"
++    "${CMAKE_CURRENT_SOURCE_DIR}/CMake/*.h.in"
++    "${CMAKE_CURRENT_SOURCE_DIR}/CMake/*.cxx.in")
+   install(
+     FILES ${cmake_files}
+     DESTINATION ${Slicer_INSTALL_LIB_DIR}/CMake COMPONENT Development

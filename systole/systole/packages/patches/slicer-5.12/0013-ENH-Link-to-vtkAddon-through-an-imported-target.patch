@@ -1,0 +1,136 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sat, 12 Dec 2026 17:06:57 +0100
+Subject: [PATCH 13/36] ENH: Link to vtkAddon through an imported target
+
+The configuration file installed by vtkAddon only sets variables
+(vtkAddon_INCLUDE_DIRS, vtkAddon_LIB_DIR, ...).  The libraries linking
+to it named the bare library "vtkAddon", so their usage requirements
+carried neither its include directory nor the location of its library.
+Against a build tree this was hidden by the hand-maintained include
+directory lists; against an installed Slicer, building any module
+failed with
+
+  vtkMRMLNode.h:35:10: fatal error: vtkLoggingMacros.h: No such file or directory
+
+When vtkAddon is found with find_package(vtkAddon), define an imported
+target "vtkAddon" carrying its include directory and library, both in
+the libraries using it and in SlicerConfig.cmake, so that it propagates
+to everything linking to the Slicer libraries.
+---
+ CMake/SlicerBlockImportvtkAddon.cmake   | 42 +++++++++++++++++++++++++
+ CMake/SlicerConfig.cmake.in             | 10 ++++++
+ Libs/MRML/Core/CMakeLists.txt           |  2 ++
+ Libs/vtkITK/CMakeLists.txt              |  2 ++
+ Libs/vtkSegmentationCore/CMakeLists.txt |  2 ++
+ 5 files changed, 58 insertions(+)
+ create mode 100644 CMake/SlicerBlockImportvtkAddon.cmake
+
+diff --git a/CMake/SlicerBlockImportvtkAddon.cmake b/CMake/SlicerBlockImportvtkAddon.cmake
+new file mode 100644
+index 0000000000..77d096cde2
+--- /dev/null
++++ b/CMake/SlicerBlockImportvtkAddon.cmake
+@@ -0,0 +1,42 @@
++################################################################################
++#
++#  Program: 3D Slicer
++#
++#  See COPYRIGHT.txt
++#  or http://www.slicer.org/copyright/copyright.txt for details.
++#
++################################################################################
++
++# Define the imported target "vtkAddon" for a vtkAddon found with
++# find_package(vtkAddon).
++#
++# The configuration file installed by vtkAddon only sets variables
++# (vtkAddon_INCLUDE_DIRS, vtkAddon_LIB_DIR, ...).  Libraries linking to the
++# bare name "vtkAddon" then carry neither its include directory nor the
++# location of its library in their usage requirements, so projects using an
++# installed Slicer could not use them.  With an imported target they do.
++#
++# Included after find_package(vtkAddon) by the libraries using it and by
++# SlicerConfig.cmake.  Set SlicerBlockImportvtkAddon_GLOBAL to make the
++# target visible in the whole project.
++
++if(NOT TARGET vtkAddon)
++  find_library(vtkAddon_LIBRARY
++    NAMES vtkAddon
++    HINTS "${vtkAddon_LIB_DIR}"
++    NO_DEFAULT_PATH
++    )
++  if(NOT vtkAddon_LIBRARY)
++    message(FATAL_ERROR "vtkAddon library not found in vtkAddon_LIB_DIR: ${vtkAddon_LIB_DIR}")
++  endif()
++  set(_global)
++  if(SlicerBlockImportvtkAddon_GLOBAL)
++    set(_global GLOBAL)
++  endif()
++  add_library(vtkAddon UNKNOWN IMPORTED ${_global})
++  set_target_properties(vtkAddon PROPERTIES
++    IMPORTED_LOCATION "${vtkAddon_LIBRARY}"
++    INTERFACE_INCLUDE_DIRECTORIES "${vtkAddon_INCLUDE_DIRS}"
++    )
++  unset(_global)
++endif()
+diff --git a/CMake/SlicerConfig.cmake.in b/CMake/SlicerConfig.cmake.in
+index 59bf13639c..0a3aa7376e 100644
+--- a/CMake/SlicerConfig.cmake.in
++++ b/CMake/SlicerConfig.cmake.in
+@@ -541,6 +541,16 @@ endforeach()
+ include(${Slicer_CMAKE_DIR}/SlicerBlockFindQtAndCheckVersion.cmake)
+ 
+ # --------------------------------------------------------------------------
++# vtkAddon, whose imported target the Slicer libraries link to
++if(NOT TARGET vtkAddon)
++  if(NOT vtkAddon_DIR)
++    set(vtkAddon_DIR "${vtkAddon_CMAKE_DIR}")
++  endif()
++  find_package(vtkAddon REQUIRED)
++  include(${Slicer_CMAKE_DIR}/SlicerBlockImportvtkAddon.cmake)
++endif()
++
+ if(EXISTS "@Slicer_TARGETS_FILE@" AND NOT TARGET SlicerBaseLogic)
+   include("@Slicer_TARGETS_FILE@")
+ endif()
++@Slicer_CONFIG_INCLUDE_DIRS_FROM_TARGETS_CODE@
+diff --git a/Libs/MRML/Core/CMakeLists.txt b/Libs/MRML/Core/CMakeLists.txt
+index f8215a4263..687b6afd71 100644
+--- a/Libs/MRML/Core/CMakeLists.txt
++++ b/Libs/MRML/Core/CMakeLists.txt
+@@ -90,6 +90,8 @@ endif()
+ #
+ if(NOT Slicer_BUILD_vtkAddon)
+   find_package(vtkAddon REQUIRED)
++  set(SlicerBlockImportvtkAddon_GLOBAL ON)
++  include(${Slicer_CMAKE_DIR}/SlicerBlockImportvtkAddon.cmake)
+ endif()
+ 
+ #
+diff --git a/Libs/vtkITK/CMakeLists.txt b/Libs/vtkITK/CMakeLists.txt
+index 8b4144d740..6dfb2c0335 100644
+--- a/Libs/vtkITK/CMakeLists.txt
++++ b/Libs/vtkITK/CMakeLists.txt
+@@ -64,6 +64,8 @@ include(${ITK_USE_FILE})
+ #
+ if(NOT Slicer_BUILD_vtkAddon)
+   find_package(vtkAddon REQUIRED)
++  set(SlicerBlockImportvtkAddon_GLOBAL ON)
++  include(${Slicer_CMAKE_DIR}/SlicerBlockImportvtkAddon.cmake)
+ endif()
+ 
+ # --------------------------------------------------------------------------
+diff --git a/Libs/vtkSegmentationCore/CMakeLists.txt b/Libs/vtkSegmentationCore/CMakeLists.txt
+index 33e5508b68..da75676134 100644
+--- a/Libs/vtkSegmentationCore/CMakeLists.txt
++++ b/Libs/vtkSegmentationCore/CMakeLists.txt
+@@ -86,6 +86,8 @@ set(vtkSegmentationCore_SRCS
+ #
+ if(NOT Slicer_BUILD_vtkAddon)
+   find_package(vtkAddon REQUIRED)
++  set(SlicerBlockImportvtkAddon_GLOBAL ON)
++  include(${Slicer_CMAKE_DIR}/SlicerBlockImportvtkAddon.cmake)
+ endif()
+ 
+ set(vtkSegmentationCore_INCLUDE_DIRS

@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sat, 12 Dec 2026 17:45:28 +0100
+Subject: [PATCH 16/36] BUG: Do not link SubjectHierarchy widgets to the
+ Volumes module logic
+
+qSlicerSubjectHierarchyModuleWidgets listed vtkSlicerVolumesModuleLogic
+among its target libraries since c72d890515, although no SubjectHierarchy
+source uses the Volumes module.  The Volumes module depends on
+SubjectHierarchy, so this is a dependency cycle that only resolves when
+both modules are built in the same tree; building SubjectHierarchy on its
+own fails with
+
+  ld: cannot find -lvtkSlicerVolumesModuleLogic
+
+Remove the link.
+---
+ Modules/Loadable/SubjectHierarchy/Widgets/CMakeLists.txt | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/Modules/Loadable/SubjectHierarchy/Widgets/CMakeLists.txt b/Modules/Loadable/SubjectHierarchy/Widgets/CMakeLists.txt
+index 7ca048bc14..e2b1998275 100644
+--- a/Modules/Loadable/SubjectHierarchy/Widgets/CMakeLists.txt
++++ b/Modules/Loadable/SubjectHierarchy/Widgets/CMakeLists.txt
+@@ -69,7 +69,6 @@ set(${KIT}_TARGET_LIBRARIES
+   vtkSlicer${MODULE_NAME}ModuleLogic
+   qSlicerTerminologiesModuleWidgets
+   MRMLCore
+-  vtkSlicerVolumesModuleLogic
+   MRMLCLI
+   )
+ 

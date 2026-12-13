@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sat, 12 Dec 2026 18:23:01 +0100
+Subject: [PATCH 20/36] BUG: Write designer plugins of extensions into the
+ build tree
+
+The module macros set the output directories of their libraries
+explicitly, but the Qt designer plugins of modules are built by
+ctkMacroBuildQtDesignerPlugin, which writes them to
+${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/designer.  The Slicer build tree sets
+CMAKE_LIBRARY_OUTPUT_DIRECTORY; projects built against Slicer do not, so
+with Slicer_BUILD_QT_DESIGNER_PLUGINS their plugins were written to
+"/designer":
+
+  ninja: error: mkdir(/designer): Permission denied
+
+Default CMAKE_LIBRARY_OUTPUT_DIRECTORY in UseSlicer.cmake to the library
+directory of the modules, as in the Slicer build tree.
+---
+ CMake/UseSlicer.cmake.in | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/CMake/UseSlicer.cmake.in b/CMake/UseSlicer.cmake.in
+index c192b9a823..4e9ca52dd4 100644
+--- a/CMake/UseSlicer.cmake.in
++++ b/CMake/UseSlicer.cmake.in
+@@ -244,6 +244,14 @@ include(ExternalProjectGenerateProjectDescription)
+ include(SlicerInitializeBuildType)
+ include(SlicerMacroBuildCLI)
+ 
++# Targets that do not set their own output directory, such as the Qt designer
++# plugins built by ctkMacroBuildQtDesignerPlugin (written to
++# ${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/designer), are written next to the
++# libraries of the modules, as in the Slicer build tree, instead of "/".
++if(NOT CMAKE_LIBRARY_OUTPUT_DIRECTORY)
++  set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/${Slicer_QTLOADABLEMODULES_LIB_DIR}")
++endif()
++
+ # --------------------------------------------------------------------------
+ # Installed CMake package of this project
+ # --------------------------------------------------------------------------

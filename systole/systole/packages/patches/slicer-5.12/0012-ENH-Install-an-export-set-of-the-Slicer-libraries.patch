@@ -1,0 +1,341 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sat, 12 Dec 2026 16:51:52 +0100
+Subject: [PATCH 12/36] ENH: Install an export set of the Slicer libraries
+
+Projects built against a Slicer build tree get imported targets for the
+Slicer libraries from SlicerTargets.cmake, which export(TARGETS) writes
+in the last configure step.  An installed Slicer had no equivalent:
+libraries were only reachable by bare name plus hand-maintained include
+and link directory lists, so building modules or extensions against a
+Slicer installed with Slicer_INSTALL_DEVELOPMENT=ON did not work.
+
+Add every installed library (Libs/, Base/, the Qt base libraries and the
+application library) to an install export set, named by
+Slicer_INSTALL_EXPORT_NAME (default SlicerTargets), recording the
+directory its headers are installed to, and install it as
+SlicerTargets.cmake next to SlicerConfig.cmake.  The installed targets
+are relocatable and carry their include directories and link interface.
+---
+ Base/CLI/CMakeLists.txt                     |  3 +++
+ Base/Logic/CMakeLists.txt                   |  3 +++
+ CMake/SlicerMacroBuildApplication.cmake     |  3 +++
+ CMake/SlicerMacroBuildBaseQtLibrary.cmake   |  3 +++
+ CMakeLists.txt                              | 18 ++++++++++++++++++
+ Libs/ITKFactoryRegistration/CMakeLists.txt  |  3 +++
+ Libs/MRML/CLI/CMakeLists.txt                |  3 +++
+ Libs/MRML/Core/CMakeLists.txt               |  3 +++
+ Libs/MRML/DisplayableManager/CMakeLists.txt |  3 +++
+ Libs/MRML/IDImageIO/CMakeLists.txt          |  3 +++
+ Libs/MRML/Logic/CMakeLists.txt              |  3 +++
+ Libs/MRML/Widgets/CMakeLists.txt            |  3 +++
+ Libs/RemoteIO/CMakeLists.txt                |  3 +++
+ Libs/vtkITK/CMakeLists.txt                  |  3 +++
+ Libs/vtkSegmentationCore/CMakeLists.txt     |  3 +++
+ Libs/vtkTeem/CMakeLists.txt                 |  3 +++
+ 16 files changed, 63 insertions(+)
+
+diff --git a/Base/CLI/CMakeLists.txt b/Base/CLI/CMakeLists.txt
+index 0f9712b6f8..32a047d9bd 100644
+--- a/Base/CLI/CMakeLists.txt
++++ b/Base/CLI/CMakeLists.txt
+@@ -116,8 +116,11 @@ if(SlicerBaseCLI_SRCS)
+   # Install library
+   # --------------------------------------------------------------------------
+   install(TARGETS ${lib_name}
++    EXPORT ${Slicer_INSTALL_EXPORT_NAME}
+     RUNTIME DESTINATION ${Slicer_INSTALL_BIN_DIR} COMPONENT RuntimeLibraries
+     LIBRARY DESTINATION ${Slicer_INSTALL_LIB_DIR} COMPONENT RuntimeLibraries
+     ARCHIVE DESTINATION ${Slicer_INSTALL_LIB_DIR} COMPONENT Development
++    INCLUDES DESTINATION include/${PROJECT_NAME} ${Slicer_INSTALL_INCLUDE_DIR}
+     )
++  set_property(GLOBAL APPEND PROPERTY Slicer_INSTALL_EXPORTED_TARGETS ${lib_name})
+ endif()
+diff --git a/Base/Logic/CMakeLists.txt b/Base/Logic/CMakeLists.txt
+index fcbfa9b829..81e948e06e 100644
+--- a/Base/Logic/CMakeLists.txt
++++ b/Base/Logic/CMakeLists.txt
+@@ -177,10 +177,13 @@ set_property(GLOBAL APPEND PROPERTY Slicer_TARGETS ${lib_name})
+ # Install library
+ # --------------------------------------------------------------------------
+ install(TARGETS ${lib_name}
++  EXPORT ${Slicer_INSTALL_EXPORT_NAME}
+   RUNTIME DESTINATION ${Slicer_INSTALL_BIN_DIR} COMPONENT RuntimeLibraries
+   LIBRARY DESTINATION ${Slicer_INSTALL_LIB_DIR} COMPONENT RuntimeLibraries
+   ARCHIVE DESTINATION ${Slicer_INSTALL_LIB_DIR} COMPONENT Development
++  INCLUDES DESTINATION include/${PROJECT_NAME} ${Slicer_INSTALL_INCLUDE_DIR}
+   )
++set_property(GLOBAL APPEND PROPERTY Slicer_INSTALL_EXPORTED_TARGETS ${lib_name})
+ 
+ # --------------------------------------------------------------------------
+ # Python Wrapping
+diff --git a/CMake/SlicerMacroBuildApplication.cmake b/CMake/SlicerMacroBuildApplication.cmake
+index 1272636f4c..fb37d13e84 100644
+--- a/CMake/SlicerMacroBuildApplication.cmake
++++ b/CMake/SlicerMacroBuildApplication.cmake
+@@ -227,10 +227,13 @@ macro(slicerMacroBuildAppLibrary)
+   # Install library
+   #-----------------------------------------------------------------------------
+   install(TARGETS ${lib_name}
++    EXPORT ${Slicer_INSTALL_EXPORT_NAME}
+     RUNTIME DESTINATION ${Slicer_INSTALL_BIN_DIR} COMPONENT RuntimeLibraries
+     LIBRARY DESTINATION ${Slicer_INSTALL_LIB_DIR} COMPONENT RuntimeLibraries
+     ARCHIVE DESTINATION ${Slicer_INSTALL_LIB_DIR} COMPONENT Development
++    INCLUDES DESTINATION ${Slicer_INSTALL_INCLUDE_DIR}/${lib_name} ${Slicer_INSTALL_INCLUDE_DIR}
+   )
++  set_property(GLOBAL APPEND PROPERTY Slicer_INSTALL_EXPORTED_TARGETS ${lib_name})
+ 
+   # --------------------------------------------------------------------------
+   # Install headers
+diff --git a/CMake/SlicerMacroBuildBaseQtLibrary.cmake b/CMake/SlicerMacroBuildBaseQtLibrary.cmake
+index fa06e462a1..0641f355e3 100644
+--- a/CMake/SlicerMacroBuildBaseQtLibrary.cmake
++++ b/CMake/SlicerMacroBuildBaseQtLibrary.cmake
+@@ -242,10 +242,13 @@ macro(SlicerMacroBuildBaseQtLibrary)
+   # Install library
+   #-----------------------------------------------------------------------------
+   install(TARGETS ${lib_name}
++    EXPORT ${Slicer_INSTALL_EXPORT_NAME}
+     RUNTIME DESTINATION ${Slicer_INSTALL_BIN_DIR} COMPONENT RuntimeLibraries
+     LIBRARY DESTINATION ${Slicer_INSTALL_LIB_DIR} COMPONENT RuntimeLibraries
+     ARCHIVE DESTINATION ${Slicer_INSTALL_LIB_DIR} COMPONENT Development
++    INCLUDES DESTINATION ${Slicer_INSTALL_INCLUDE_DIR}/${PROJECT_NAME} ${Slicer_INSTALL_INCLUDE_DIR}
+   )
++  set_property(GLOBAL APPEND PROPERTY Slicer_INSTALL_EXPORTED_TARGETS ${lib_name})
+ 
+   # --------------------------------------------------------------------------
+   # Install headers
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index f465d86138..30ab3d207e 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -469,6 +469,14 @@ set(Slicer_VTK_MINIMUM_SUPPORTED_VERSION "9.4")
+ option(Slicer_INSTALL_DEVELOPMENT "Install Slicer extension development files." OFF)
+ mark_as_advanced(Slicer_INSTALL_DEVELOPMENT)
+ 
++# Installed libraries are added to this export set.  With development
++# files, it is installed as SlicerTargets.cmake next to SlicerConfig.cmake
++# so that projects built against an installed Slicer link to imported
++# targets carrying their include directories, as against a build tree.
++if(NOT DEFINED Slicer_INSTALL_EXPORT_NAME)
++  set(Slicer_INSTALL_EXPORT_NAME SlicerTargets)
++endif()
++
+ if(NOT Slicer_INSTALL_DEVELOPMENT)
+   set(Slicer_INSTALL_NO_DEVELOPMENT 1)
+ else()
+@@ -1399,6 +1407,16 @@ if(NOT Slicer_INSTALL_NO_DEVELOPMENT)
+     DESTINATION ${Slicer_INSTALL_LIB_DIR}/CMake COMPONENT Development
+     )
+ 
++  # A normalized destination: the installed file computes the installation
++  # prefix by removing one directory per destination component, and the
++  # leading "./" of Slicer_INSTALL_LIB_DIR would count as one.
++  string(REGEX REPLACE "^\\./" "" _slicer_targets_destination "${Slicer_INSTALL_LIB_DIR}")
++  install(EXPORT ${Slicer_INSTALL_EXPORT_NAME}
++    FILE SlicerTargets.cmake
++    DESTINATION ${_slicer_targets_destination}
++    COMPONENT Development
++    )
++
+   install(FILES
+     ${Slicer_BINARY_DIR}/UseSlicer.cmake
+     ${Slicer_BINARY_DIR}/SlicerConfig.cmake
+diff --git a/Libs/ITKFactoryRegistration/CMakeLists.txt b/Libs/ITKFactoryRegistration/CMakeLists.txt
+index ab4f6404e2..e895050695 100644
+--- a/Libs/ITKFactoryRegistration/CMakeLists.txt
++++ b/Libs/ITKFactoryRegistration/CMakeLists.txt
+@@ -131,10 +131,13 @@ if(NOT DEFINED ${PROJECT_NAME}_INSTALL_LIB_DIR)
+ endif()
+ 
+ install(TARGETS ${lib_name}
++  EXPORT ${Slicer_INSTALL_EXPORT_NAME}
+   RUNTIME DESTINATION ${${PROJECT_NAME}_INSTALL_BIN_DIR} COMPONENT RuntimeLibraries
+   LIBRARY DESTINATION ${${PROJECT_NAME}_INSTALL_LIB_DIR} COMPONENT RuntimeLibraries
+   ARCHIVE DESTINATION ${${PROJECT_NAME}_INSTALL_LIB_DIR} COMPONENT Development
++  INCLUDES DESTINATION include/${PROJECT_NAME} ${Slicer_INSTALL_INCLUDE_DIR}
+   )
++set_property(GLOBAL APPEND PROPERTY Slicer_INSTALL_EXPORTED_TARGETS ${lib_name})
+ 
+ # --------------------------------------------------------------------------
+ # Set INCLUDE_DIRS variable
+diff --git a/Libs/MRML/CLI/CMakeLists.txt b/Libs/MRML/CLI/CMakeLists.txt
+index 71ef70b5a9..a3f88619a7 100644
+--- a/Libs/MRML/CLI/CMakeLists.txt
++++ b/Libs/MRML/CLI/CMakeLists.txt
+@@ -124,10 +124,13 @@ if(NOT DEFINED ${PROJECT_NAME}_INSTALL_LIB_DIR)
+ endif()
+ 
+ install(TARGETS ${lib_name}
++  EXPORT ${Slicer_INSTALL_EXPORT_NAME}
+   RUNTIME DESTINATION ${${PROJECT_NAME}_INSTALL_BIN_DIR} COMPONENT RuntimeLibraries
+   LIBRARY DESTINATION ${${PROJECT_NAME}_INSTALL_LIB_DIR} COMPONENT RuntimeLibraries
+   ARCHIVE DESTINATION ${${PROJECT_NAME}_INSTALL_LIB_DIR} COMPONENT Development
++  INCLUDES DESTINATION include/${PROJECT_NAME} ${Slicer_INSTALL_INCLUDE_DIR}
+   )
++set_property(GLOBAL APPEND PROPERTY Slicer_INSTALL_EXPORTED_TARGETS ${lib_name})
+ 
+ # --------------------------------------------------------------------------
+ # Python Wrapping
+diff --git a/Libs/MRML/Core/CMakeLists.txt b/Libs/MRML/Core/CMakeLists.txt
+index 0cb50f7f54..f8215a4263 100644
+--- a/Libs/MRML/Core/CMakeLists.txt
++++ b/Libs/MRML/Core/CMakeLists.txt
+@@ -412,10 +412,13 @@ if(NOT DEFINED ${PROJECT_NAME}_INSTALL_LIB_DIR)
+ endif()
+ 
+ install(TARGETS ${lib_name}
++  EXPORT ${Slicer_INSTALL_EXPORT_NAME}
+   RUNTIME DESTINATION ${${PROJECT_NAME}_INSTALL_BIN_DIR} COMPONENT RuntimeLibraries
+   LIBRARY DESTINATION ${${PROJECT_NAME}_INSTALL_LIB_DIR} COMPONENT RuntimeLibraries
+   ARCHIVE DESTINATION ${${PROJECT_NAME}_INSTALL_LIB_DIR} COMPONENT Development
++  INCLUDES DESTINATION include/${PROJECT_NAME} ${Slicer_INSTALL_INCLUDE_DIR}
+   )
++set_property(GLOBAL APPEND PROPERTY Slicer_INSTALL_EXPORTED_TARGETS ${lib_name})
+ 
+ # --------------------------------------------------------------------------
+ # Python Wrapping
+diff --git a/Libs/MRML/DisplayableManager/CMakeLists.txt b/Libs/MRML/DisplayableManager/CMakeLists.txt
+index 474614aa62..76eba44026 100644
+--- a/Libs/MRML/DisplayableManager/CMakeLists.txt
++++ b/Libs/MRML/DisplayableManager/CMakeLists.txt
+@@ -238,10 +238,13 @@ if(NOT DEFINED ${PROJECT_NAME}_INSTALL_LIB_DIR)
+ endif()
+ 
+ install(TARGETS ${lib_name}
++  EXPORT ${Slicer_INSTALL_EXPORT_NAME}
+   RUNTIME DESTINATION ${${PROJECT_NAME}_INSTALL_BIN_DIR} COMPONENT RuntimeLibraries
+   LIBRARY DESTINATION ${${PROJECT_NAME}_INSTALL_LIB_DIR} COMPONENT RuntimeLibraries
+   ARCHIVE DESTINATION ${${PROJECT_NAME}_INSTALL_LIB_DIR} COMPONENT Development
++  INCLUDES DESTINATION include/${PROJECT_NAME} ${Slicer_INSTALL_INCLUDE_DIR}
+   )
++set_property(GLOBAL APPEND PROPERTY Slicer_INSTALL_EXPORTED_TARGETS ${lib_name})
+ 
+ # --------------------------------------------------------------------------
+ # Python Wrapping
+diff --git a/Libs/MRML/IDImageIO/CMakeLists.txt b/Libs/MRML/IDImageIO/CMakeLists.txt
+index dee21e2415..c5c48673f3 100644
+--- a/Libs/MRML/IDImageIO/CMakeLists.txt
++++ b/Libs/MRML/IDImageIO/CMakeLists.txt
+@@ -127,10 +127,13 @@ if(NOT DEFINED ${PROJECT_NAME}_INSTALL_LIB_DIR)
+ endif()
+ 
+ install(TARGETS ${lib_name}
++  EXPORT ${Slicer_INSTALL_EXPORT_NAME}
+   RUNTIME DESTINATION ${${PROJECT_NAME}_INSTALL_BIN_DIR} COMPONENT RuntimeLibraries
+   LIBRARY DESTINATION ${${PROJECT_NAME}_INSTALL_LIB_DIR} COMPONENT RuntimeLibraries
+   ARCHIVE DESTINATION ${${PROJECT_NAME}_INSTALL_LIB_DIR} COMPONENT Development
++  INCLUDES DESTINATION include/${PROJECT_NAME} ${Slicer_INSTALL_INCLUDE_DIR}
+   )
++set_property(GLOBAL APPEND PROPERTY Slicer_INSTALL_EXPORTED_TARGETS ${lib_name})
+ 
+ # Shared library that when placed in ITK_AUTOLOAD_PATH, will add
+ # MRMLIDImageIO as an ImageIOFactory.  Need to have separate shared
+diff --git a/Libs/MRML/Logic/CMakeLists.txt b/Libs/MRML/Logic/CMakeLists.txt
+index 761182080a..03a5050c11 100644
+--- a/Libs/MRML/Logic/CMakeLists.txt
++++ b/Libs/MRML/Logic/CMakeLists.txt
+@@ -133,10 +133,13 @@ if(NOT DEFINED ${PROJECT_NAME}_INSTALL_LIB_DIR)
+ endif()
+ 
+ install(TARGETS ${lib_name}
++  EXPORT ${Slicer_INSTALL_EXPORT_NAME}
+   RUNTIME DESTINATION ${${PROJECT_NAME}_INSTALL_BIN_DIR} COMPONENT RuntimeLibraries
+   LIBRARY DESTINATION ${${PROJECT_NAME}_INSTALL_LIB_DIR} COMPONENT RuntimeLibraries
+   ARCHIVE DESTINATION ${${PROJECT_NAME}_INSTALL_LIB_DIR} COMPONENT Development
++  INCLUDES DESTINATION include/${PROJECT_NAME} ${Slicer_INSTALL_INCLUDE_DIR}
+   )
++set_property(GLOBAL APPEND PROPERTY Slicer_INSTALL_EXPORTED_TARGETS ${lib_name})
+ 
+ # --------------------------------------------------------------------------
+ # Python Wrapping
+diff --git a/Libs/MRML/Widgets/CMakeLists.txt b/Libs/MRML/Widgets/CMakeLists.txt
+index 49096235de..4454b17d80 100644
+--- a/Libs/MRML/Widgets/CMakeLists.txt
++++ b/Libs/MRML/Widgets/CMakeLists.txt
+@@ -422,10 +422,13 @@ if(NOT DEFINED ${PROJECT_NAME}_INSTALL_LIB_DIR)
+ endif()
+ 
+ install(TARGETS ${lib_name}
++  EXPORT ${Slicer_INSTALL_EXPORT_NAME}
+   RUNTIME DESTINATION ${${PROJECT_NAME}_INSTALL_BIN_DIR} COMPONENT RuntimeLibraries
+   LIBRARY DESTINATION ${${PROJECT_NAME}_INSTALL_LIB_DIR} COMPONENT RuntimeLibraries
+   ARCHIVE DESTINATION ${${PROJECT_NAME}_INSTALL_LIB_DIR} COMPONENT Development
++  INCLUDES DESTINATION include/${PROJECT_NAME} ${Slicer_INSTALL_INCLUDE_DIR}
+   )
++set_property(GLOBAL APPEND PROPERTY Slicer_INSTALL_EXPORTED_TARGETS ${lib_name})
+ 
+ # --------------------------------------------------------------------------
+ # Testing
+diff --git a/Libs/RemoteIO/CMakeLists.txt b/Libs/RemoteIO/CMakeLists.txt
+index e755bd98ae..b31a083535 100644
+--- a/Libs/RemoteIO/CMakeLists.txt
++++ b/Libs/RemoteIO/CMakeLists.txt
+@@ -149,10 +149,13 @@ if(NOT DEFINED ${PROJECT_NAME}_INSTALL_LIB_DIR)
+ endif()
+ 
+ install(TARGETS ${lib_name}
++  EXPORT ${Slicer_INSTALL_EXPORT_NAME}
+   RUNTIME DESTINATION ${${PROJECT_NAME}_INSTALL_BIN_DIR} COMPONENT RuntimeLibraries
+   LIBRARY DESTINATION ${${PROJECT_NAME}_INSTALL_LIB_DIR} COMPONENT RuntimeLibraries
+   ARCHIVE DESTINATION ${${PROJECT_NAME}_INSTALL_LIB_DIR} COMPONENT Development
++  INCLUDES DESTINATION include/${PROJECT_NAME} ${Slicer_INSTALL_INCLUDE_DIR}
+   )
++set_property(GLOBAL APPEND PROPERTY Slicer_INSTALL_EXPORTED_TARGETS ${lib_name})
+ 
+ # --------------------------------------------------------------------------
+ # Set INCLUDE_DIRS variable
+diff --git a/Libs/vtkITK/CMakeLists.txt b/Libs/vtkITK/CMakeLists.txt
+index dcf30a20d2..8b4144d740 100644
+--- a/Libs/vtkITK/CMakeLists.txt
++++ b/Libs/vtkITK/CMakeLists.txt
+@@ -213,10 +213,13 @@ if(NOT DEFINED ${PROJECT_NAME}_INSTALL_LIB_DIR)
+ endif()
+ 
+ install(TARGETS ${lib_name}
++  EXPORT ${Slicer_INSTALL_EXPORT_NAME}
+   RUNTIME DESTINATION ${${PROJECT_NAME}_INSTALL_BIN_DIR} COMPONENT RuntimeLibraries
+   LIBRARY DESTINATION ${${PROJECT_NAME}_INSTALL_LIB_DIR} COMPONENT RuntimeLibraries
+   ARCHIVE DESTINATION ${${PROJECT_NAME}_INSTALL_LIB_DIR} COMPONENT Development
++  INCLUDES DESTINATION include/${PROJECT_NAME} ${Slicer_INSTALL_INCLUDE_DIR}
+   )
++set_property(GLOBAL APPEND PROPERTY Slicer_INSTALL_EXPORTED_TARGETS ${lib_name})
+ 
+ # --------------------------------------------------------------------------
+ # Python Wrapping
+diff --git a/Libs/vtkSegmentationCore/CMakeLists.txt b/Libs/vtkSegmentationCore/CMakeLists.txt
+index 68b5fb56cc..33e5508b68 100644
+--- a/Libs/vtkSegmentationCore/CMakeLists.txt
++++ b/Libs/vtkSegmentationCore/CMakeLists.txt
+@@ -162,10 +162,13 @@ if(NOT DEFINED ${PROJECT_NAME}_INSTALL_LIB_DIR)
+ endif()
+ 
+ install(TARGETS ${PROJECT_NAME}
++  EXPORT ${Slicer_INSTALL_EXPORT_NAME}
+   RUNTIME DESTINATION ${${PROJECT_NAME}_INSTALL_BIN_DIR} COMPONENT RuntimeLibraries
+   LIBRARY DESTINATION ${${PROJECT_NAME}_INSTALL_LIB_DIR} COMPONENT RuntimeLibraries
+   ARCHIVE DESTINATION ${${PROJECT_NAME}_INSTALL_LIB_DIR} COMPONENT Development
++  INCLUDES DESTINATION include/${PROJECT_NAME} ${Slicer_INSTALL_INCLUDE_DIR}
+   )
++set_property(GLOBAL APPEND PROPERTY Slicer_INSTALL_EXPORTED_TARGETS ${PROJECT_NAME})
+ 
+ # --------------------------------------------------------------------------
+ # Python wrapping
+diff --git a/Libs/vtkTeem/CMakeLists.txt b/Libs/vtkTeem/CMakeLists.txt
+index e5a48eaba4..a9c6b31442 100644
+--- a/Libs/vtkTeem/CMakeLists.txt
++++ b/Libs/vtkTeem/CMakeLists.txt
+@@ -140,10 +140,13 @@ if(NOT DEFINED ${PROJECT_NAME}_INSTALL_LIB_DIR)
+ endif()
+ 
+ install(TARGETS ${lib_name}
++  EXPORT ${Slicer_INSTALL_EXPORT_NAME}
+   RUNTIME DESTINATION ${${PROJECT_NAME}_INSTALL_BIN_DIR} COMPONENT RuntimeLibraries
+   LIBRARY DESTINATION ${${PROJECT_NAME}_INSTALL_LIB_DIR} COMPONENT RuntimeLibraries
+   ARCHIVE DESTINATION ${${PROJECT_NAME}_INSTALL_LIB_DIR} COMPONENT Development
++  INCLUDES DESTINATION include/${PROJECT_NAME} ${Slicer_INSTALL_INCLUDE_DIR}
+   )
++set_property(GLOBAL APPEND PROPERTY Slicer_INSTALL_EXPORTED_TARGETS ${lib_name})
+ 
+ # --------------------------------------------------------------------------
+ # Python Wrapping

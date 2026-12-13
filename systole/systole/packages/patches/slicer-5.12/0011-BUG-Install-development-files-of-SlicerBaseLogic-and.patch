@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sat, 12 Dec 2026 16:47:17 +0100
+Subject: [PATCH 11/36] BUG: Install development files of SlicerBaseLogic and
+ SlicerBaseCLI
+
+Libs/CMakeLists.txt passes Slicer_INSTALL_NO_DEVELOPMENT down to each
+library as <project>_INSTALL_NO_DEVELOPMENT, but Base/CMakeLists.txt did
+not.  SlicerBaseLogic and SlicerBaseCLI therefore kept their default
+(no development files) and their headers were never installed, even with
+Slicer_INSTALL_DEVELOPMENT=ON, so an installed Slicer could not be used
+to build modules that include them.
+
+Propagate the setting to both, as Libs/ does.
+---
+ Base/CMakeLists.txt | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/Base/CMakeLists.txt b/Base/CMakeLists.txt
+index 8a117baab6..7ddd10cb63 100644
+--- a/Base/CMakeLists.txt
++++ b/Base/CMakeLists.txt
+@@ -7,6 +7,12 @@ include_directories(
+   ${CMAKE_CURRENT_BINARY_DIR}/QTCore
+   )
+ 
++# Like the libraries in Libs/, install development files of the non-Qt base
++# libraries when Slicer's development files are installed.
++foreach(_base_lib IN ITEMS SlicerBaseLogic SlicerBaseCLI)
++  set(${_base_lib}_INSTALL_NO_DEVELOPMENT ${Slicer_INSTALL_NO_DEVELOPMENT})
++endforeach()
++
+ add_subdirectory(Logic)
+ add_subdirectory(QTCore)
+ add_subdirectory(QTGUI)

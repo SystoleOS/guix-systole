@@ -1,0 +1,148 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sat, 12 Dec 2026 19:37:55 +0100
+Subject: [PATCH 33/36] ENH: Install Python packages per user when Slicer is
+ not writable
+
+pip_install installed packages into the site-packages directory of
+Slicer's Python, which fails when Slicer is installed read-only (by a
+package manager, or system-wide).  It also relied on the PythonSlicer
+launcher, which does not exist without CTKAppLauncher.
+
+- The application sets PYTHONUSERBASE, unless set by the user, to a
+  directory of this version of the application next to its
+  revision-specific settings (so it follows
+  Slicer_STORE_SETTINGS_IN_APPLICATION_HOME_DIR), instead of the user
+  directory shared by all Python installations (~/.local), whose packages
+  may have been built for another Python.
+- pip_install installs with --user when the site-packages directory is
+  not writable and user site packages are enabled, and adds the user site
+  packages directory to the path so that packages installed for the first
+  time can be imported without restarting.
+- executePythonModule runs the Python interpreter of Slicer when there is
+  no PythonSlicer launcher: the environment of the application is already
+  set up in the running process.
+---
+ Base/Python/slicer/packaging.py        | 23 +++++++++++++++++++++++
+ Base/Python/slicer/util.py             |  8 ++++++++
+ Base/QTCore/qSlicerCoreApplication.cxx | 15 +++++++++++++++
+ CMake/SlicerApplicationOptions.cmake   |  6 +++---
+ 4 files changed, 49 insertions(+), 3 deletions(-)
+
+diff --git a/Base/Python/slicer/packaging.py b/Base/Python/slicer/packaging.py
+index eb4e67087f..3d0b7d2f86 100644
+--- a/Base/Python/slicer/packaging.py
++++ b/Base/Python/slicer/packaging.py
+@@ -20,6 +20,7 @@ from __future__ import annotations
+ import importlib
+ import importlib.metadata
+ import logging
++import os
+ import shlex
+ import slicer.util
+ import sys
+@@ -937,6 +938,19 @@ def _pip_install_with_skips_busy_cursor(
+         qt.QApplication.restoreOverrideCursor()
+ 
+ 
++def _installs_to_user_site() -> bool:
++    """Whether packages are installed in the user site packages directory.
++
++    That is the case when the site packages directory of Slicer's Python is
++    not writable, e.g. when Slicer is installed by a package manager, and user
++    site packages are enabled (see PYTHONUSERBASE set by the application).
++    """
++    import site
++    import sysconfig
++
++    return bool(site.ENABLE_USER_SITE) and not os.access(sysconfig.get_paths()["purelib"], os.W_OK)
++
++
+ def _build_pip_args(
+     requirements: str | list[str],
+     constraints: str | Path | None = None,
+@@ -959,6 +973,15 @@ def _build_pip_args(
+     if no_deps:
+         args.append("--no-deps")
+ 
++    if _installs_to_user_site():
++        args.append("--user")
++        # Python adds the user site packages directory to its path at startup
++        # only if it exists: add it now, for packages installed for the first
++        # time to be importable without restarting.
++        import site
++
++        site.addsitedir(site.getusersitepackages())
++
+     if constraints is not None:
+         args.extend(["-c", str(constraints)])
+ 
+diff --git a/Base/Python/slicer/util.py b/Base/Python/slicer/util.py
+index a80ad3897b..bf16d610f1 100644
+--- a/Base/Python/slicer/util.py
++++ b/Base/Python/slicer/util.py
+@@ -4342,6 +4342,14 @@ def executePythonModule(
+         # PythonSlicer is added to PATH environment variable in Slicer
+         # therefore shutil.which will be able to find it.
+         pythonSlicerExecutablePath = shutil.which("PythonSlicer")
++        if not pythonSlicerExecutablePath:
++            # Without a launcher (Slicer_USE_CTKAPPLAUNCHER=OFF) there is no
++            # PythonSlicer: the environment of the application is already set
++            # up in this process, so run the interpreter Slicer uses with it.
++            import sysconfig
++
++            pythonSlicerExecutablePath = shutil.which(
++                "python3", path=sysconfig.get_config_var("BINDIR"))
+         if not pythonSlicerExecutablePath:
+             raise RuntimeError("PythonSlicer executable not found")
+     except ImportError:
+diff --git a/Base/QTCore/qSlicerCoreApplication.cxx b/Base/QTCore/qSlicerCoreApplication.cxx
+index 3f3de46bd9..7d6d243252 100644
+--- a/Base/QTCore/qSlicerCoreApplication.cxx
++++ b/Base/QTCore/qSlicerCoreApplication.cxx
+@@ -26,6 +26,7 @@
+ // Qt includes
+ #include <QDebug>
+ #include <QDir>
++#include <QFileInfo>
+ #include <QLocale>
+ #include <QMessageBox>
+ #include <QTimer>
+@@ -349,6 +350,20 @@ void qSlicerCoreApplicationPrivate::initializeEnvironmentFromLauncher()
+   }
+ 
+ #ifdef Slicer_USE_PYTHONQT
++  // Python packages installed by the user (pip install --user, see
++  // slicer.packaging.pip_install) go to a directory of this version of the
++  // application next to its other user files, not to the user directory
++  // shared by every Python installation of the system (~/.local on Linux),
++  // whose packages may have been built for another Python.  Python adds it to
++  // its path, unless disabled with PYTHONNOUSERSITE.
++  if (!this->Environment.contains("PYTHONUSERBASE"))
++  {
++    const QString userBase = QFileInfo(q->slicerRevisionUserSettingsFilePath())
++                               .dir()
++                               .filePath(QString("%1-%2.%3-python").arg(q->applicationName()).arg(Slicer_VERSION_MAJOR).arg(Slicer_VERSION_MINOR));
++    q->setEnvironmentVariable("PYTHONUSERBASE", userBase);
++  }
++
+   // Modules and extensions installed separately from Slicer and listed in the
+   // SLICER_ADDITIONAL_MODULE_PATHS environment variable (see
+   // qSlicerCoreCommandOptions::additionalModulePaths()) provide Python modules
+diff --git a/CMake/SlicerApplicationOptions.cmake b/CMake/SlicerApplicationOptions.cmake
+index 5b4c8a2079..ad5ff1d130 100644
+--- a/CMake/SlicerApplicationOptions.cmake
++++ b/CMake/SlicerApplicationOptions.cmake
+@@ -221,9 +221,9 @@ endif()
+ # are always written in the the user profile, which is useful if application
+ # home directory is read-only.
+ #
+-# Since Python packages are always installed in the application home directory,
+-# it is recommended to install the application in a writeable directory and
+-# enable Slicer_STORE_SETTINGS_IN_APPLICATION_HOME_DIR.
++# Python packages are installed in the application home directory if it is
++# writable, otherwise in a Python user directory of the application next to
++# the revision-specific settings, which follows this option too.
+ #
+ option(Slicer_STORE_SETTINGS_IN_APPLICATION_HOME_DIR "Store all settings in the application home directory (makes the application portable)" ON)
+ mark_as_superbuild(Slicer_STORE_SETTINGS_IN_APPLICATION_HOME_DIR:BOOL)

@@ -1,0 +1,110 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sun, 13 Dec 2026 00:56:24 +0100
+Subject: [PATCH 35/36] BUG: Run tests directly when Slicer is built without a
+ launcher
+
+Tests of Slicer and of projects built against it start executables with
+Slicer_LAUNCH_COMMAND, "<launcher> --launch", and Python tests start
+Slicer_LAUNCHER_EXECUTABLE.  Without a launcher these named a launcher that
+does not exist in the build tree and were empty for an installed Slicer, so
+that, e.g., configuring an extension with tests enabled failed with
+"Slicer_LAUNCH_COMMAND variable is not set".
+
+Without a launcher, Python tests start the application itself, which sets
+up its own environment, and other executables are run through
+"cmake -E env SLICER_HOME=<Slicer home>".  An executable creating an
+application, such as the generic test driver of a module, then finds Slicer
+and, having no environment settings of its own, reads those of the main
+application.
+---
+ Base/QTCore/qSlicerCoreApplication.cxx           | 16 ++++++++++------
+ ...licerFunctionConfigureInstallTreeConfig.cmake | 10 +++++++---
+ CMakeLists.txt                                   | 12 ++++++++++--
+ 3 files changed, 27 insertions(+), 11 deletions(-)
+
+diff --git a/Base/QTCore/qSlicerCoreApplication.cxx b/Base/QTCore/qSlicerCoreApplication.cxx
+index 7d6d243252..d1eeaa1c5f 100644
+--- a/Base/QTCore/qSlicerCoreApplication.cxx
++++ b/Base/QTCore/qSlicerCoreApplication.cxx
+@@ -1697,14 +1697,18 @@ QString qSlicerCoreApplication::launcherExecutableFilePath() const
+ QString qSlicerCoreApplication::launcherSettingsFilePath() const
+ {
+   QString appName = this->applicationName().replace("-tmp", "");
+-  if (this->isInstalled())
+-  {
+-    return this->slicerHome() + "/" Slicer_BIN_DIR "/" + appName + "LauncherSettings.ini";
+-  }
+-  else
++  QString settingsDir = this->isInstalled() ? this->slicerHome() + "/" Slicer_BIN_DIR : this->slicerHome();
++  QString filePath = settingsDir + "/" + appName + "LauncherSettings.ini";
++#ifndef Slicer_USE_CTKAPPLAUNCHER
++  // Without a launcher, other executables creating an application, such as
++  // test drivers started with SLICER_HOME set, set up the environment of the
++  // main application.
++  if (!QFile::exists(filePath))
+   {
+-    return this->slicerHome() + "/" + appName + "LauncherSettings.ini";
++    filePath = settingsDir + "/" Slicer_MAIN_PROJECT_APPLICATION_NAME "LauncherSettings.ini";
+   }
++#endif
++  return filePath;
+ }
+ 
+ //-----------------------------------------------------------------------------
+diff --git a/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake b/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake
+index 3d24e6e192..8bf1cb658f 100644
+--- a/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake
++++ b/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake
+@@ -27,7 +27,7 @@
+ function(slicer_configure_install_tree_config output_file)
+ 
+   # Installed directories, relative to the installation prefix.
+-  foreach(_dir IN ITEMS LIB SHARE INCLUDE)
++  foreach(_dir IN ITEMS BIN LIB SHARE INCLUDE)
+     string(REGEX REPLACE "^\\./" "" _install_${_dir} "${Slicer_INSTALL_${_dir}_DIR}")
+   endforeach()
+   set(_install_cmake "${_install_LIB}/CMake")
+@@ -73,13 +73,17 @@ get_filename_component(Slicer_INSTALL_CONFIG_PREFIX \"\${CMAKE_CURRENT_LIST_DIR}
+   set(Slicer_ExternalData_OBJECT_STORES "")
+ 
+   # A launcher is installed at the root of the installation, if any.
++  # Without a launcher, tests of projects start the application itself, which
++  # sets up its own environment, and run other executables with SLICER_HOME
++  # set, so that those creating an application set up the same environment.
+   if(Slicer_USE_CTKAPPLAUNCHER)
+     set(Slicer_LAUNCHER_EXECUTABLE_CONFIG
+       "${_prefix}/${Slicer_MAIN_PROJECT_APPLICATION_NAME}${CMAKE_EXECUTABLE_SUFFIX}")
+     set(Slicer_LAUNCH_COMMAND_CONFIG "${Slicer_LAUNCHER_EXECUTABLE_CONFIG};--launch")
+   else()
+-    set(Slicer_LAUNCHER_EXECUTABLE_CONFIG "")
+-    set(Slicer_LAUNCH_COMMAND_CONFIG "")
++    set(Slicer_LAUNCHER_EXECUTABLE_CONFIG
++      "${_prefix}/${_install_BIN}/${Slicer_MAIN_PROJECT_APPLICATION_NAME}${CMAKE_EXECUTABLE_SUFFIX}")
++    set(Slicer_LAUNCH_COMMAND_CONFIG "\${CMAKE_COMMAND};-E;env;SLICER_HOME=${_prefix}")
+   endif()
+ 
+   # The compilers Slicer was built with are not required to build against an
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index e233666fd7..1938e8e59e 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -861,8 +861,16 @@ if(Slicer_SUPERBUILD)
+ else()
+   set(_slicer_dir ${Slicer_BINARY_DIR})
+ endif()
+-set(Slicer_LAUNCHER_EXECUTABLE ${_slicer_dir}/${Slicer_MAIN_PROJECT_APPLICATION_NAME}${CMAKE_EXECUTABLE_SUFFIX})
+-set(Slicer_LAUNCH_COMMAND ${Slicer_LAUNCHER_EXECUTABLE} --launch)
++if(Slicer_USE_CTKAPPLAUNCHER)
++  set(Slicer_LAUNCHER_EXECUTABLE ${_slicer_dir}/${Slicer_MAIN_PROJECT_APPLICATION_NAME}${CMAKE_EXECUTABLE_SUFFIX})
++  set(Slicer_LAUNCH_COMMAND ${Slicer_LAUNCHER_EXECUTABLE} --launch)
++else()
++  # Without a launcher, tests start the application itself, which sets up its
++  # own environment, and run other executables with SLICER_HOME set, so that
++  # those creating an application set up the same environment.
++  set(Slicer_LAUNCHER_EXECUTABLE ${_slicer_dir}/${Slicer_BIN_DIR}/${Slicer_MAIN_PROJECT_APPLICATION_NAME}${CMAKE_EXECUTABLE_SUFFIX})
++  set(Slicer_LAUNCH_COMMAND ${CMAKE_COMMAND} -E env SLICER_HOME=${_slicer_dir})
++endif()
+ 
+ #-----------------------------------------------------------------------------
+ # ExternalData Object Stores configuration
