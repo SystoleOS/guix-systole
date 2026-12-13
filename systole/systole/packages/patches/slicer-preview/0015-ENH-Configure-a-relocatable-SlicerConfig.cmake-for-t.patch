@@ -1,0 +1,285 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sat, 12 Dec 2026 17:07:22 +0100
+Subject: [PATCH 15/39] ENH: Configure a relocatable SlicerConfig.cmake for the
+ install tree
+
+With Slicer_INSTALL_DEVELOPMENT, the build-tree SlicerConfig.cmake was
+installed as is.  It points into the build and source trees (Slicer_HOME,
+include directories, CMake modules, templates, SlicerTargets.cmake, the
+launcher, ...), so an installed Slicer could only be used while its build
+tree still existed, at the same location.  CMake/SlicerInstallConfig.cmake.in,
+meant for installations, is not used and has fallen far behind.
+
+Configure the same template a second time for the install tree, in the
+last configure step: values pointing into the source or build tree are
+replaced by their installed location, written relative to the installed
+file so that the installation can be relocated, and the include
+directories of the installed libraries are read back from their imported
+targets in SlicerTargets.cmake.  Install the files the configuration
+refers to that were not installed yet (qrcc.py, extension CMake files and
+templates, module test templates, VTK wrap hierarchy files, the CLI
+library wrapper, license and readme).
+
+The compilers Slicer was built with are not enforced for an installation,
+which is typically used with the compiler of the system it is installed on.
+---
+ CMake/SlicerConfig.cmake.in                   |   5 +-
+ ...erFunctionConfigureInstallTreeConfig.cmake | 184 ++++++++++++++++++
+ CMake/SlicerGenerateSlicerConfig.cmake        |  15 ++
+ CMakeLists.txt                                |   3 +-
+ 4 files changed, 205 insertions(+), 2 deletions(-)
+ create mode 100644 CMake/SlicerFunctionConfigureInstallTreeConfig.cmake
+
+diff --git a/CMake/SlicerConfig.cmake.in b/CMake/SlicerConfig.cmake.in
+index 4c3c9908f5..5848cefe75 100644
+--- a/CMake/SlicerConfig.cmake.in
++++ b/CMake/SlicerConfig.cmake.in
+@@ -3,7 +3,9 @@
+ #
+ # This file is configured by Slicer and used by UseSlicer.cmake module
+ # to load Slicer's settings for an external project. External projects
+-# can use these setting to build new modules against a Slicer build tree.
++# can use these setting to build new modules against a Slicer build tree
++# or, if Slicer was installed with Slicer_INSTALL_DEVELOPMENT, against a
++# Slicer installation.
+ #
+ #
+ 
+@@ -81,6 +83,7 @@ if(Slicer_SOURCE_DIR)
+ endif()
+ 
+ # --------------------------------------------------------------------------
++@Slicer_CONFIG_INSTALL_PREFIX_CODE@
+ set(Slicer_CMAKE_DIR "@Slicer_CMAKE_DIR@")
+ set(Slicer_EXTENSIONS_CMAKE_DIR "@Slicer_EXTENSIONS_CMAKE_DIR@")
+ set(vtkAddon_CMAKE_DIR "@vtkAddon_CMAKE_DIR@")
+diff --git a/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake b/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake
+new file mode 100644
+index 0000000000..eb3b924d19
+--- /dev/null
++++ b/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake
+@@ -0,0 +1,184 @@
++################################################################################
++#
++#  Program: 3D Slicer
++#
++#  See COPYRIGHT.txt
++#  or http://www.slicer.org/copyright/copyright.txt for details.
++#
++#  Unless required by applicable law or agreed to in writing, software
++#  distributed under the License is distributed on an "AS IS" BASIS,
++#  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++#  See the License for the specific language governing permissions and
++#  limitations under the License.
++#
++################################################################################
++
++#
++# slicer_configure_install_tree_config(<output_file>)
++#
++# Configure CMake/SlicerConfig.cmake.in for an installation of Slicer into
++# <output_file>, and install it, together with the files it refers to, as
++# part of the "Development" component.
++#
++# Called from SlicerGenerateSlicerConfig.cmake after the build-tree config was
++# configured: the *_CONFIG variables computed there are reused, and only those
++# pointing into the source or build tree are overridden, in function scope.
++#
++function(slicer_configure_install_tree_config output_file)
++
++  # Installed directories, relative to the installation prefix.
++  foreach(_dir IN ITEMS LIB SHARE INCLUDE)
++    string(REGEX REPLACE "^\\./" "" _install_${_dir} "${Slicer_INSTALL_${_dir}_DIR}")
++  endforeach()
++  set(_install_cmake "${_install_LIB}/CMake")
++  set(_install_extensions_cmake "${_install_cmake}/Extensions")
++  set(_install_hierarchy "${_install_LIB}/hierarchy")
++  set(_install_templates "${_install_SHARE}/Templates")
++
++  # The installed SlicerConfig.cmake locates the installation prefix from its
++  # own location.
++  file(RELATIVE_PATH _config_to_prefix "/prefix/${_install_LIB}" "/prefix")
++  set(Slicer_CONFIG_INSTALL_PREFIX_CODE
++"# Installation prefix, from the location of this file.
++get_filename_component(Slicer_INSTALL_CONFIG_PREFIX \"\${CMAKE_CURRENT_LIST_DIR}/${_config_to_prefix}\" ABSOLUTE)")
++  set(_prefix "\${Slicer_INSTALL_CONFIG_PREFIX}")
++
++  set(Slicer_HOME "${_prefix}")
++  # An installed Slicer has no build tree: projects using it write what they
++  # would write into the Slicer build tree (e.g. Python scripts of libraries
++  # into ${Slicer_BINARY_DIR}/${Slicer_QTSCRIPTEDMODULES_LIB_DIR}) into their
++  # own build tree.
++  set(Slicer_BINARY_DIR "\${CMAKE_BINARY_DIR}")
++  set(CMAKE_INSTALL_PREFIX "${_prefix}")
++  set(Slicer_CMAKE_DIR "${_prefix}/${_install_cmake}")
++  set(Slicer_EXTENSIONS_CMAKE_DIR "${_prefix}/${_install_extensions_cmake}")
++  set(Slicer_USE_FILE_CONFIG "${_prefix}/${_install_LIB}/UseSlicer.cmake")
++  set(Slicer_TARGETS_FILE "${_prefix}/${_install_LIB}/SlicerTargets.cmake")
++  set(Slicer_ITKFACTORIES_DIR "${_prefix}/${Slicer_INSTALL_ITKFACTORIES_DIR}")
++  set(Slicer_EXTENSION_GENERATE_CONFIG "${_prefix}/${_install_cmake}/SlicerExtensionGenerateConfig.cmake")
++  set(Slicer_EXTENSION_CPACK_CONFIG "${_prefix}/${_install_cmake}/SlicerExtensionCPack.cmake")
++  set(Slicer_EXTENSION_CPACK_BUNDLE_FIXUP_CONFIG "${_prefix}/${_install_cmake}/SlicerExtensionCPackBundleFixup.cmake.in")
++  set(Slicer_EXPORT_HEADER_TEMPLATE "${_prefix}/${_install_cmake}/qSlicerExport.h.in")
++  set(Slicer_QRCC_SCRIPT "${_prefix}/${_install_cmake}/qrcc.py")
++  set(Slicer_LICENSE_FILE_CONFIG "${_prefix}/${_install_SHARE}/License.txt")
++  set(Slicer_README_FILE_CONFIG "${_prefix}/${_install_SHARE}/README.md")
++  set(Slicer_CXX_MODULE_TEST_TEMPLATES_DIR_CONFIG "${_prefix}/${_install_templates}/Cxx")
++  set(Slicer_PYTHON_MODULE_TEST_TEMPLATES_DIR_CONFIG "${_prefix}/${_install_templates}/Python")
++  # Where projects write the VTK wrap hierarchy files of their libraries: their
++  # own build tree, as Slicer writes its own into its build tree.
++  set(Slicer_VTK_WRAP_HIERARCHY_DIR "\${CMAKE_BINARY_DIR}")
++  # Logos compiled into module libraries, for their acknowledgment text.
++  set(Slicer_LOGOS_RESOURCE "${_prefix}/${_install_SHARE}/Resources/qSlicer.qrc")
++  # Test data of an installed Slicer is not available.
++  set(Slicer_ExternalData_OBJECT_STORES "")
++
++  # A launcher is installed at the root of the installation, if any.
++  if(Slicer_USE_CTKAPPLAUNCHER)
++    set(Slicer_LAUNCHER_EXECUTABLE_CONFIG
++      "${_prefix}/${Slicer_MAIN_PROJECT_APPLICATION_NAME}${CMAKE_EXECUTABLE_SUFFIX}")
++    set(Slicer_LAUNCH_COMMAND_CONFIG "${Slicer_LAUNCHER_EXECUTABLE_CONFIG};--launch")
++  else()
++    set(Slicer_LAUNCHER_EXECUTABLE_CONFIG "")
++    set(Slicer_LAUNCH_COMMAND_CONFIG "")
++  endif()
++
++  # The compilers Slicer was built with are not required to build against an
++  # installation, which is typically used with the compiler of the system it
++  # is installed on.  An empty value disables the check.
++  set(Slicer_CMAKE_C_COMPILER_CONFIG "")
++  set(Slicer_CMAKE_CXX_COMPILER_CONFIG "")
++
++  # Command line modules
++  set(SlicerExecutionModel_CLI_LIBRARY_WRAPPER_CXX_CONFIG
++    "${_prefix}/${_install_templates}/CLI/SEMCommandLineLibraryWrapper.cxx")
++  set(SlicerExecutionModel_EXTRA_INCLUDE_DIRECTORIES_CONFIG
++    "${_prefix}/include/SlicerBaseCLI;${_prefix}/include/ITKFactoryRegistration;${_prefix}/${_install_INCLUDE}")
++
++  # VTK wrap hierarchy files of the installed libraries
++  set(Slicer_WRAP_HIERARCHY_FILES_CONFIG "")
++  set(_hierarchy_files)
++  get_property(_wrap_hierarchy_targets GLOBAL PROPERTY SLICER_WRAP_HIERARCHY_TARGETS)
++  foreach(target IN LISTS _wrap_hierarchy_targets)
++    get_filename_component(_name "${${target}_WRAP_HIERARCHY_FILE}" NAME)
++    string(APPEND Slicer_WRAP_HIERARCHY_FILES_CONFIG "
++set(${target}_WRAP_HIERARCHY_FILE
++  \"${_prefix}/${_install_hierarchy}/${_name}\")")
++    list(APPEND _hierarchy_files "${${target}_WRAP_HIERARCHY_FILE}")
++  endforeach()
++
++  # Include directories: set from the imported targets, once they are loaded.
++  foreach(_var IN ITEMS
++      Slicer_Libs_INCLUDE_DIRS Slicer_Base_INCLUDE_DIRS
++      Slicer_ModuleLogic_INCLUDE_DIRS Slicer_ModuleMRML_INCLUDE_DIRS
++      Slicer_ModuleWidgets_INCLUDE_DIRS
++      ITKFactoryRegistration_INCLUDE_DIRS MRMLCore_INCLUDE_DIRS
++      MRMLLogic_INCLUDE_DIRS MRMLCLI_INCLUDE_DIRS qMRMLWidgets_INCLUDE_DIRS
++      RemoteIO_INCLUDE_DIRS vtkITK_INCLUDE_DIRS
++      vtkSegmentationCore_INCLUDE_DIRS vtkTeem_INCLUDE_DIRS)
++    set(${_var}_CONFIG "")
++  endforeach()
++  set(Slicer_INCLUDE_MODULE_DIRS_CONFIG "")
++  set(Slicer_INCLUDE_MODULE_LOGIC_DIRS_CONFIG "")
++  set(Slicer_INCLUDE_MODULE_MRML_DIRS_CONFIG "")
++  set(Slicer_INCLUDE_MODULE_WIDGET_DIRS_CONFIG "")
++  get_property(_exported_targets GLOBAL PROPERTY Slicer_INSTALL_EXPORTED_TARGETS)
++  set(Slicer_CONFIG_INCLUDE_DIRS_FROM_TARGETS_CODE
++"# Include directories of the installed libraries, from their imported targets.
++set(Slicer_Libs_INCLUDE_DIRS \"\${Slicer_INSTALL_CONFIG_PREFIX}/${_install_INCLUDE}\")
++foreach(_slicer_lib IN ITEMS ${_exported_targets})
++  get_target_property(_slicer_lib_include_dirs \${_slicer_lib} INTERFACE_INCLUDE_DIRECTORIES)
++  set(\${_slicer_lib}_INCLUDE_DIRS \"\${_slicer_lib_include_dirs}\"
++    CACHE INTERNAL \"\${_slicer_lib} includes\" FORCE)
++  list(APPEND Slicer_Libs_INCLUDE_DIRS \${_slicer_lib_include_dirs})
++endforeach()
++list(APPEND Slicer_Libs_INCLUDE_DIRS \${vtkAddon_INCLUDE_DIRS})
++list(REMOVE_DUPLICATES Slicer_Libs_INCLUDE_DIRS)
++set(Slicer_Base_INCLUDE_DIRS \${Slicer_Libs_INCLUDE_DIRS})
++unset(_slicer_lib)
++unset(_slicer_lib_include_dirs)")
++
++  configure_file(
++    ${Slicer_SOURCE_DIR}/CMake/SlicerConfig.cmake.in
++    ${output_file} @ONLY)
++
++  # Install the configuration and the files it refers to.
++  install(FILES ${output_file}
++    DESTINATION ${Slicer_INSTALL_LIB_DIR} COMPONENT Development)
++  install(FILES
++    ${Slicer_SOURCE_DIR}/CMake/SlicerExtensionConfig.cmake.in
++    ${Slicer_SOURCE_DIR}/CMake/SlicerExtensionCPackBundleFixup.cmake.in
++    ${Slicer_SOURCE_DIR}/Utilities/Scripts/qrcc.py
++    DESTINATION ${_install_cmake} COMPONENT Development)
++  file(GLOB _extensions_cmake_files
++    "${Slicer_SOURCE_DIR}/Extensions/CMake/*.cmake"
++    "${Slicer_SOURCE_DIR}/Extensions/CMake/*.cmake.in")
++  install(FILES ${_extensions_cmake_files}
++    DESTINATION ${_install_extensions_cmake} COMPONENT Development)
++  # Found relative to the extension CMake files by
++  # SlicerFunctionGenerateExtensionDescription.cmake, as in the source tree.
++  install(FILES
++    ${Slicer_SOURCE_DIR}/Utilities/Templates/Extensions/extension_description.s4ext.in
++    DESTINATION ${_install_LIB}/Utilities/Templates/Extensions COMPONENT Development)
++  install(FILES
++    ${Slicer_SOURCE_DIR}/License.txt
++    ${Slicer_SOURCE_DIR}/README.md
++    DESTINATION ${_install_SHARE} COMPONENT Development)
++  install(FILES ${Slicer_SOURCE_DIR}/Resources/qSlicer.qrc
++    DESTINATION ${_install_SHARE}/Resources COMPONENT Development)
++  install(DIRECTORY ${Slicer_SOURCE_DIR}/Resources/Logos
++    DESTINATION ${_install_SHARE}/Resources COMPONENT Development)
++  install(DIRECTORY ${Slicer_CXX_MODULE_TEST_TEMPLATES_DIR}/
++    DESTINATION ${_install_templates}/Cxx COMPONENT Development
++    FILES_MATCHING PATTERN "*.in")
++  install(DIRECTORY ${Slicer_PYTHON_MODULE_TEST_TEMPLATES_DIR}/
++    DESTINATION ${_install_templates}/Python COMPONENT Development
++    FILES_MATCHING PATTERN "*.in")
++  if(SlicerExecutionModel_CLI_LIBRARY_WRAPPER_CXX)
++    install(FILES ${SlicerExecutionModel_CLI_LIBRARY_WRAPPER_CXX}
++      DESTINATION ${_install_templates}/CLI COMPONENT Development)
++  endif()
++  if(_hierarchy_files)
++    install(FILES ${_hierarchy_files}
++      DESTINATION ${_install_hierarchy} COMPONENT Development)
++  endif()
++endfunction()
+diff --git a/CMake/SlicerGenerateSlicerConfig.cmake b/CMake/SlicerGenerateSlicerConfig.cmake
+index 7a94b67d03..48aac72c5d 100644
+--- a/CMake/SlicerGenerateSlicerConfig.cmake
++++ b/CMake/SlicerGenerateSlicerConfig.cmake
+@@ -249,3 +249,18 @@ set(Slicer_TARGETS_FILE "${Slicer_BINARY_DIR}/SlicerTargets.cmake")
+ configure_file(
+   ${Slicer_SOURCE_DIR}/CMake/SlicerConfig.cmake.in
+   ${Slicer_BINARY_DIR}/SlicerConfig.cmake @ONLY)
++
++#-----------------------------------------------------------------------------
++# Configure SlicerConfig.cmake for the install tree.
++#
++# The same template as for the build tree, with every value that points into
++# the source or build tree replaced by its installed location.  Installed
++# locations are written relative to the installed SlicerConfig.cmake, so the
++# installation can be relocated.  Include directories of the installed
++# libraries come from their imported targets (see SlicerTargets.cmake).
++#-----------------------------------------------------------------------------
++if(NOT Slicer_INSTALL_NO_DEVELOPMENT)
++  include(${Slicer_SOURCE_DIR}/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake)
++  slicer_configure_install_tree_config(
++    "${Slicer_BINARY_DIR}/CMakeFiles/SlicerInstallTree/SlicerConfig.cmake")
++endif()
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 57c0c92dbe..a5ca8e0541 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1482,9 +1482,10 @@ if(NOT Slicer_INSTALL_NO_DEVELOPMENT)
+     COMPONENT Development
+     )
+ 
++  # SlicerConfig.cmake for the install tree is configured and installed by
++  # the last configure step, see CMake/SlicerGenerateSlicerConfig.cmake.
+   install(FILES
+     ${Slicer_BINARY_DIR}/UseSlicer.cmake
+-    ${Slicer_BINARY_DIR}/SlicerConfig.cmake
+     ${Slicer_BINARY_DIR}/SlicerConfigVersion.cmake
+     DESTINATION ${Slicer_INSTALL_LIB_DIR}
+     COMPONENT Development

@@ -1,0 +1,178 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Thu, 23 Jul 2026 12:22:13 +0200
+Subject: [PATCH 01/39] BUG: Install the generated export headers of the
+ libraries
+
+The per-library export headers (vtkMRMLExport.h, ...) are generated in the
+build tree by generate_export_header(), but the development install rules
+were not updated when the checked-in headers were removed:
+
+- In Base/CLI, Base/Logic, Libs/MRML/{CLI,IDImageIO,Logic}, Libs/RemoteIO
+  and Libs/vtkTeem the install rule refers to ${configure_header_file},
+  which is no longer set, so the item is the build directory itself and
+  configuring with development files fails with 'install FILES given
+  directory'.  Install the generated export header instead.
+- In Libs/MRML/Core, Libs/MRML/DisplayableManager, Libs/vtkITK and
+  Libs/vtkSegmentationCore the generated export header is not installed.
+  Install it too.
+
+Projects built against an installed Slicer otherwise fail with
+'<lib>Export.h: No such file or directory'.
+---
+ Base/CLI/CMakeLists.txt                     | 2 +-
+ Base/Logic/CMakeLists.txt                   | 2 +-
+ Libs/MRML/CLI/CMakeLists.txt                | 2 +-
+ Libs/MRML/Core/CMakeLists.txt               | 2 +-
+ Libs/MRML/DisplayableManager/CMakeLists.txt | 2 +-
+ Libs/MRML/IDImageIO/CMakeLists.txt          | 2 +-
+ Libs/MRML/Logic/CMakeLists.txt              | 2 +-
+ Libs/RemoteIO/CMakeLists.txt                | 2 +-
+ Libs/vtkITK/CMakeLists.txt                  | 2 +-
+ Libs/vtkSegmentationCore/CMakeLists.txt     | 2 +-
+ Libs/vtkTeem/CMakeLists.txt                 | 2 +-
+ 11 files changed, 11 insertions(+), 11 deletions(-)
+
+diff --git a/Base/CLI/CMakeLists.txt b/Base/CLI/CMakeLists.txt
+index 0bf3963c6f..0f9712b6f8 100644
+--- a/Base/CLI/CMakeLists.txt
++++ b/Base/CLI/CMakeLists.txt
+@@ -64,7 +64,7 @@ endif()
+ if(NOT ${PROJECT_NAME}_INSTALL_NO_DEVELOPMENT)
+   file(GLOB headers "${CMAKE_CURRENT_SOURCE_DIR}/*.h")
+   install(
+-    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/${configure_header_file}
++    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/vtkSlicerBaseCLIExport.h
+     DESTINATION include/${PROJECT_NAME} COMPONENT Development)
+ endif()
+ 
+diff --git a/Base/Logic/CMakeLists.txt b/Base/Logic/CMakeLists.txt
+index dc557dd2cf..9a6a8eda75 100644
+--- a/Base/Logic/CMakeLists.txt
++++ b/Base/Logic/CMakeLists.txt
+@@ -91,7 +91,7 @@ endif()
+ if(NOT ${PROJECT_NAME}_INSTALL_NO_DEVELOPMENT)
+   file(GLOB headers "${CMAKE_CURRENT_SOURCE_DIR}/*.h")
+   install(
+-    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/${configure_header_file}
++    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/vtkSlicerBaseLogicExport.h
+     DESTINATION include/${PROJECT_NAME} COMPONENT Development)
+ endif()
+ 
+diff --git a/Libs/MRML/CLI/CMakeLists.txt b/Libs/MRML/CLI/CMakeLists.txt
+index 5d7cdc9f3b..71ef70b5a9 100644
+--- a/Libs/MRML/CLI/CMakeLists.txt
++++ b/Libs/MRML/CLI/CMakeLists.txt
+@@ -56,7 +56,7 @@ endif()
+ if(NOT ${PROJECT_NAME}_INSTALL_NO_DEVELOPMENT)
+   file(GLOB headers "${CMAKE_CURRENT_SOURCE_DIR}/*.h")
+   install(
+-    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/${configure_header_file}
++    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/vtkMRMLCLIExport.h
+     DESTINATION include/${PROJECT_NAME} COMPONENT Development)
+ endif()
+ 
+diff --git a/Libs/MRML/Core/CMakeLists.txt b/Libs/MRML/Core/CMakeLists.txt
+index eda39858bf..cc93143eb6 100644
+--- a/Libs/MRML/Core/CMakeLists.txt
++++ b/Libs/MRML/Core/CMakeLists.txt
+@@ -131,7 +131,7 @@ endif()
+ if(NOT ${PROJECT_NAME}_INSTALL_NO_DEVELOPMENT)
+   file(GLOB headers "${CMAKE_CURRENT_SOURCE_DIR}/*.h")
+   install(
+-    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/${configure_header_file}
++    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/${configure_header_file} ${CMAKE_CURRENT_BINARY_DIR}/vtkMRMLExport.h
+     DESTINATION include/${PROJECT_NAME} COMPONENT Development)
+ endif()
+ 
+diff --git a/Libs/MRML/DisplayableManager/CMakeLists.txt b/Libs/MRML/DisplayableManager/CMakeLists.txt
+index e12d3d8981..6a579afdc0 100644
+--- a/Libs/MRML/DisplayableManager/CMakeLists.txt
++++ b/Libs/MRML/DisplayableManager/CMakeLists.txt
+@@ -61,7 +61,7 @@ endif()
+ if(NOT ${PROJECT_NAME}_INSTALL_NO_DEVELOPMENT)
+   file(GLOB headers "${CMAKE_CURRENT_SOURCE_DIR}/*.h")
+   install(
+-    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/${configure_header_file}
++    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/${configure_header_file} ${CMAKE_CURRENT_BINARY_DIR}/vtkMRMLDisplayableManagerExport.h
+     DESTINATION include/${PROJECT_NAME} COMPONENT Development)
+ endif()
+ 
+diff --git a/Libs/MRML/IDImageIO/CMakeLists.txt b/Libs/MRML/IDImageIO/CMakeLists.txt
+index 4bb4baf0d2..dee21e2415 100644
+--- a/Libs/MRML/IDImageIO/CMakeLists.txt
++++ b/Libs/MRML/IDImageIO/CMakeLists.txt
+@@ -60,7 +60,7 @@ endif()
+ if(NOT ${PROJECT_NAME}_INSTALL_NO_DEVELOPMENT)
+   file(GLOB headers "${CMAKE_CURRENT_SOURCE_DIR}/*.h")
+   install(
+-    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/${configure_header_file}
++    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/itkMRMLIDIOExport.h
+     DESTINATION include/${PROJECT_NAME} COMPONENT Development)
+ endif()
+ 
+diff --git a/Libs/MRML/Logic/CMakeLists.txt b/Libs/MRML/Logic/CMakeLists.txt
+index 58b06d3c94..991a9b73e4 100644
+--- a/Libs/MRML/Logic/CMakeLists.txt
++++ b/Libs/MRML/Logic/CMakeLists.txt
+@@ -45,7 +45,7 @@ endif()
+ if(NOT ${PROJECT_NAME}_INSTALL_NO_DEVELOPMENT)
+   file(GLOB headers "${CMAKE_CURRENT_SOURCE_DIR}/*.h")
+   install(
+-    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/${configure_header_file}
++    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/vtkMRMLLogicExport.h
+     DESTINATION include/${PROJECT_NAME} COMPONENT Development)
+ endif()
+ 
+diff --git a/Libs/RemoteIO/CMakeLists.txt b/Libs/RemoteIO/CMakeLists.txt
+index 7945c21ace..e755bd98ae 100644
+--- a/Libs/RemoteIO/CMakeLists.txt
++++ b/Libs/RemoteIO/CMakeLists.txt
+@@ -64,7 +64,7 @@ endif()
+ if(NOT ${PROJECT_NAME}_INSTALL_NO_DEVELOPMENT)
+   file(GLOB headers "${CMAKE_CURRENT_SOURCE_DIR}/*.h")
+   install(
+-    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/${configure_header_file}
++    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/vtkRemoteIOExport.h
+     DESTINATION include/${PROJECT_NAME} COMPONENT Development)
+ endif()
+ 
+diff --git a/Libs/vtkITK/CMakeLists.txt b/Libs/vtkITK/CMakeLists.txt
+index d76e25c106..7977149142 100644
+--- a/Libs/vtkITK/CMakeLists.txt
++++ b/Libs/vtkITK/CMakeLists.txt
+@@ -102,7 +102,7 @@ endif()
+ if(NOT ${PROJECT_NAME}_INSTALL_NO_DEVELOPMENT)
+   file(GLOB headers "${CMAKE_CURRENT_SOURCE_DIR}/*.(h|hxx)")
+   install(
+-    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/${configure_header_file}
++    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/${configure_header_file} ${CMAKE_CURRENT_BINARY_DIR}/vtkITKExport.h
+     DESTINATION include/${PROJECT_NAME} COMPONENT Development)
+ endif()
+ 
+diff --git a/Libs/vtkSegmentationCore/CMakeLists.txt b/Libs/vtkSegmentationCore/CMakeLists.txt
+index 30645d497c..0edb32317c 100644
+--- a/Libs/vtkSegmentationCore/CMakeLists.txt
++++ b/Libs/vtkSegmentationCore/CMakeLists.txt
+@@ -25,7 +25,7 @@ endif()
+ if(NOT ${PROJECT_NAME}_INSTALL_NO_DEVELOPMENT)
+   file(GLOB headers "${CMAKE_CURRENT_SOURCE_DIR}/*.(h|hxx)")
+   install(
+-    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/${configure_header_file}
++    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/${configure_header_file} ${CMAKE_CURRENT_BINARY_DIR}/vtkSegmentationCoreExport.h
+     DESTINATION include/${PROJECT_NAME} COMPONENT Development)
+ endif()
+ 
+diff --git a/Libs/vtkTeem/CMakeLists.txt b/Libs/vtkTeem/CMakeLists.txt
+index f0b3bc3e37..7179d18f71 100644
+--- a/Libs/vtkTeem/CMakeLists.txt
++++ b/Libs/vtkTeem/CMakeLists.txt
+@@ -54,7 +54,7 @@ endif()
+ if(NOT ${PROJECT_NAME}_INSTALL_NO_DEVELOPMENT)
+   file(GLOB headers "${CMAKE_CURRENT_SOURCE_DIR}/*.(h|hxx)")
+   install(
+-    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/${configure_header_file}
++    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/vtkTeemExport.h
+     DESTINATION include/${PROJECT_NAME} COMPONENT Development)
+ endif()
+ 

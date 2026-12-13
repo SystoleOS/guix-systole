@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Tue, 3 Mar 2026 09:23:17 +0100
+Subject: [PATCH 05/39] COMP: Install the .hxx template implementations of
+ installed headers
+
+qSlicerApplicationHelper.h (qSlicerBaseQTApp) includes
+qSlicerApplicationHelper.hxx, and vtkMRMLCoreTestingUtilities.h (MRMLCore)
+includes vtkMRMLCoreTestingUtilities.hxx, but the development header
+installs only glob *.h, so building against an installed Slicer failed
+with e.g.
+
+  qSlicerApplicationHelper.h:77:10: fatal error:
+    qSlicerApplicationHelper.hxx: No such file or directory
+
+Install the *.hxx files next to the headers, as vtkITK already does.
+---
+ CMake/SlicerMacroBuildBaseQtLibrary.cmake | 5 +++--
+ Libs/MRML/Core/CMakeLists.txt             | 3 ++-
+ 2 files changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/CMake/SlicerMacroBuildBaseQtLibrary.cmake b/CMake/SlicerMacroBuildBaseQtLibrary.cmake
+index ede14bd048..fa06e462a1 100644
+--- a/CMake/SlicerMacroBuildBaseQtLibrary.cmake
++++ b/CMake/SlicerMacroBuildBaseQtLibrary.cmake
+@@ -251,8 +251,9 @@ macro(SlicerMacroBuildBaseQtLibrary)
+   # Install headers
+   # --------------------------------------------------------------------------
+   if(NOT Slicer_INSTALL_NO_DEVELOPMENT)
+-    # Install headers
+-    file(GLOB headers "${CMAKE_CURRENT_SOURCE_DIR}/*.h")
++    # Install headers and template implementation files (.hxx)
++    file(GLOB headers "${CMAKE_CURRENT_SOURCE_DIR}/*.h"
++                      "${CMAKE_CURRENT_SOURCE_DIR}/*.hxx")
+     install(FILES
+       ${headers}
+       ${dynamicHeaders}
+diff --git a/Libs/MRML/Core/CMakeLists.txt b/Libs/MRML/Core/CMakeLists.txt
+index cc93143eb6..c6f65e0fa8 100644
+--- a/Libs/MRML/Core/CMakeLists.txt
++++ b/Libs/MRML/Core/CMakeLists.txt
+@@ -129,7 +129,8 @@ if(NOT DEFINED ${PROJECT_NAME}_INSTALL_NO_DEVELOPMENT)
+   set(${PROJECT_NAME}_INSTALL_NO_DEVELOPMENT ON)
+ endif()
+ if(NOT ${PROJECT_NAME}_INSTALL_NO_DEVELOPMENT)
+-  file(GLOB headers "${CMAKE_CURRENT_SOURCE_DIR}/*.h")
++  file(GLOB headers "${CMAKE_CURRENT_SOURCE_DIR}/*.h"
++                    "${CMAKE_CURRENT_SOURCE_DIR}/*.hxx")
+   install(
+     FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/${configure_header_file} ${CMAKE_CURRENT_BINARY_DIR}/vtkMRMLExport.h
+     DESTINATION include/${PROJECT_NAME} COMPONENT Development)

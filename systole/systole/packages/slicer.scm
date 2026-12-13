@@ -27,8 +27,9 @@
 ;;;       factories, parameterized on the base Slicer package.
 ;;;   (systole packages slicer-5-8)      everything Slicer 5.8.
 ;;;   (systole packages slicer-5-10)     everything Slicer 5.10.
-;;;   (systole packages slicer-5-12)     everything Slicer 5.12, plus the
-;;;       slicer-preview package tracking upstream main.
+;;;   (systole packages slicer-5-12)     everything Slicer 5.12.
+;;;   (systole packages slicer-preview)  slicer-preview, tracking upstream
+;;;       main with the 5.12 patch series and dependency stack.
 ;;;
 ;;; The per-version module names use "-5-8"/"-5-10" rather than
 ;;; "-5.8"/"-5.10": Guile's load-path search treats a dot in the last
@@ -51,4 +52,5 @@
               '((systole packages slicer-factory)
                 (systole packages slicer-5-8)
                 (systole packages slicer-5-10)
-                (systole packages slicer-5-12)))))
+                (systole packages slicer-5-12)
+                (systole packages slicer-preview)))))

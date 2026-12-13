@@ -1,0 +1,72 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sun, 13 Dec 2026 10:56:48 +0100
+Subject: [PATCH 39/39] BUG: Run the installed Extension Wizard script without
+ a launcher
+
+The installed slicerExtensionWizard script sets up its environment with
+"PythonSlicer --launcher-show-set-environment-commands" and, with a system
+Python, runs "python" from the PATH.  Without a launcher there is no
+PythonSlicer, and the PATH may have no "python", so that the script failed
+("PythonSlicer: No such file or directory", "python: command not found").
+
+Without a launcher, install a script that adds the Python packages of
+Slicer (bin/Python, where SlicerWizard is) to PYTHONPATH and runs the
+interpreter Slicer is built with.  The script installed with a launcher is
+unchanged.
+---
+ Utilities/Scripts/CMakeLists.txt                    | 13 +++++++++++--
+ .../slicerExtensionWizard-install-nolauncher.sh.in  | 12 ++++++++++++
+ 2 files changed, 23 insertions(+), 2 deletions(-)
+ create mode 100644 Utilities/Scripts/slicerExtensionWizard-install-nolauncher.sh.in
+
+diff --git a/Utilities/Scripts/CMakeLists.txt b/Utilities/Scripts/CMakeLists.txt
+index 5d1ea057b1..180c72827d 100644
+--- a/Utilities/Scripts/CMakeLists.txt
++++ b/Utilities/Scripts/CMakeLists.txt
+@@ -119,7 +119,11 @@ if(Slicer_USE_PYTHONQT)
+   #
+   # NOTE: Do NOT use ${PYTHON_EXECUTABLE}; when using our own Python, it is set
+   #       to a ctkAppLauncher wrapper, and we don't want that!
+-  if(Slicer_USE_SYSTEM_python)
++  if(NOT Slicer_USE_CTKAPPLAUNCHER)
++    # Without a launcher, nothing sets up the environment of "python": use
++    # the interpreter Slicer is built with.
++    set(PYTHON ${PYTHON_EXECUTABLE})
++  elseif(Slicer_USE_SYSTEM_python)
+     set(PYTHON python)
+   else()
+     find_program(PYTHON python
+@@ -134,8 +138,13 @@ if(Slicer_USE_PYTHONQT)
+     ${Slicer_BINARY_DIR}/bin/slicerExtensionWizard @ONLY
+     )
+ 
++  if(Slicer_USE_CTKAPPLAUNCHER)
++    set(_install_script slicerExtensionWizard-install.sh.in)
++  else()
++    set(_install_script slicerExtensionWizard-install-nolauncher.sh.in)
++  endif()
+   configure_file(
+-    slicerExtensionWizard-install.sh.in
++    ${_install_script}
+     ${CMAKE_CURRENT_BINARY_DIR}/slicerExtensionWizard-install.sh @ONLY
+     )
+ 
+diff --git a/Utilities/Scripts/slicerExtensionWizard-install-nolauncher.sh.in b/Utilities/Scripts/slicerExtensionWizard-install-nolauncher.sh.in
+new file mode 100644
+index 0000000000..de928ec579
+--- /dev/null
++++ b/Utilities/Scripts/slicerExtensionWizard-install-nolauncher.sh.in
+@@ -0,0 +1,12 @@
++#!/usr/bin/env bash
++
++# Extension Wizard of a Slicer built without a launcher: there is no
++# launcher to set up the environment, so make the Python packages of Slicer
++# importable and run the interpreter Slicer is built with.
++
++# Get Slicer bin directory (a.k.a. location of this script)
++bin="$(dirname "$0")"
++
++export PYTHONPATH="$bin/Python${PYTHONPATH:+:$PYTHONPATH}"
++
++"@PYTHON@" "$bin/../@Slicer_LIBEXEC_DIR@/ExtensionWizard.py" "$@"

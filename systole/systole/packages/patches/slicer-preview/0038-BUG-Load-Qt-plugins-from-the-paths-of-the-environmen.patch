@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sun, 13 Dec 2026 03:35:03 +0100
+Subject: [PATCH 38/39] BUG: Load Qt plugins from the paths of the environment
+ settings
+
+Qt reads QT_PLUGIN_PATH once, when the application object is created.  The
+application reads its environment settings (<App>LauncherSettings.ini)
+after that, so that without a launcher setting the environment beforehand
+the Qt plugin paths of the settings were ignored: the designer plugins of
+Slicer and CTK were not found and .ui files using their widgets, e.g. those
+of scripted modules, were loaded with the base Qt widget classes instead
+("QFormBuilder was unable to create a custom widget of the class
+'ctkCollapsibleButton'").
+
+Add the Qt plugin paths of the settings to the library paths of the
+application.
+---
+ Base/QTCore/qSlicerCoreApplication.cxx | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/Base/QTCore/qSlicerCoreApplication.cxx b/Base/QTCore/qSlicerCoreApplication.cxx
+index a56223a374..e05f8bdc6e 100644
+--- a/Base/QTCore/qSlicerCoreApplication.cxx
++++ b/Base/QTCore/qSlicerCoreApplication.cxx
+@@ -350,6 +350,16 @@ void qSlicerCoreApplicationPrivate::initializeEnvironmentFromLauncher()
+     q->setEnvironmentVariable(key, value);
+   }
+ 
++  // Qt reads QT_PLUGIN_PATH when the application object is created, that is
++  // before the environment settings are applied here.  Without a launcher
++  // setting the environment beforehand, the Qt plugins of the settings (e.g.
++  // the designer plugins of Slicer and CTK, used to load .ui files) would not
++  // be found.
++  for (const QString& path : pathsEnvVars.value("QT_PLUGIN_PATH"))
++  {
++    QCoreApplication::addLibraryPath(path);
++  }
++
+ #ifdef Slicer_USE_PYTHONQT
+   // Python packages installed by the user (pip install --user, see
+   // slicer.packaging.pip_install) go to a directory of this version of the

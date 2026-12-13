@@ -1,0 +1,98 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sat, 12 Dec 2026 19:03:14 +0100
+Subject: [PATCH 30/39] BUG: Add runtime paths of CTK, VTK and vtkAddon
+ installed separately
+
+The launcher settings list the library and Python paths of the external
+projects the superbuild builds.  When CTK, VTK or vtkAddon are installed
+separately (Slicer_USE_SYSTEM_<project>, or Slicer configured without
+the superbuild), nothing listed them, so their Python packages could not
+be imported:
+
+  ModuleNotFoundError: No module named 'ctk'
+
+Add the library directories of CTK, PythonQt and vtkAddon, and the
+Python packages of CTK, VTK and vtkAddon, to the settings of both trees.
+---
+ CMake/SlicerBlockCTKAppLauncherSettings.cmake | 53 +++++++++++++++++++
+ 1 file changed, 53 insertions(+)
+
+diff --git a/CMake/SlicerBlockCTKAppLauncherSettings.cmake b/CMake/SlicerBlockCTKAppLauncherSettings.cmake
+index b37ac665c5..c5202d3045 100644
+--- a/CMake/SlicerBlockCTKAppLauncherSettings.cmake
++++ b/CMake/SlicerBlockCTKAppLauncherSettings.cmake
+@@ -63,6 +63,57 @@
+ #-----------------------------------------------------------------------------
+ #-----------------------------------------------------------------------------
+ 
++#-----------------------------------------------------------------------------
++# Runtime paths of external projects not built by the superbuild
++#-----------------------------------------------------------------------------
++# The superbuild records the runtime paths of the external projects it builds
++# in the Slicer_EP_LABEL_<label> lists.  For CTK, VTK and vtkAddon installed
++# separately (Slicer_USE_SYSTEM_<project>, or configured without the
++# superbuild), record where their libraries and Python packages are, both
++# trees use them from their installed location.
++set(_slicer_system_pythonpath)
++set(_slicer_system_library_paths)
++set(_slicer_system_qt_plugin_paths)
++if(Slicer_USE_SYSTEM_CTK AND CTK_LIBRARY_DIR)
++  list(APPEND _slicer_system_library_paths ${CTK_LIBRARY_DIR})
++  # Qt plugins of CTK (e.g. designer plugins, used to load .ui files)
++  if(CTK_QTPLUGIN_DIR)
++    get_filename_component(_ctk_prefix "${CTK_LIBRARY_DIR}" DIRECTORY)
++    list(APPEND _slicer_system_qt_plugin_paths "${_ctk_prefix}/${CTK_QTPLUGIN_DIR}")
++  endif()
++  if(Slicer_USE_PYTHONQT)
++    get_filename_component(_ctk_prefix "${CTK_LIBRARY_DIR}" DIRECTORY)
++    list(APPEND _slicer_system_pythonpath ${CTK_LIBRARY_DIR} "${_ctk_prefix}/bin/Python")
++    if(PYTHONQT_INSTALL_DIR)
++      list(APPEND _slicer_system_library_paths "${PYTHONQT_INSTALL_DIR}/lib")
++    endif()
++  endif()
++endif()
++if(Slicer_USE_SYSTEM_VTK AND Slicer_USE_PYTHONQT AND TARGET VTK::vtkCommonCorePython)
++  get_target_property(_vtk_python_module VTK::vtkCommonCorePython LOCATION)
++  get_filename_component(_vtk_python_modules_dir "${_vtk_python_module}" DIRECTORY)
++  get_filename_component(_vtk_site_packages "${_vtk_python_modules_dir}" DIRECTORY)
++  list(APPEND _slicer_system_pythonpath "${_vtk_site_packages}")
++endif()
++if(NOT Slicer_BUILD_vtkAddon AND TARGET vtkAddon)
++  get_target_property(_vtkaddon_library vtkAddon IMPORTED_LOCATION)
++  get_filename_component(_vtkaddon_library_dir "${_vtkaddon_library}" DIRECTORY)
++  list(APPEND _slicer_system_library_paths "${_vtkaddon_library_dir}")
++  if(Slicer_USE_PYTHONQT)
++    list(APPEND _slicer_system_pythonpath "${_vtkaddon_library_dir}")
++  endif()
++endif()
++foreach(_tree IN ITEMS BUILD INSTALLED)
++  if(_slicer_system_library_paths)
++    set(SlicerSystemProjects_LIBRARY_PATHS_LAUNCHER_${_tree} ${_slicer_system_library_paths})
++    list(APPEND Slicer_EP_LABEL_LIBRARY_PATHS_LAUNCHER_${_tree} SlicerSystemProjects_LIBRARY_PATHS_LAUNCHER_${_tree})
++  endif()
++  if(_slicer_system_pythonpath)
++    set(SlicerSystemProjects_PYTHONPATH_LAUNCHER_${_tree} ${_slicer_system_pythonpath})
++    list(APPEND Slicer_EP_LABEL_PYTHONPATH_LAUNCHER_${_tree} SlicerSystemProjects_PYTHONPATH_LAUNCHER_${_tree})
++  endif()
++endforeach()
++
+ #-----------------------------------------------------------------------------
+ # LIBRARY_PATHS
+ #-----------------------------------------------------------------------------
+@@ -170,6 +221,7 @@ set(SLICER_QT_PLUGIN_PATH_BUILD
+   "<APPLAUNCHER_SETTINGS_DIR>/bin"
+   "${CTK_DIR}/CTK-build/bin"
+   "${QT_PLUGINS_DIR}"
++  ${_slicer_system_qt_plugin_paths}
+   )
+ set(SLICER_ADDITIONAL_PATH_ENVVARS_BUILD
+   "QT_PLUGIN_PATH"
+@@ -318,6 +370,7 @@ endforeach()
+ # QT_PLUGIN_PATH
+ set(SLICER_QT_PLUGIN_PATH_INSTALLED
+   "<APPLAUNCHER_SETTINGS_DIR>/../${Slicer_QtPlugins_DIR}"
++  ${_slicer_system_qt_plugin_paths}
+   )
+ set(SLICER_ADDITIONAL_PATH_ENVVARS_INSTALLED
+   "QT_PLUGIN_PATH"

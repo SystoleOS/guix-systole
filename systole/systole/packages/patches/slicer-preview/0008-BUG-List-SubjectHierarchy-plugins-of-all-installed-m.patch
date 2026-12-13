@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Tue, 24 Feb 2026 18:51:49 +0100
+Subject: [PATCH 08/39] BUG: List SubjectHierarchy plugins of all installed
+ modules
+
+SubjectHierarchyPlugins/__init__.py lists the plugin files next to it to
+import them, using the directory of os.path.realpath(__file__).  When the
+directory merges the plugins of several separately installed modules
+through symbolic links (as in symlink-farm installations such as Guix or
+Nix profiles, or GNU Stow), realpath resolves __init__.py to the directory
+of the module that installed it, so only the plugins of that module were
+found.
+
+Use os.path.abspath(__file__), which does not resolve symbolic links.
+---
+ .../Widgets/Python/SubjectHierarchyPlugins/__init__.py          | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Modules/Loadable/SubjectHierarchy/Widgets/Python/SubjectHierarchyPlugins/__init__.py b/Modules/Loadable/SubjectHierarchy/Widgets/Python/SubjectHierarchyPlugins/__init__.py
+index 2cbe1bc73a..1c7a843575 100644
+--- a/Modules/Loadable/SubjectHierarchy/Widgets/Python/SubjectHierarchyPlugins/__init__.py
++++ b/Modules/Loadable/SubjectHierarchy/Widgets/Python/SubjectHierarchyPlugins/__init__.py
+@@ -5,7 +5,7 @@ import traceback
+ import logging
+ import sys
+ 
+-currentDir = os.path.dirname(os.path.realpath(__file__))
++currentDir = os.path.dirname(os.path.abspath(__file__))
+ sys.path.append(currentDir)
+ for fileName in os.listdir(currentDir):
+     fileNameNoExtension = os.path.splitext(fileName)[0]

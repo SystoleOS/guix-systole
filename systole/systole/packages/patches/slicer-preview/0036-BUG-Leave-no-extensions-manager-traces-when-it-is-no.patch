@@ -1,0 +1,87 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sat, 12 Dec 2026 19:37:55 +0100
+Subject: [PATCH 36/39] BUG: Leave no extensions manager traces when it is not
+ built
+
+With Slicer_BUILD_EXTENSIONMANAGER_SUPPORT=OFF:
+
+- The Welcome module connected the extension updates button to
+  qSlicerApplication::openExtensionsManagerDialog(), a slot that only
+  exists with extensions manager support ("No such slot" warning), and
+  showed the "Extension updates" row whenever application updates were
+  checked.  Only connect and show the rows of the updates that are
+  checked.
+- slicer.util.loadNodeFromFile raised AttributeError on
+  extensionsManagerModel() while reporting a missing reader, hiding the
+  actual error.  Only check installed extensions with extensions manager
+  support.
+- The toolbar holding the extensions manager action, which then only
+  holds other dialogs (e.g. the Python console), was still titled
+  "Extensions" in the toolbars menu.  Title it "Dialogs".
+---
+ Base/Python/slicer/util.py                    |  5 +++--
+ Base/QTApp/qSlicerMainWindow.cxx              |  3 +++
+ .../qSlicerWelcomeModuleWidget.cxx            | 19 ++++++++++++++++++-
+ 3 files changed, 24 insertions(+), 3 deletions(-)
+
+diff --git a/Base/Python/slicer/util.py b/Base/Python/slicer/util.py
+index e55c6972df..92d3b74247 100644
+--- a/Base/Python/slicer/util.py
++++ b/Base/Python/slicer/util.py
+@@ -1106,8 +1106,9 @@ def loadFiberBundle(filename, returnNode=False):
+         if app.moduleManager().module(moduleName) is None:
+             errorMessage += f"\n- {moduleName} module: Not loaded."
+ 
+-        if app.applicationName == "Slicer":
+-            # Check if the extension is installed
++        # Check if the extension is installed, if Slicer is built with
++        # extensions manager support
++        if app.applicationName == "Slicer" and hasattr(app, "extensionsManagerModel"):
+             em = app.extensionsManagerModel()
+             if not em.isExtensionInstalled(extensionName):
+                 errorMessage += (
+diff --git a/Base/QTApp/qSlicerMainWindow.cxx b/Base/QTApp/qSlicerMainWindow.cxx
+index 3aeddcaa6e..f0aca684b1 100644
+--- a/Base/QTApp/qSlicerMainWindow.cxx
++++ b/Base/QTApp/qSlicerMainWindow.cxx
+@@ -1394,6 +1394,9 @@ void qSlicerMainWindow::setupMenuActions()
+ #else
+   d->ViewExtensionsManagerAction->setVisible(false);
+   d->WindowToolBarsMenu->removeAction(d->ViewExtensionsManagerAction);
++  // The toolbar holding the extensions manager action then only holds other
++  // dialogs (e.g. the Python console).
++  d->DialogToolBar->setWindowTitle(qSlicerMainWindow::tr("Dialogs"));
+ #endif
+ 
+ #ifdef Slicer_USE_QtTesting
+diff --git a/Modules/Loadable/SlicerWelcome/qSlicerWelcomeModuleWidget.cxx b/Modules/Loadable/SlicerWelcome/qSlicerWelcomeModuleWidget.cxx
+index d2429af0b0..fd51cb1e4a 100644
+--- a/Modules/Loadable/SlicerWelcome/qSlicerWelcomeModuleWidget.cxx
++++ b/Modules/Loadable/SlicerWelcome/qSlicerWelcomeModuleWidget.cxx
+@@ -290,7 +290,24 @@ void qSlicerWelcomeModuleWidget::setup()
+ 
+     QObject::connect(d->CheckForUpdatesNowButton, SIGNAL(clicked()), this, SLOT(checkForUpdates()));
+ 
+-    QObject::connect(d->ExtensionUpdatesStatusButton, SIGNAL(clicked()), qSlicerApplication::application(), SLOT(openExtensionsManagerDialog()));
++#ifdef Slicer_BUILD_EXTENSIONMANAGER_SUPPORT
++    if (extensionUpdatesEnabled)
++    {
++      QObject::connect(d->ExtensionUpdatesStatusButton, SIGNAL(clicked()), qSlicerApplication::application(), SLOT(openExtensionsManagerDialog()));
++    }
++#endif
++  }
++
++  // Only show the status of the kinds of updates that are checked.
++  if (!extensionUpdatesEnabled)
++  {
++    d->label_5->hide();
++    d->ExtensionUpdatesStatusButton->hide();
++  }
++  if (!applicationUpdatesEnabled)
++  {
++    d->label_4->hide();
++    d->ApplicationUpdateStatusButton->hide();
+   }
+ 
+   this->Superclass::setup();

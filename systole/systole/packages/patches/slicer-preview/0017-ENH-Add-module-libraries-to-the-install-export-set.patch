@@ -1,0 +1,178 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sat, 12 Dec 2026 19:44:18 +0100
+Subject: [PATCH 17/39] ENH: Add module libraries to the install export set
+
+The libraries of Slicer itself are added to an install export set (see
+Slicer_INSTALL_EXPORT_NAME); the libraries built by the module macros
+were not, so modules built and installed separately from Slicer could not
+be linked to by other modules.
+
+Add the libraries built by SlicerMacroBuildModuleVTKLibrary,
+SlicerMacroBuildModuleQtLibrary and SlicerMacroBuildLoadableModule to
+the export set, recording the directory their headers are installed to
+when development files are installed.  Within Slicer they join the export
+set of Slicer; for a project built against Slicer, the export set of the
+project (see UseSlicer.cmake).
+---
+ CMake/SlicerMacroBuildLoadableModule.cmake   | 30 ++++++++++++++------
+ CMake/SlicerMacroBuildModuleQtLibrary.cmake  | 30 ++++++++++++++------
+ CMake/SlicerMacroBuildModuleVTKLibrary.cmake | 30 ++++++++++++++------
+ 3 files changed, 63 insertions(+), 27 deletions(-)
+
+diff --git a/CMake/SlicerMacroBuildLoadableModule.cmake b/CMake/SlicerMacroBuildLoadableModule.cmake
+index 667791d636..4947353fba 100644
+--- a/CMake/SlicerMacroBuildLoadableModule.cmake
++++ b/CMake/SlicerMacroBuildLoadableModule.cmake
+@@ -262,26 +262,38 @@ macro(slicerMacroBuildLoadableModule)
+   # --------------------------------------------------------------------------
+   # Install library
+   # --------------------------------------------------------------------------
++  if(DEFINED Slicer_INSTALL_DEVELOPMENT)
++    if(NOT DEFINED ${LOADABLEMODULE_NAME}_DEVELOPMENT_INSTALL)
++      set(${LOADABLEMODULE_NAME}_DEVELOPMENT_INSTALL ${Slicer_INSTALL_DEVELOPMENT})
++    endif()
++  else()
++    if(NOT DEFINED ${LOADABLEMODULE_NAME}_DEVELOPMENT_INSTALL)
++      set(${LOADABLEMODULE_NAME}_DEVELOPMENT_INSTALL OFF)
++    endif()
++  endif()
++
+   if(NOT LOADABLEMODULE_NO_INSTALL)
++    # Add the library to the export set installed for projects using it, see
++    # Slicer_INSTALL_EXPORT_NAME.  With development files, it carries the
++    # directory its headers are installed to.
++    set(_install_includes_args)
++    if(${LOADABLEMODULE_NAME}_DEVELOPMENT_INSTALL)
++      set(_install_includes_args
++        INCLUDES DESTINATION ${Slicer_INSTALL_QTLOADABLEMODULES_INCLUDE_DIR}/${LOADABLEMODULE_NAME})
++    endif()
+     install(TARGETS ${lib_name}
++      EXPORT ${Slicer_INSTALL_EXPORT_NAME}
+       RUNTIME DESTINATION ${Slicer_INSTALL_QTLOADABLEMODULES_BIN_DIR} COMPONENT RuntimeLibraries
+       LIBRARY DESTINATION ${Slicer_INSTALL_QTLOADABLEMODULES_LIB_DIR} COMPONENT RuntimeLibraries
+       ARCHIVE DESTINATION ${Slicer_INSTALL_QTLOADABLEMODULES_LIB_DIR} COMPONENT Development
++      ${_install_includes_args}
+       )
++    set_property(GLOBAL APPEND PROPERTY Slicer_INSTALL_EXPORTED_TARGETS ${lib_name})
+   endif()
+ 
+   # --------------------------------------------------------------------------
+   # Install headers
+   # --------------------------------------------------------------------------
+-  if(DEFINED Slicer_INSTALL_DEVELOPMENT)
+-    if(NOT DEFINED ${LOADABLEMODULE_NAME}_DEVELOPMENT_INSTALL)
+-      set(${LOADABLEMODULE_NAME}_DEVELOPMENT_INSTALL ${Slicer_INSTALL_DEVELOPMENT})
+-    endif()
+-  else()
+-    if(NOT DEFINED ${LOADABLEMODULE_NAME}_DEVELOPMENT_INSTALL)
+-      set(${LOADABLEMODULE_NAME}_DEVELOPMENT_INSTALL OFF)
+-    endif()
+-  endif()
+ 
+   if(NOT LOADABLEMODULE_NO_INSTALL AND ${LOADABLEMODULE_NAME}_DEVELOPMENT_INSTALL)
+     # Install headers
+diff --git a/CMake/SlicerMacroBuildModuleQtLibrary.cmake b/CMake/SlicerMacroBuildModuleQtLibrary.cmake
+index 23296195f6..3880a2c30a 100644
+--- a/CMake/SlicerMacroBuildModuleQtLibrary.cmake
++++ b/CMake/SlicerMacroBuildModuleQtLibrary.cmake
+@@ -204,26 +204,38 @@ macro(SlicerMacroBuildModuleQtLibrary)
+   # --------------------------------------------------------------------------
+   # Install library
+   # --------------------------------------------------------------------------
++  if(DEFINED Slicer_INSTALL_DEVELOPMENT)
++    if(NOT DEFINED ${MODULEQTLIBRARY_NAME}_DEVELOPMENT_INSTALL)
++      set(${MODULEQTLIBRARY_NAME}_DEVELOPMENT_INSTALL ${Slicer_INSTALL_DEVELOPMENT})
++    endif()
++  else()
++    if(NOT DEFINED ${MODULEQTLIBRARY_NAME}_DEVELOPMENT_INSTALL)
++      set(${MODULEQTLIBRARY_NAME}_DEVELOPMENT_INSTALL OFF)
++    endif()
++  endif()
++
+   if(NOT MODULEQTLIBRARY_NO_INSTALL)
++    # Add the library to the export set installed for projects using it, see
++    # Slicer_INSTALL_EXPORT_NAME.  With development files, it carries the
++    # directory its headers are installed to.
++    set(_install_includes_args)
++    if(${MODULEQTLIBRARY_NAME}_DEVELOPMENT_INSTALL)
++      set(_install_includes_args
++        INCLUDES DESTINATION ${Slicer_INSTALL_QTLOADABLEMODULES_INCLUDE_DIR}/${MODULEQTLIBRARY_NAME})
++    endif()
+     install(TARGETS ${lib_name}
++      EXPORT ${Slicer_INSTALL_EXPORT_NAME}
+       RUNTIME DESTINATION ${Slicer_INSTALL_QTLOADABLEMODULES_BIN_DIR} COMPONENT RuntimeLibraries
+       LIBRARY DESTINATION ${Slicer_INSTALL_QTLOADABLEMODULES_LIB_DIR} COMPONENT RuntimeLibraries
+       ARCHIVE DESTINATION ${Slicer_INSTALL_QTLOADABLEMODULES_LIB_DIR} COMPONENT Development
++      ${_install_includes_args}
+       )
++    set_property(GLOBAL APPEND PROPERTY Slicer_INSTALL_EXPORTED_TARGETS ${lib_name})
+   endif()
+ 
+   # --------------------------------------------------------------------------
+   # Install headers
+   # --------------------------------------------------------------------------
+-  if(DEFINED Slicer_INSTALL_DEVELOPMENT)
+-    if(NOT DEFINED ${MODULEQTLIBRARY_NAME}_DEVELOPMENT_INSTALL)
+-      set(${MODULEQTLIBRARY_NAME}_DEVELOPMENT_INSTALL ${Slicer_INSTALL_DEVELOPMENT})
+-    endif()
+-  else()
+-    if(NOT DEFINED ${MODULEQTLIBRARY_NAME}_DEVELOPMENT_INSTALL)
+-      set(${MODULEQTLIBRARY_NAME}_DEVELOPMENT_INSTALL OFF)
+-    endif()
+-  endif()
+ 
+   if(NOT MODULEQTLIBRARY_NO_INSTALL AND ${MODULEQTLIBRARY_NAME}_DEVELOPMENT_INSTALL)
+     # Install headers
+diff --git a/CMake/SlicerMacroBuildModuleVTKLibrary.cmake b/CMake/SlicerMacroBuildModuleVTKLibrary.cmake
+index 9e7246a936..4113be327f 100644
+--- a/CMake/SlicerMacroBuildModuleVTKLibrary.cmake
++++ b/CMake/SlicerMacroBuildModuleVTKLibrary.cmake
+@@ -144,26 +144,38 @@ macro(SlicerMacroBuildModuleVTKLibrary)
+   # --------------------------------------------------------------------------
+   # Install library
+   # --------------------------------------------------------------------------
++  if(DEFINED Slicer_INSTALL_DEVELOPMENT)
++    if(NOT DEFINED ${MODULEVTKLIBRARY_NAME}_DEVELOPMENT_INSTALL)
++      set(${MODULEVTKLIBRARY_NAME}_DEVELOPMENT_INSTALL ${Slicer_INSTALL_DEVELOPMENT})
++    endif()
++  else()
++    if(NOT DEFINED ${MODULEVTKLIBRARY_NAME}_DEVELOPMENT_INSTALL)
++      set(${MODULEVTKLIBRARY_NAME}_DEVELOPMENT_INSTALL OFF)
++    endif()
++  endif()
++
+   if(NOT MY_NO_INSTALL)
++    # Add the library to the export set installed for projects using it, see
++    # Slicer_INSTALL_EXPORT_NAME.  With development files, it carries the
++    # directory its headers are installed to.
++    set(_install_includes_args)
++    if(${MODULEVTKLIBRARY_NAME}_DEVELOPMENT_INSTALL)
++      set(_install_includes_args
++        INCLUDES DESTINATION ${Slicer_INSTALL_QTLOADABLEMODULES_INCLUDE_DIR}/${MODULEVTKLIBRARY_NAME})
++    endif()
+     install(TARGETS ${lib_name}
++      EXPORT ${Slicer_INSTALL_EXPORT_NAME}
+       RUNTIME DESTINATION ${Slicer_INSTALL_QTLOADABLEMODULES_BIN_DIR} COMPONENT RuntimeLibraries
+       LIBRARY DESTINATION ${Slicer_INSTALL_QTLOADABLEMODULES_LIB_DIR} COMPONENT RuntimeLibraries
+       ARCHIVE DESTINATION ${Slicer_INSTALL_QTLOADABLEMODULES_LIB_DIR} COMPONENT Development
++      ${_install_includes_args}
+       )
++    set_property(GLOBAL APPEND PROPERTY Slicer_INSTALL_EXPORTED_TARGETS ${lib_name})
+   endif()
+ 
+   # --------------------------------------------------------------------------
+   # Install headers
+   # --------------------------------------------------------------------------
+-  if(DEFINED Slicer_INSTALL_DEVELOPMENT)
+-    if(NOT DEFINED ${MODULEVTKLIBRARY_NAME}_DEVELOPMENT_INSTALL)
+-      set(${MODULEVTKLIBRARY_NAME}_DEVELOPMENT_INSTALL ${Slicer_INSTALL_DEVELOPMENT})
+-    endif()
+-  else()
+-    if(NOT DEFINED ${MODULEVTKLIBRARY_NAME}_DEVELOPMENT_INSTALL)
+-      set(${MODULEVTKLIBRARY_NAME}_DEVELOPMENT_INSTALL OFF)
+-    endif()
+-  endif()
+ 
+   if(NOT MY_NO_INSTALL AND ${MODULEVTKLIBRARY_NAME}_DEVELOPMENT_INSTALL)
+     file(GLOB headers "${CMAKE_CURRENT_SOURCE_DIR}/*.h")
