@@ -17,24 +17,26 @@ the cmake directory of the Slicer library directory:
 
 - the export set of its libraries;
 - <name>Config.cmake, which finds the packages its libraries link to
-  (recorded from the imported targets they link to), loads the libraries
-  as imported targets, and sets the variables projects built against
-  Slicer use for them (<library>_INCLUDE_DIRS and the
-  Slicer_Module{Logic,MRML,Widgets}_INCLUDE_DIRS lists).
+  (recorded from the imported targets they link to), includes the custom
+  content of the project (<name>_CUSTOM_CONFIG, as its build tree
+  <Extension>Config.cmake does), loads the libraries as imported targets,
+  and sets the variables projects built against Slicer use for them
+  (<library>_INCLUDE_DIRS and the Slicer_Module{Logic,MRML,Widgets}_INCLUDE_DIRS
+  lists).
 
 No change to extensions is needed.
 ---
- .../SlicerFunctionInstallProjectPackage.cmake | 119 ++++++++++++++++++
- CMake/UseSlicer.cmake.in                      |  21 ++++
- 2 files changed, 140 insertions(+)
+ .../SlicerFunctionInstallProjectPackage.cmake | 126 ++++++++++++++++++
+ CMake/UseSlicer.cmake.in                      |  21 +++
+ 2 files changed, 147 insertions(+)
  create mode 100644 CMake/SlicerFunctionInstallProjectPackage.cmake
 
 diff --git a/CMake/SlicerFunctionInstallProjectPackage.cmake b/CMake/SlicerFunctionInstallProjectPackage.cmake
 new file mode 100644
-index 0000000000..12dc30fda0
+index 0000000000..e31a9fe611
 --- /dev/null
 +++ b/CMake/SlicerFunctionInstallProjectPackage.cmake
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,126 @@
 +################################################################################
 +#
 +#  Program: 3D Slicer
@@ -61,7 +63,9 @@ index 0000000000..12dc30fda0
 +#   <Slicer lib dir>/cmake/<name>/<export_name>.cmake   (if it has libraries)
 +#
 +# The configuration file finds the packages the libraries of the project link
-+# to, loads the libraries as imported targets, and sets the variables projects
++# to, includes the custom content of the project (<name>_CUSTOM_CONFIG, as in
++# its build tree configuration file, see SlicerExtensionGenerateConfig.cmake),
++# loads the libraries as imported targets, and sets the variables projects
 +# built against Slicer use for them (<library>_INCLUDE_DIRS and the
 +# Slicer_Module{Logic,MRML,Widgets}_INCLUDE_DIRS lists).
 +#
@@ -112,6 +116,11 @@ index 0000000000..12dc30fda0
 +  foreach(_dependency IN LISTS _dependencies)
 +    string(APPEND _config "find_dependency(${_dependency})\n")
 +  endforeach()
++  # Custom content, which typically finds the external packages the libraries
++  # link to.
++  if(${name}_CUSTOM_CONFIG)
++    string(APPEND _config "\n${${name}_CUSTOM_CONFIG}\n")
++  endif()
 +  if(_targets)
 +    list(GET _targets 0 _first_target)
 +    string(APPEND _config "
