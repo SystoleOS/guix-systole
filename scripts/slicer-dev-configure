@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# slicer-dev-configure — print the CMake arguments a Slicer package is
+# configured with, one per line, to build a Slicer checkout (a worktree of
+# the Slicer-Systole fork, say) the way the package builds it.
+#
+#   mapfile -t flags < <(scripts/slicer-dev-configure -C channels.scm)
+#   cmake -S . -B build -G Ninja "${flags[@]}"
+#
+# (one argument per line: some contain spaces, so do not word-split them)
+#
+# The arguments are read from the package's derivation (the configure flags
+# its builder passes to cmake-build-system), so they follow the package
+# definition of the given channels.  Store paths in them (Python, PythonQt,
+# vtkAddon, SlicerExecutionModel, Qt) are those of the package's inputs,
+# which the development profile of etc/slicer-dev/slicer-manifest.scm has.
+#
+#   -C FILE   channels for guix time-machine (default: the current guix)
+#   -L DIR    extra guix load path (an unmerged guix-systole checkout's
+#             systole/ directory)
+# PACKAGE defaults to slicer-5.12.
+set -euo pipefail
+
+channels=; loadpath=()
+while getopts C:L: opt; do
+  case $opt in
+    C) channels=$OPTARG ;;
+    L) loadpath+=(-L "$OPTARG") ;;
+    *) exit 2 ;;
+  esac
+done
+shift $((OPTIND - 1))
+package="${1:-slicer-5.12}"
+
+guix=(guix)
+[[ -n "$channels" ]] && guix=(guix time-machine -C "$channels" --)
+
+drv=$("${guix[@]}" build "${loadpath[@]}" --no-grafts -d "$package" | tail -n 1)
+builder=$(grep -ao '/gnu/store/[0-9a-z]\{32\}-[^"]*-builder' "$drv" | head -n 1)
+[[ -r "$builder" ]] || { echo "no builder script in $drv" >&2; exit 1; }
+
+# The builder is Scheme: find the #:configure-flags expression of the
+# build-system call and evaluate it.  It only uses list procedures and
+# store-path strings; anything needing the build environment fails loudly.
+"${guix[@]}" repl -q -- /dev/stdin "$builder" <<'EOF'
+(use-modules (ice-9 match) (srfi srfi-1))
+
+(define (find-flags form)
+  (match form
+    ((#:configure-flags flags . _) flags)
+    ((head . tail) (or (find-flags head) (find-flags tail)))
+    (_ #f)))
+
+(define builder (cadr (command-line)))
+(define flags
+  (call-with-input-file builder
+    (lambda (port)
+      (let loop ()
+        (let ((form (read port)))
+          (cond ((eof-object? form) #f)
+                ((find-flags form) => identity)
+                (else (loop))))))))
+
+(unless flags
+  (format (current-error-port) "no #:configure-flags in ~a~%" builder)
+  (exit 1))
+
+(define env (make-fresh-user-module))
+(module-use! env (resolve-interface '(srfi srfi-1)))
+(for-each (lambda (flag) (display flag) (newline))
+          (eval flags env))
+EOF

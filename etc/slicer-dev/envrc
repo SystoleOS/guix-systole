@@ -20,6 +20,11 @@
 #                               guix-systole checkout's systole/ dir)
 #   SLICER_SDK_BUILD_DIR        build tree whose modules Slicer loads
 #                               (default: ./build)
+#   SLICER_SDK_CCACHE           0 to compile without ccache when the profile
+#                               has it (default: use it)
+#   SLICER_SDK_CCACHE_DIR       the compiler cache, shared by every checkout
+#                               and worktree using this template
+#                               (default: ~/.cache/ccache)
 
 watch_file channels.scm manifest.scm .envrc.local
 [ -f .envrc.local ] && source_env .envrc.local
@@ -58,6 +63,33 @@ unset _sdk_path
 # take the `cc' of another profile on PATH (and the `c++' next to it), e.g.
 # a newer GCC that cannot compile the VTK headers (Guix issue 12637).
 export CC="$_sdk_profile/bin/gcc" CXX="$_sdk_profile/bin/g++"
+
+# vtkAddon installs its CMake configuration directly in lib/cmake, where
+# find_package only looks if that directory is itself a prefix; the Slicer
+# package adds it the same way (its set-cmake-paths phase).  Needed to build
+# Slicer itself (etc/slicer-dev/slicer-manifest.scm).
+if [ -e "$_sdk_profile/lib/cmake/vtkAddonConfig.cmake" ]; then
+  export CMAKE_PREFIX_PATH="$_sdk_profile/lib/cmake${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
+fi
+
+# Compile through ccache when the profile has it (add "ccache" to
+# manifest.scm).  Every checkout using this template has the same profile
+# for the same channels.scm and manifest.scm, so they share one cache:
+# ccache rewrites the absolute paths under this directory (the sources,
+# build/, .guix-sdk/) on compiler command lines into relative ones and does
+# not hash the working directory, so an object compiled in one worktree is
+# a hit in another.  (No -ffile-prefix-map=$PWD=.: the flag itself carries
+# the absolute path, which ccache hashes, so every worktree missed.)
+if [ -x "$_sdk_profile/bin/ccache" ] && [ "${SLICER_SDK_CCACHE:-1}" != 0 ]; then
+  export CCACHE_DIR="${SLICER_SDK_CCACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/ccache}"
+  export CCACHE_BASEDIR="$PWD"
+  export CCACHE_NOHASHDIR=1
+  # Store files all have the same mtime: identify the compiler by content.
+  export CCACHE_COMPILERCHECK=content
+  : "${CCACHE_MAXSIZE:=50G}"
+  export CCACHE_MAXSIZE
+  export CMAKE_C_COMPILER_LAUNCHER=ccache CMAKE_CXX_COMPILER_LAUNCHER=ccache
+fi
 
 # Let Slicer (bin/Slicer from the profile) load the modules of the build
 # tree without installing them.
