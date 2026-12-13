@@ -49,6 +49,7 @@
 (define* (slicer-project #:key name version source slicer slicer-version
                               (subdirectory #f)
                               (project-name #f)
+                              (slicer-source-dir? #f)
                               (inputs '())
                               (native-inputs '())
                               (propagated-inputs '())
@@ -57,7 +58,8 @@
                               synopsis description home-page license)
   "Return a package building the project in SOURCE against SLICER, whose
 version string is SLICER-VERSION (e.g. \"5.12\").  With SUBDIRECTORY, build
-that directory of SOURCE as a project of its own named PROJECT-NAME.  See
+that directory of SOURCE as a project of its own named PROJECT-NAME, with
+Slicer_SOURCE_DIR set to SOURCE for that directory if SLICER-SOURCE-DIR?.  See
 make-slicer-extension and make-slicer-module.
 
 PROPAGATED-INPUTS are the packages of the modules and extensions the project
@@ -95,9 +97,14 @@ the same profile at run time.  SLICER is propagated too."
 project(~a)
 find_package(Slicer REQUIRED)
 include(${Slicer_USE_FILE})
-add_subdirectory(\"~a/~a\" \"~a\")
+~aadd_subdirectory(\"~a/~a\" \"~a\")
 "
-                                #$project-name source #$subdirectory
+                                #$project-name
+                                (if #$slicer-source-dir?
+                                    (format #f "set(Slicer_SOURCE_DIR \"~a\")~%"
+                                            source)
+                                    "")
+                                source #$subdirectory
                                 #$project-name)))
                     (chdir project)))))
           phases)))
@@ -136,7 +143,7 @@ too."
                              (propagated-inputs '())
                              synopsis description)
   "Return the package NAME of the module MODULE of the Slicer source of SLICER,
-of KIND \"Loadable\" or \"Scripted\", installed as the CMake package
+of KIND \"Loadable\", \"Scripted\" or \"CLI\", installed as the CMake package
 SlicerModule<MODULE>: a generated top-level project building the module
 directory, as a one-module extension would.  PROPAGATED-INPUTS are the
 packages of the modules it uses."
@@ -148,6 +155,12 @@ packages of the modules it uses."
    #:slicer-version slicer-version
    #:subdirectory (string-append "Modules/" kind "/" module)
    #:project-name (string-append "SlicerModule" module)
+   ;; The command-line modules of Slicer take their logos from the Slicer
+   ;; source tree (${Slicer_SOURCE_DIR}/Resources), which an installed Slicer
+   ;; does not define; this source is that tree.  Set only for the module
+   ;; directory, after Slicer is found, as it otherwise means building
+   ;; Slicer itself.
+   #:slicer-source-dir? (string=? kind "CLI")
    #:propagated-inputs propagated-inputs
    #:synopsis synopsis
    #:description description
