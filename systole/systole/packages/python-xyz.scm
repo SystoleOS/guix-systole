@@ -22,12 +22,17 @@
   #:use-module (guix build-system copy)
   #:use-module (guix download)
   #:use-module (guix gexp)
+  #:use-module (guix git-download)
   #:use-module ((guix licenses) #:prefix license:)
   #:use-module (gnu packages base)
   #:use-module (gnu packages compression)
   #:use-module (gnu packages elf)
   #:use-module (gnu packages gcc)
+  #:use-module (guix build-system pyproject)
   #:use-module (gnu packages python)
+  #:use-module (gnu packages python-build)
+  #:use-module (gnu packages python-science)
+  #:use-module (gnu packages python-web)
   #:use-module (gnu packages python-xyz))
 
 ;; python-3.12 is now exported by (gnu packages python) upstream.
@@ -181,3 +186,110 @@ with ITK statically linked into the extension module, matching the SimpleITK
 that 3D Slicer 5.12 bundles.  Use it for Slicer's embedded Python; for a
 from-source build against Guix's ITK, use @code{simpleitk}.")
     (license license:asl2.0)))
+
+;;;
+;;; DICOM Python packages bundled by Slicer 5.12
+;;; (SuperBuild/External_python-dicom-requirements.cmake).
+;;;
+
+(define-public python-pydicom-3
+  (package
+    (name "python-pydicom")
+    (version "3.0.2")
+    (source
+     (origin
+       (method url-fetch)
+       (uri (pypi-uri "pydicom" version))
+       (sha256
+        (base32 "0kvavy403cvbvybd5xfn45gkbwmpaizm4b5nnnrs8vrcsz1byhjr"))))
+    (build-system pyproject-build-system)
+    (arguments
+     ;; The tests need the pydicom-data test files, downloaded on demand.
+     (list #:tests? #f))
+    (native-inputs (list python-flit-core))
+    (home-page "https://github.com/pydicom/pydicom")
+    (synopsis "Read, modify and write DICOM files with Python")
+    (description
+     "Pydicom is a pure Python package for working with DICOM files.  It can
+read, modify and write DICOM files.  This is the version 3 of the API, used by
+3D Slicer 5.12 and highdicom.")
+    (license license:expat)))
+
+;; dicomweb-client of Slicer 5.12 (SuperBuild/External_python-dicom-
+;; requirements.cmake), which requires pydicom 3.
+(define-public python-dicomweb-client-for-slicer
+  (package
+    (inherit python-dicomweb-client)
+    (name "python-dicomweb-client-for-slicer")
+    (version "0.61.0")
+    (source
+     (origin
+       (inherit (package-source python-dicomweb-client))
+       (uri (git-reference
+             (url "https://github.com/ImagingDataCommons/dicomweb-client")
+             (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "026cv068yvl4gjsxqik897y8whcs89i57hkjb8r6ibyrj2w2c8mq"))))
+    (arguments
+     (list
+      #:phases
+      #~(modify-phases %standard-phases
+          (add-after 'unpack 'remove-dynamic-versioning
+            (lambda _
+              (substitute* "pyproject.toml"
+                (("dynamic = \\[\"version\"\\]")
+                 "version = \"0.61.0\"")))))))
+    (propagated-inputs
+     (modify-inputs (package-propagated-inputs python-dicomweb-client)
+       (replace "python-pydicom" python-pydicom-3)))))
+
+(define-public python-pyjpegls
+  (package
+    (name "python-pyjpegls")
+    (version "1.5.1")
+    (source
+     (origin
+       (method url-fetch)
+       (uri (pypi-uri "pyjpegls" version))
+       (sha256
+        (base32 "09b0jly79y7laab61hxvd1yq5wa25a8ij18y7f7ffp7pnzghkznh"))))
+    (build-system pyproject-build-system)
+    (arguments
+     ;; The tests need test files that are not in the source distribution.
+     (list #:tests? #f))
+    (native-inputs (list python-cython python-setuptools))
+    (propagated-inputs (list python-numpy))
+    (home-page "https://github.com/pydicom/pyjpegls")
+    (synopsis "JPEG-LS for Python via CharLS")
+    (description
+     "pyjpegls is a Python interface to the CharLS C++ library for JPEG-LS
+encoding and decoding, built with the CharLS sources it bundles.")
+    (license (list license:expat       ;pyjpegls
+                   license:bsd-3))))   ;bundled CharLS
+
+(define-public python-highdicom
+  (package
+    (name "python-highdicom")
+    (version "0.27.0")
+    (source
+     (origin
+       (method url-fetch)
+       (uri (pypi-uri "highdicom" version))
+       (sha256
+        (base32 "1wkl0yns6mi36h7c0532da0kvf73v9c21caysbhqmrf19wmbd6a9"))))
+    (build-system pyproject-build-system)
+    (arguments
+     ;; The tests need pydicom-data test files, downloaded on demand.
+     (list #:tests? #f))
+    (native-inputs (list python-setuptools))
+    (propagated-inputs
+     (list python-numpy python-pillow python-pydicom-3 python-pyjpegls
+           python-typing-extensions))
+    (home-page "https://github.com/ImagingDataCommons/highdicom")
+    (synopsis "High-level DICOM abstractions for Python")
+    (description
+     "highdicom provides high-level abstractions to create and read DICOM
+objects for image-derived information, such as segmentations, structured
+reports and parametric maps.")
+    (license license:expat)))
