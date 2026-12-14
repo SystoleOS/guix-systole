@@ -1515,8 +1515,52 @@ back-end implementations (@code{rcl_logging_noop},
    #:synopsis "No-op logging back-end for ROS 2"
    #:description
    "@code{rcl_logging_noop} discards every log message it receives.
-Used here as the default rcl logging back-end so we can avoid pulling
-in spdlog for the Phase 1 ros_core build."))
+Kept for users who select it at build time; rcl is built with
+@code{rcl_logging_spdlog}, Jazzy's default."))
+
+;;; spdlog logging back-end (Jazzy's default for rcl).
+
+(define-public ros-spdlog-vendor-jazzy
+  ;; package.xml declares: Apache License 2.0 | MIT
+  (with-license
+   (make-ros2-ament-cmake-package
+    #:distro jazzy-distro
+    #:ros-name "spdlog_vendor"
+    #:version "1.6.2"
+    #:repo "https://github.com/ros2/spdlog_vendor"
+    #:commit "cd399009a655b88a16b2a2c3a9cd0c9f64140d38"
+    #:hash (base32 "17xq7lkrnsdmw3qn81yfrvyq8niw2v9v3w8629kjhzp4ikb72cwc")
+    #:propagated-inputs (list ros-ament-cmake-jazzy
+                              ros-ament-cmake-vendor-package-jazzy
+                              spdlog)
+    #:home-page "https://github.com/ros2/spdlog_vendor"
+    #:synopsis "ROS 2 vendor wrapper around system spdlog"
+    #:description
+    "Thin shim that lets ROS 2 packages depend on @code{spdlog_vendor}
+and find the spdlog library shipped by Guix; no external project is
+built.")
+   (list license:asl2.0 license:expat)))
+
+(define-public ros-rcl-logging-spdlog-jazzy
+  (make-ros2-ament-cmake-package
+   #:distro jazzy-distro
+   #:ros-name "rcl_logging_spdlog"
+   #:version %rcl-logging-version
+   #:repo %rcl-logging-repo
+   #:commit %rcl-logging-commit
+   #:hash %rcl-logging-hash
+   #:module-subdir "rcl_logging_spdlog"
+   #:propagated-inputs (list ros-ament-cmake-ros-jazzy
+                             ros-rcl-logging-interface-jazzy
+                             ros-rcpputils-jazzy
+                             ros-rcutils-jazzy
+                             ros-spdlog-vendor-jazzy
+                             spdlog)
+   #:home-page %rcl-logging-repo
+   #:synopsis "spdlog logging back-end for ROS 2"
+   #:description
+   "@code{rcl_logging_spdlog} implements the rcl logging interface with
+spdlog: node log messages also go to a file under @file{~/.ros/log}."))
 
 (define-public ros-rcl-jazzy
   (make-ros2-ament-cmake-package
@@ -1528,13 +1572,13 @@ in spdlog for the Phase 1 ros_core build."))
    #:hash %rcl-hash
    #:module-subdir "rcl"
    #:extra-configure-flags
-   #~(list "-DRCL_LOGGING_IMPLEMENTATION=rcl_logging_noop")
+   #~(list "-DRCL_LOGGING_IMPLEMENTATION=rcl_logging_spdlog")
    #:propagated-inputs (list ros-ament-cmake-ros-jazzy
                              ros-ament-cmake-gen-version-h-jazzy
                              ros-libyaml-vendor-jazzy
                              ros-rcl-interfaces-jazzy
                              ros-rcl-logging-interface-jazzy
-                             ros-rcl-logging-noop-jazzy
+                             ros-rcl-logging-spdlog-jazzy
                              ros-rcl-yaml-param-parser-jazzy
                              ros-rcutils-jazzy
                              ros-rmw-jazzy
@@ -1550,8 +1594,8 @@ in spdlog for the Phase 1 ros_core build."))
 between the higher-level client libraries (@code{rclcpp}, @code{rclpy})
 and the @code{rmw} middleware abstraction.  Provides nodes, publishers,
 subscribers, services, clients, timers, parameter handling and the main
-event loop primitives.  Built with @code{rcl_logging_noop} as the
-default logging back-end."))
+event loop primitives.  Built with @code{rcl_logging_spdlog}, which also
+writes node logs to @file{~/.ros/log}."))
 
 (define-public ros-rcl-lifecycle-jazzy
   (make-ros2-ament-cmake-package
@@ -4019,50 +4063,6 @@ Security)."))
    #:description
    "@code{sros2_cmake} provides @code{ros2_secure_node}, which generates
 the security files a node needs when tests run with DDS Security."))
-
-;;; spdlog logging back-end (Jazzy's default for rcl).
-
-(define-public ros-spdlog-vendor-jazzy
-  ;; package.xml declares: Apache License 2.0 | MIT
-  (with-license
-   (make-ros2-ament-cmake-package
-    #:distro jazzy-distro
-    #:ros-name "spdlog_vendor"
-    #:version "1.6.2"
-    #:repo "https://github.com/ros2/spdlog_vendor"
-    #:commit "cd399009a655b88a16b2a2c3a9cd0c9f64140d38"
-    #:hash (base32 "17xq7lkrnsdmw3qn81yfrvyq8niw2v9v3w8629kjhzp4ikb72cwc")
-    #:propagated-inputs (list ros-ament-cmake-jazzy
-                              ros-ament-cmake-vendor-package-jazzy
-                              spdlog)
-    #:home-page "https://github.com/ros2/spdlog_vendor"
-    #:synopsis "ROS 2 vendor wrapper around system spdlog"
-    #:description
-    "Thin shim that lets ROS 2 packages depend on @code{spdlog_vendor}
-and find the spdlog library shipped by Guix; no external project is
-built.")
-   (list license:asl2.0 license:expat)))
-
-(define-public ros-rcl-logging-spdlog-jazzy
-  (make-ros2-ament-cmake-package
-   #:distro jazzy-distro
-   #:ros-name "rcl_logging_spdlog"
-   #:version %rcl-logging-version
-   #:repo %rcl-logging-repo
-   #:commit %rcl-logging-commit
-   #:hash %rcl-logging-hash
-   #:module-subdir "rcl_logging_spdlog"
-   #:propagated-inputs (list ros-ament-cmake-ros-jazzy
-                             ros-rcl-logging-interface-jazzy
-                             ros-rcpputils-jazzy
-                             ros-rcutils-jazzy
-                             ros-spdlog-vendor-jazzy
-                             spdlog)
-   #:home-page %rcl-logging-repo
-   #:synopsis "spdlog logging back-end for ROS 2"
-   #:description
-   "@code{rcl_logging_spdlog} implements the rcl logging interface with
-spdlog: node log messages also go to a file under @file{~/.ros/log}."))
 
 ;;; More of common_interfaces and geometry2.
 
