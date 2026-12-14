@@ -109,9 +109,11 @@ if ! git -C "$W" rebase -q --onto "$main" "$old_base" 2>"$work/rebase.log"; then
 fi
 rebased=$(git -C "$W" rev-parse HEAD)
 
-# Dependency pins of main that differ from v5.12.4 (informational).
+# Dependency pins of main that differ from v5.12.4 (informational); in_preview
+# tells whether the preview's dependency stack already builds main's pin.
 deps=$(git -C "$S" diff v5.12.4 "$main" -- 'SuperBuild/External_*.cmake' | python3 -c '
 import json, re, sys
+preview = open(sys.argv[1]).read()
 pins, cur = {}, None
 for line in sys.stdin:
     m = re.match(r"diff --git a/SuperBuild/External_(\S+)\.cmake", line)
@@ -119,7 +121,8 @@ for line in sys.stdin:
     m = re.match(r"([-+])\s*\"([0-9a-f]{40})\"", line) or re.match(r"([-+])\s*set\(_git_tag \"([0-9a-f]{40})\"", line)
     if cur and m:
         pins.setdefault(cur, {})["v5.12.4" if m.group(1) == "-" else "main"] = m.group(2)[:10]
-print(json.dumps([dict(project=k, **v) for k, v in sorted(pins.items())]))')
+print(json.dumps([dict(project=k, in_preview=v.get("main", "-") in preview, **v)
+                  for k, v in sorted(pins.items())]))' "$repo/$module")
 
 if [ "$main" = "$pinned" ] &&
    [ "$(git rev-parse HEAD)" = "$(git rev-parse -q --verify refs/remotes/origin/preview || true)" ]; then
