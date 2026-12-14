@@ -47,7 +47,6 @@
   #:use-module (systole packages slicer-5-12)
   #:use-module (systole packages slicer-project)
   #:use-module (systole packages vtk)
-  #:use-module (systole packages ctk)
   #:use-module (systole packages))
 
 ;;;
@@ -144,7 +143,8 @@
             tbb
             python))
 
-   (propagated-inputs (list vtk-slicer-9.6 ctk-for-slicer-5.12 vtkaddon-for-slicer-5.12))
+   ;; IGSIOCommon's public headers include VTK and vtkAddon headers.
+   (propagated-inputs (list vtk-slicer-9.6 vtkaddon-for-slicer-5.12))
 
    (home-page "https://github.com/IGSIO/IGSIO")
    (synopsis "Image Guided Surgery InterOperability library")

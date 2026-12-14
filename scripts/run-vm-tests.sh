@@ -49,6 +49,7 @@ AVAILABLE TESTS:
     basic        - Test basic installer boots and has expected packages
     deploy-key   - Test installer with SSH deploy key
     no-ssh       - Test installer without deploy key has no SSH
+    plus-server  - Test PlusServer service with a simulated device set
     all          - Run all tests (default)
 
 EXAMPLES:
@@ -101,7 +102,7 @@ if [[ $# -gt 0 ]]; then
         -h|--help)
             usage
             ;;
-        basic|deploy-key|no-ssh|all)
+        basic|deploy-key|no-ssh|plus-server|all)
             TEST_SELECTION=$1
             ;;
         *)
@@ -141,6 +142,12 @@ if [[ "$TEST_SELECTION" == "all" ]] || [[ "$TEST_SELECTION" == "no-ssh" ]]; then
     run_test "systole-installer-no-ssh-without-key" \
              "((@ (srfi srfi-1) first) ((@ (gnu tests) system-test-value) (@ (tests installer installer) %test-systole-installer-no-ssh-without-key)))" \
              "Test Systole installer without deploy key has no SSH daemon" || true
+fi
+
+if [[ "$TEST_SELECTION" == "all" ]] || [[ "$TEST_SELECTION" == "plus-server" ]]; then
+    run_test "plus-server" \
+             "(@ (tests services plus-server) %test-plus-server)" \
+             "Test PlusServer service with a simulated device set over OpenIGTLink" || true
 fi
 
 # Print summary

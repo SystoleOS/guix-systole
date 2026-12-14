@@ -326,15 +326,13 @@ protocol.")
                             "/lib/libpython"
                             #$(version-major+minor (package-version python))
                             ".so")
-             (string-append "-DSlicer_DIR:PATH="
-                            #$(this-package-input "slicer-5.12")
-                            "/lib/Slicer-5.12")
              (string-append "-DOpenIGTLink_DIR:PATH="
                             #$(this-package-input "openigtlink")
                             "/lib/igtl/cmake/igtl-3.1"))))
+  ;; OpenIGTLinkIO needs OpenIGTLink, VTK and, for its GUI library, Qt; it
+  ;; is not a Slicer module, so neither Slicer nor its libraries are inputs.
   (inputs
-   (list slicer-5.12
-         python
+   (list python
          mesa
          ;; QT5
          qtbase-5
@@ -348,7 +346,6 @@ protocol.")
          qttools-5
          ;;VTK
          vtk-slicer-9.6
-         itk-slicer-5.4.6
          double-conversion
          freetype
          gl2ps
@@ -365,7 +362,6 @@ protocol.")
          eigen
          expat
          openssl-3.0
-         git
          hdf5-1.10
          libffi
          libjpeg-turbo
@@ -373,12 +369,6 @@ protocol.")
          mesa ;libGL equivalent
          rapidjson
          tbb
-         ctk-for-slicer-5.12
-         ctkapplauncher
-         libarchive-slicer
-         teem-slicer
-         vtkaddon-for-slicer-5.12
-         qrestapi
          openigtlink))
   (synopsis "VTK- and Qt-based wrapper library around OpenIGTLink")
   (description

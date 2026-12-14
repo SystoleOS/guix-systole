@@ -167,9 +167,7 @@
               "-DBUILD_TESTING:BOOL=OFF"
               "-DBUILD_SHARED_LIBS:BOOL=ON"
               "-DSlicer_BUILD_EXTENSIONMANAGER_SUPPORT:BOOL=OFF"
-              "-DSlicer_DONT_USE_EXTENSION:BOOL=ON"
               "-DSlicer_REQUIRED_QT_VERSION:STRING=5"
-              "-DSlicer_BUILD_ITKPython:BOOL=OFF"
 
               ;; CLI — support library only
               "-DSlicer_BUILD_CLI:BOOL=OFF"
@@ -186,7 +184,6 @@
               "-DSlicer_BUILD_QTSCRIPTEDMODULES:BOOL=OFF"
               "-DSlicer_BUILD_QT_DESIGNER_PLUGINS:BOOL=ON"
               "-DSlicer_USE_QtTesting:BOOL=OFF"
-              "-DSlicer_USE_SlicerITK:BOOL=ON"
               "-DSlicer_USE_CTKAPPLAUNCHER:BOOL=OFF"
               "-DSlicer_BUILD_WEBENGINE_SUPPORT:BOOL=OFF"
               (string-append "-DQt5_DIR:PATH="
@@ -210,23 +207,14 @@
               "-DSlicer_USE_SYSTEM_python:BOOL=OFF"
 
               ;; External dependencies
-              "-DSlicer_USE_SYSTEM_bzip2:BOOL=ON"
               "-DSlicer_USE_SYSTEM_CTK:BOOL=ON"
               "-DSlicer_USE_SYSTEM_TBB:BOOL=ON"
-              "-DSlicer_USE_SYSTEM_teem:BOOL=ON"
               "-DSlicer_USE_SYSTEM_QT:BOOL=ON"
-              "-DSlicer_USE_SYSTEM_curl:BOOL=ON"
               "-DSlicer_USE_SYSTEM_DCMTK:BOOL=ON"
-              "-DSlicer_USE_SYSTEM_ITK:BOOL=ON"
               "-DSlicer_USE_SYSTEM_LibArchive:BOOL=ON"
-              "-DSlicer_USE_SYSTEM_LibFFI:BOOL=ON"
-              "-DSlicer_USE_SYSTEM_LZMA:BOOL=ON"
               "-DSlicer_USE_SYSTEM_OpenJPEG:BOOL=ON"
               "-DSlicer_USE_SYSTEM_OpenSSL:BOOL=ON"
-              "-DSlicer_USE_SYSTEM_RapidJSON:BOOL=ON"
-              "-DSlicer_USE_SYSTEM_sqlite:BOOL=ON"
               "-DSlicer_USE_SYSTEM_VTK:BOOL=ON"
-              "-DSlicer_USE_SYSTEM_zlib:BOOL=ON"
 
               ;; Hack to fix "Variable Slicer_WC_LAST_CHANGED_DATE is expected to be defined."
               "-DSlicer_WC_LAST_CHANGED_DATE:STRING=2026-6-1 00:00:00 -0500")

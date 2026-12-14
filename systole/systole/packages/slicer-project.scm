@@ -70,10 +70,10 @@ the same profile at run time.  SLICER is propagated too."
     (arguments
      (list
       #:tests? #f
+      #:build-type "Release"
       #:configure-flags
       #~(append
-         (list "-DCMAKE_BUILD_TYPE=Release"
-               (string-append "-DSlicer_DIR=" #$slicer
+         (list (string-append "-DSlicer_DIR=" #$slicer
                               "/lib/Slicer-" #$slicer-version)
                "-DSlicer_INSTALL_DEVELOPMENT=ON"
                "-DBUILD_TESTING=OFF")

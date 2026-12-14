@@ -337,8 +337,14 @@ library.")
               ;; so the 5.12 stack never loads both libmpi ABIs.
               (delete "mpich")
               (prepend openmpi)
+              ;; The zlib the rest of the stack (Qt, libpng, VTK) links to:
+              ;; with zlib-ng-compat, every Slicer library linking ITK would
+              ;; need two different libz.so.1 at run time.
+              (delete "zlib-ng-compat")
+              (prepend zlib)
               ;; The DCMTK of the Slicer 5.12 superbuild.
-              (replace "dcmtk" dcmtk-for-slicer)))
+              (delete "dcmtk")
+              (prepend dcmtk-for-slicer)))
     (home-page "https://github.com/Slicer/ITK/")))
 
 ;; Packages of the retired Slicer 5.8 and 5.10 stacks.
