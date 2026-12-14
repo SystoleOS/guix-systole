@@ -67,13 +67,17 @@ ament build system.")
 (define-public python-osrf-pycommon
   (package
     (name "python-osrf-pycommon")
-    (version "2.0.2")
+    ;; The version Jazzy releases; PyPI stops at 2.0.2.
+    (version "2.1.7")
     (source
      (origin
-       (method url-fetch)
-       (uri (pypi-uri "osrf_pycommon" version))
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/osrf/osrf_pycommon")
+             (commit version)))
+       (file-name (git-file-name name version))
        (sha256
-        (base32 "1w5dk65w4zq034gw76a96h3661174f1lp7z2k13d7ajrdrlhc8wi"))))
+        (base32 "1hy5mz1f489ml53wf4rk54ynwfybvsnyq3z6v0b9j309yw51x9l0"))))
     (build-system pyproject-build-system)
     (arguments (list #:tests? #f))
     (native-inputs (list python-setuptools python-wheel))
