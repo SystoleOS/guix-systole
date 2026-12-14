@@ -11,6 +11,7 @@ A GNU Guix channel providing packages for medical image computing:
    channel-management
    channel-authentication
    remote-deployment
+   ros2
 
 .. toctree::
    :maxdepth: 2

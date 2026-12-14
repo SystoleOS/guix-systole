@@ -2568,7 +2568,7 @@ nodes, lifecycle nodes, and composable components."))
    #:synopsis synopsis
    #:description description))
 
-(define-public ros-ros2cli-jazzy
+(define %ros2cli-base
   (ros2cli-subpkg
    "ros2cli"
    #:propagated-inputs (list python-argcomplete
@@ -2580,7 +2580,27 @@ nodes, lifecycle nodes, and composable components."))
    #:description
    "@code{ros2cli} provides the @command{ros2} command and the
 plugin framework that every @code{ros2 <subcommand>} package hooks
-into."))
+into.  @command{ros2} sets @env{ROS_DISTRO}, @env{ROS_VERSION} and
+@env{ROS_PYTHON_VERSION} for the commands it runs."))
+
+(define-public ros-ros2cli-jazzy
+  (package
+    (inherit %ros2cli-base)
+    (arguments
+     (substitute-keyword-arguments (package-arguments %ros2cli-base)
+       ((#:phases phases)
+        ;; ros_environment sets these from hooks that only run when a
+        ;; workspace's setup script is sourced, which a Guix profile never
+        ;; does, and a profile can only carry search paths, not values.
+        ;; Set them for every ros2 subcommand (ros2 doctor needs
+        ;; ROS_DISTRO); the values are those of ros_environment.
+        #~(modify-phases #$phases
+            (add-after 'wrap 'wrap-ros-environment
+              (lambda _
+                (wrap-program (string-append #$output "/bin/ros2")
+                  '("ROS_DISTRO" = ("jazzy"))
+                  '("ROS_VERSION" = ("2"))
+                  '("ROS_PYTHON_VERSION" = ("3")))))))))))
 
 (define-public ros-ros2pkg-jazzy
   (ros2cli-subpkg
