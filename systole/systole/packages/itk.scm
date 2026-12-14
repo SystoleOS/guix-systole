@@ -343,7 +343,8 @@ library.")
               (delete "zlib-ng-compat")
               (prepend zlib)
               ;; The DCMTK of the Slicer 5.12 superbuild.
-              (replace "dcmtk" dcmtk-for-slicer)))
+              (delete "dcmtk")
+              (prepend dcmtk-for-slicer)))
     (home-page "https://github.com/Slicer/ITK/")))
 
 ;; Packages of the retired Slicer 5.8 and 5.10 stacks.
