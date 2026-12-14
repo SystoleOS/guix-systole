@@ -85,6 +85,55 @@ by software developed at the Open Source Robotics Foundation, including
 ROS 2 build tooling.")
     (license license:asl2.0)))
 
+(define-public python-rospkg
+  (package
+    (name "python-rospkg")
+    (version "1.6.3")
+    (source
+     (origin
+       (method url-fetch)
+       (uri (pypi-uri "rospkg" version))
+       (sha256
+        (base32 "15zp6d2nappwgfxx4wa63cdjprikj9v95bqi6w7dagp3kjhzafq2"))))
+    (build-system pyproject-build-system)
+    (arguments (list #:tests? #f))
+    (propagated-inputs (list python-catkin-pkg python-distro python-pyyaml))
+    (native-inputs (list python-setuptools python-wheel))
+    (home-page "https://wiki.ros.org/rospkg")
+    (synopsis "ROS package and stack library")
+    (description
+     "@code{rospkg} is a Python library for locating and inspecting ROS
+packages and stacks, and for detecting the host operating system.")
+    (license license:bsd-3)))
+
+(define-public python-rosdistro
+  (package
+    (name "python-rosdistro")
+    (version "1.1.0")
+    (source
+     (origin
+       (method url-fetch)
+       (uri (pypi-uri "rosdistro" version))
+       (sha256
+        (base32 "08pqqilbzhqi2km5cywa75x8fpz5782s0rb30amxryqv3bjw9841"))))
+    (build-system pyproject-build-system)
+    (arguments (list #:tests? #f))
+    (propagated-inputs
+     (list python-catkin-pkg
+           python-packaging
+           python-pyyaml
+           python-rospkg
+           python-setuptools))
+    (native-inputs (list python-setuptools python-wheel))
+    (home-page "https://wiki.ros.org/rosdistro")
+    (synopsis "Library for the ROS distribution index")
+    (description
+     "@code{rosdistro} reads and writes the ROS distribution index
+(@file{distribution.yaml} and its caches), which lists the repositories
+and package versions of each ROS distribution.  @command{ros2 doctor}
+uses it to compare the installed packages with the distribution.")
+    (license license:bsd-3)))
+
 (define-public console-bridge
   ;; Tiny C++ logging shim used by class_loader/urdfdom/...  Not in
   ;; upstream Guix at the time of writing; track upstream master.
