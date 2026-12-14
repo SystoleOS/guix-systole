@@ -107,4 +107,4 @@
   (slicer-create-dicom-series-5.8                     slicer-createdicomseries-5.12)
   (slicer-n4-itk-bias-field-correction-5.8            slicer-n4itkbiasfieldcorrection-5.12)
   (slicer-simple-region-growing-segmentation-5.8      slicer-simpleregiongrowingsegmentation-5.12)
-  (slicer-all-5.8                                     slicer-all-5.12))
+  (slicer-all-5.8                                     slicer-bundle-5.12))

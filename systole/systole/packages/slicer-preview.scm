@@ -190,7 +190,7 @@ rewriting does not descend into a replacement."
 with the patches of the Slicer 5.12 package, against the Slicer 5.12
 dependency stack, with the dependencies Slicer main has moved (VTK, ITK, CTK,
 PythonQt, qRestAPI) at main's versions.  It is updated daily.  Only the
-application is provided: @code{slicer-all-preview} adds its modules.")))
+application is provided: @code{slicer-bundle-preview} adds its modules.")))
 
 (define-public slicer-preview
   (with-preview-dependencies %slicer-preview))
@@ -199,7 +199,7 @@ application is provided: @code{slicer-all-preview} adds its modules.")))
 ;;; Modules
 ;;;
 
-;; Each module package of slicer-all-5.12, built from the preview's source
+;; Each module package of slicer-bundle-5.12, built from the preview's source
 ;; against slicer-preview: (systole packages slicer-5-12) marks them with the
 ;; slicer-module property.  Other inputs (Python packages) are kept.
 (define slicer-module->preview
@@ -225,17 +225,20 @@ application is provided: @code{slicer-all-preview} adds its modules.")))
                        " module of the 3D Slicer preview."))))
       (#f p))))
 
-(define-public slicer-all-preview
+(define-public slicer-bundle-preview
   (package
-    (inherit slicer-all-5.12)
-    (name "slicer-all-preview")
+    (inherit slicer-bundle-5.12)
+    (name "slicer-bundle-preview")
     (version (package-version slicer-preview))
     (propagated-inputs
      (map (lambda (p)
             (if (eq? p slicer-5.12) slicer-preview (slicer-module->preview p)))
-          (map cadr (package-propagated-inputs slicer-all-5.12))))
+          (map cadr (package-propagated-inputs slicer-bundle-5.12))))
     (synopsis "3D Slicer preview with all loadable, scripted and CLI modules")
     (description
      "Meta-package that installs the 3D Slicer preview (built daily from the
-main branch) together with all its loadable, scripted and CLI module packages
-and the Python packages Slicer bundles.")))
+main branch) together with all its loadable, scripted and CLI module
+packages.")))
+
+(define-public slicer-all-preview
+  (deprecated-package "slicer-all-preview" slicer-bundle-preview))

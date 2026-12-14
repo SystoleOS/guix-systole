@@ -357,8 +357,13 @@ visualization and medical image computing.")
                              sqlite tbb libx11 zlib
                              qtbase-5 qttools-5 qtxmlpatterns-5 qtsvg-5
                              qtmultimedia-5 qtx11extras qtdeclarative-5
+                             ;; The Python packages Slicer comes with, which
+                             ;; Slicer's own Python code (slicer.util,
+                             ;; sitkUtils...) and extensions take as given;
                              ;; slicer.util.pip_install runs pip and
                              ;; slicer.packaging imports packaging.
+                             python-numpy-3.12 python-simpleitk-bin
+                             python-scipy python-requests python-pydicom-3
                              python-pip python-packaging))
     (native-search-paths
      (list (search-path-specification
@@ -748,27 +753,25 @@ visualization and medical image computing.")
         slicer-dicompatcher-5.12
         slicer-extensionwizard-5.12))
 
-;; Slicer 5.12 with all its modules and the Python packages Slicer bundles.
-(define-public slicer-all-5.12
+;; Slicer 5.12 with all its modules.
+(define-public slicer-bundle-5.12
   (package
-    (name "slicer-all-5.12")
+    (name "slicer-bundle-5.12")
     (version (package-version slicer-5.12))
     (source #f)
     (build-system trivial-build-system)
     (arguments (list #:builder #~(mkdir #$output)))
     (propagated-inputs
-     (append (list slicer-5.12
-                   python-numpy-3.12
-                   python-simpleitk-bin
-                   python-requests python-pydicom-3 python-pip
-                   python-scipy)
+     (append (list slicer-5.12)
              %slicer-5.12-loadable-modules
              %slicer-5.12-scripted-modules
              %slicer-5.12-cli-modules))
     (synopsis "3D Slicer 5.12 with all loadable, scripted and CLI modules")
     (description
      "Meta-package that installs 3D Slicer 5.12 together with all its
-loadable, scripted and CLI module packages and the Python packages Slicer
-bundles.")
+loadable, scripted and CLI module packages.")
     (home-page (package-home-page slicer-5.12))
     (license (package-license slicer-5.12))))
+
+(define-public slicer-all-5.12
+  (deprecated-package "slicer-all-5.12" slicer-bundle-5.12))

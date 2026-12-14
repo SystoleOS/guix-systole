@@ -158,9 +158,9 @@ rebased onto Slicer `main`.
   `slicer-resamplescalarvolume-5.12`, ...), built unmodified against the
   installed Slicer as a one-module project, and installed as the CMake package
   `SlicerModule<Module>` in `lib/Slicer-5.12/cmake/`.
-- `slicer-all-5.12` is Slicer with all its modules and the Python packages
-  Slicer bundles (numpy, scipy, SimpleITK, pydicom, requests, pip).  A profile
-  with only `slicer-5.12` has no modules (not even Data).
+- `slicer-5.12` comes with the Python packages Slicer bundles (numpy, scipy,
+  SimpleITK, pydicom, requests, pip) but no modules (not even Data);
+  `slicer-bundle-5.12` is Slicer with all its modules.
 - Extensions (`slicer-liver`, `slicer-sofa`, `slicer-igt`, ...) are built the
   same way, against the installed Slicer and the module packages they use.
 
@@ -236,7 +236,7 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
 
-in a profile with `slicer-all-5.12`, `cmake`, `ninja` and `gcc-toolchain@14`
+in a profile with `slicer-bundle-5.12`, `cmake`, `ninja` and `gcc-toolchain@14`
 (see `doc/slicer-development.md` of guix-systole).
 
 ### Reading the Patches

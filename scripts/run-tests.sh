@@ -173,7 +173,7 @@ test_build() {
 # never allowlisted.
 NETWORK_CHECKERS="home-page,source,github-url,cve,refresh,archival,synopsis,gnu-description"
 NETWORK_LINT_EXTRA=(
-    "slicer-all-5.12"
+    "slicer-bundle-5.12"
     "slicer-preview"
 )
 
@@ -188,7 +188,7 @@ NETWORK_LINT_EXTRA=(
 DERIVATION_TARGETS=(
     "slicer-all-5.8"
     "slicer-all-5.10"
-    "slicer-all-5.12"
+    "slicer-bundle-5.12"
     "slicer-preview"
 )
 

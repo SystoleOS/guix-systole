@@ -23,7 +23,6 @@
   #:use-module (guix utils)
   #:use-module (ice-9 match)
   #:use-module (srfi srfi-1)
-  #:use-module (systole packages python-xyz)
   #:use-module (systole packages slicer-5-12)
   #:export (make-slicer-application))
 
@@ -146,7 +145,7 @@ export SLICERRC~%" app)
                     (format port "exec ~a/bin/Slicer \"$@\"~%" #$slicer)))
                 (chmod launcher #o755))))))
       (propagated-inputs
-       (append (list slicer python-numpy-3.12) modules extra-inputs))
+       (append (list slicer) modules extra-inputs))
       (synopsis synopsis)
       (description description)
       (home-page (package-home-page slicer))

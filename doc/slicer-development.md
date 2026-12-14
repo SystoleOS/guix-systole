@@ -31,7 +31,7 @@ SlicerSOFA:
 
 ```scheme
 (specifications->manifest
- (list "slicer-all-5.12" "sofa-framework"
+ (list "slicer-bundle-5.12" "sofa-framework"
        "cmake" "ninja" "gcc-toolchain@14"))
 ```
 

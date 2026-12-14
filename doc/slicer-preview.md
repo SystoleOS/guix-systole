@@ -2,10 +2,10 @@
 
 `slicer-preview` is 3D Slicer built from its `main` branch (the next
 release in development) with the patch series of `slicer-5.12` rebased
-onto it, against the Slicer 5.12 dependency stack.  `slicer-all-preview`
+onto it, against the Slicer 5.12 dependency stack.  `slicer-bundle-preview`
 adds every module of that source (the `slicer-<module>-preview` packages,
-built like their 5.12 counterparts) and the Python packages Slicer
-bundles; install it, as `slicer-all-5.12` for the release.
+built like their 5.12 counterparts); install it, as `slicer-bundle-5.12`
+for the release.
 
 ## Using it
 
@@ -44,7 +44,7 @@ of ivs-infrastructure):
    newest Slicer main;
 3. regenerate `patches/slicer-preview/` and the pin of
    `(systole packages slicer-preview)`;
-4. build `slicer-all-preview` and run `tests/slicer/smoke-test.py` in it,
+4. build `slicer-bundle-preview` and run `tests/slicer/smoke-test.py` in it,
    headless;
 5. commit to `preview` (signed with the job's own key, authorized in
    `.guix-authorizations`) and push it and the fork branch.

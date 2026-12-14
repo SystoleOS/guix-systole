@@ -8,7 +8,7 @@
 #   channels.scm  pins; generate with guix-systole's scripts/slicer-dev-channels
 #                 so that Slicer is downloaded from substitutes.systoleos.io
 #   manifest.scm  the Slicer packages the extension builds against (e.g.
-#                 slicer-all-5.12, or slicer-5.12 and the module packages it
+#                 slicer-bundle-5.12, or slicer-5.12 and the module packages it
 #                 uses), its other dependencies, and the build tools (cmake,
 #                 ninja, gcc-toolchain@14: the GCC the packages are built with)
 #

@@ -84,4 +84,4 @@
   (slicer-extensionwizard-5.10      slicer-extensionwizard-5.12)
   (slicer-dicomlib-5.10             slicer-dicomlib-5.12)
   (slicer-lineprofile-5.10          slicer-lineprofile-5.12)
-  (slicer-all-5.10                  slicer-all-5.12))
+  (slicer-all-5.10                  slicer-bundle-5.12))

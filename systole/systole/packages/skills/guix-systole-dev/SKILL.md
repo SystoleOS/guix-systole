@@ -41,8 +41,8 @@ systole/
   systole/packages/
     slicer.scm                  # facade: re-exports the Slicer modules below
     slicer-project.scm          # make-slicer-module, make-slicer-extension
-    slicer-5-12.scm             # Slicer 5.12: slicer-5.12, its modules, slicer-all-5.12
-    slicer-preview.scm          # slicer-preview, slicer-all-preview (Slicer main)
+    slicer-5-12.scm             # Slicer 5.12: slicer-5.12, its modules, slicer-bundle-5.12
+    slicer-preview.scm          # slicer-preview, slicer-bundle-preview (Slicer main)
     slicer-5-8.scm, slicer-5-10.scm  # retired: deprecated aliases of the 5.12 packages
     slicerexecutionmodel.scm    # SlicerExecutionModel
     slicer-liver.scm, slicer-sofa.scm, slicer-igt.scm, igsio.scm, ...  # extensions
@@ -140,13 +140,13 @@ guix repl -L systole <<< ',m (systole packages claude-skills)'
 
 # Build a specific package
 guix build -L $(pwd)/systole slicer-cameras-5.12
-guix build -L $(pwd)/systole slicer-all-5.12
+guix build -L $(pwd)/systole slicer-bundle-5.12
 
 # Lint (skip archival check which needs network)
 guix lint -L systole --exclude=archival slicer-cameras-5.12
 
 # Enter a test shell
-guix shell -L $(pwd)/systole slicer-all-5.12
+guix shell -L $(pwd)/systole slicer-bundle-5.12
 
 # Run all fast tests
 ./scripts/run-tests.sh
@@ -176,8 +176,8 @@ guix shell -L $(pwd)/systole slicer-all-5.12
   or link directories.
 - At run time `bin/Slicer` loads the modules of the profile, listed by Guix in
   `SLICER_ADDITIONAL_MODULE_PATHS`.
-- `slicer-all-5.12` is Slicer, all its modules and the Python packages Slicer
-  bundles.
+- `slicer-5.12` propagates the Python packages Slicer bundles (numpy, scipy,
+  SimpleITK, ...); `slicer-bundle-5.12` is Slicer and all its modules.
 
 ### Packaging a Module of Slicer
 
@@ -195,8 +195,8 @@ The dependencies are the module packages whose libraries it links to or that
 it needs at run time; they are propagated.  The package is named
 `slicer-<module in lowercase>-5.12`.  Add it to the matching module list
 (`%slicer-5.12-loadable-modules`, `-scripted-modules`, `-cli-modules`) so
-`slicer-all-5.12` includes it.  The wrapper records the module in the
-`slicer-module` property, from which `slicer-all-preview` builds the same
+`slicer-bundle-5.12` includes it.  The wrapper records the module in the
+`slicer-module` property, from which `slicer-bundle-preview` builds the same
 module against `slicer-preview`.
 
 ### Packaging an Extension
