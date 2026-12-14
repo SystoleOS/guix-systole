@@ -32,7 +32,9 @@
   #:use-module (systole build-system nonfree)
   #:use-module (guix download)
   #:use-module (guix gexp)
+  #:use-module (guix git-download)
   #:use-module (guix packages)
+  #:use-module (guix utils)               ; substitute-keyword-arguments
   #:use-module (gnu packages algebra)      ; eigen
   #:use-module (gnu packages check)        ; python-pytest
   #:use-module (gnu packages cpp)          ; pybind11
@@ -54,6 +56,12 @@
   #:use-module ((systole licenses) #:select (cisst-license))
   #:use-module (systole packages cisst)         ; cisst, cisst-netlib, saw-* (Touch demo)
   #:use-module (gnu packages qt)                ; qtbase-5 for the saw-*-ros wrappers
+  #:use-module (gnu packages code)              ; uncrustify
+  #:use-module (gnu packages game-development)  ; bullet
+  #:use-module (gnu packages graphviz)
+  #:use-module (gnu packages logging)           ; spdlog
+  #:use-module (gnu packages python-check)      ; python-flake8-* plugins
+  #:use-module (gnu packages python-crypto)     ; python-cryptography
   #:use-module (srfi srfi-1)               ; delete-duplicates, append-map
   #:use-module (ice-9 match)               ; match-lambda
   #:export (jazzy-distro))
@@ -2803,9 +2811,7 @@ the upstream @code{yaml-cpp} library shipped by Guix."))
 ;;;
 ;;; rosbag2 stack (ros2/rosbag2@cb8fa19 = 0.26.11).
 ;;;
-;;; Skipped: rosbag2_storage_mcap (needs a third-party mcap C++ library
-;;; not packaged here), rosbag2_examples, rosbag2_performance,
-;;; rosbag2_tests, liblz4_vendor.
+;;; Skipped: rosbag2_examples, rosbag2_performance, rosbag2_tests.
 
 (define %rosbag2-repo "https://github.com/ros2/rosbag2")
 (define %rosbag2-commit "cb8fa198b93bfed90e2417b52b8645fb9ef89c2b")
@@ -3042,20 +3048,91 @@ format before MCAP; still fully supported in jazzy."))
 topics/services, providing the @code{Recorder} and @code{Player}
 components used by @command{ros2 bag record} and @command{ros2 bag play}."))
 
+;;; MCAP storage for rosbag2 (Jazzy's default bag format).
+
+(define-public ros-liblz4-vendor-jazzy
+  ;; package.xml declares: Apache License 2.0 | BSD | GPLv2
+  (with-license
+   (rosbag2-subpkg
+    "liblz4_vendor"
+    #:propagated-inputs (list ros-ament-cmake-jazzy
+                              ros-ament-cmake-vendor-package-jazzy
+                              lz4)
+    #:synopsis "ROS 2 vendor wrapper around system LZ4"
+    #:description
+    "Thin shim that lets ROS 2 packages depend on @code{liblz4_vendor}
+and find the LZ4 library shipped by Guix; no external project is
+built.")
+   (list license:asl2.0 license:bsd-2 license:gpl2)))
+
+;;; mcap_vendor downloads this release at configure time; we hand it
+;;; the source instead.  The snippet is upstream's
+;;; patches/0001-fix-gcc15.patch, which mcap_vendor applies with
+;;; `git apply' in the download directory.
+(define %mcap-cpp-source
+  (origin
+    (method git-fetch)
+    (uri (git-reference
+          (url "https://github.com/foxglove/mcap")
+          (commit "releases/cpp/v1.3.1")))
+    (file-name "mcap-cpp-1.3.1-checkout")
+    (sha256
+     (base32 "0sdbc6zw7rbhhax35qvqcywm31ny6ncsj7kpv1zc3kqknvkm2bgw"))
+    (modules '((guix build utils)))
+    (snippet
+     '(substitute* "cpp/mcap/include/mcap/types.hpp"
+        (("#include <cstddef>")
+         "#include <cstddef>\n#include <cstdint>")))))
+
+(define-public ros-mcap-vendor-jazzy
+  (make-ros2-ament-cmake-package
+   #:distro jazzy-distro
+   #:ros-name "mcap_vendor"
+   #:version %rosbag2-version
+   #:repo %rosbag2-repo
+   #:commit %rosbag2-commit
+   #:hash %rosbag2-hash
+   #:module-subdir "mcap_vendor"
+   #:home-page %rosbag2-repo
+   #:extra-configure-flags
+   #~(list (string-append "-DFETCHCONTENT_SOURCE_DIR_MCAP="
+                          #$%mcap-cpp-source))
+   #:propagated-inputs (list ros-ament-cmake-jazzy
+                             ros-liblz4-vendor-jazzy
+                             ros-zstd-vendor-jazzy
+                             lz4
+                             `(,zstd "lib"))
+   #:synopsis "MCAP C++ library for rosbag2"
+   #:description
+   "@code{mcap_vendor} builds the header-based MCAP C++ library from
+Foxglove into a shared library for rosbag2."))
+
+(define-public ros-rosbag2-storage-mcap-jazzy
+  (rosbag2-subpkg
+   "rosbag2_storage_mcap"
+   #:propagated-inputs (list ros-ament-cmake-jazzy
+                             ros-ament-cmake-python-jazzy
+                             ros-ament-index-cpp-jazzy
+                             ros-mcap-vendor-jazzy
+                             ros-pluginlib-jazzy
+                             ros-rcutils-jazzy
+                             ros-rosbag2-storage-jazzy
+                             ros-yaml-cpp-vendor-jazzy)
+   #:synopsis "MCAP storage plugin for rosbag2"
+   #:description
+   "@code{rosbag2_storage_mcap} lets @command{ros2 bag} record to and
+play from MCAP files, the default bag format of Jazzy."))
+
 (define-public ros-rosbag2-storage-default-plugins-jazzy
   (rosbag2-subpkg
    "rosbag2_storage_default_plugins"
-   ;; Meta-package; depends on rosbag2_storage_sqlite3 only (we skip
-   ;; rosbag2_storage_mcap because the mcap C++ library isn't packaged
-   ;; here yet).
    #:propagated-inputs (list ros-ament-cmake-jazzy
+                             ros-rosbag2-storage-mcap-jazzy
                              ros-rosbag2-storage-sqlite3-jazzy)
    #:synopsis "Meta-package aggregating the default rosbag2 storage plugins"
    #:description
    "Meta-package that pulls in the default @code{rosbag2} storage
-plugins provided by guix-systole.  Upstream also bundles
-@code{rosbag2_storage_mcap} here; we currently omit it because the
-third-party @code{mcap} C++ library is not yet packaged."))
+plugins: MCAP, the default format, and SQLite 3."))
 
 (define-public ros-rosbag2-py-jazzy
   (rosbag2-subpkg
@@ -3554,6 +3631,530 @@ sensable_phantom}.")
    cisst-license))
 
 ;;;
+;;; Completing ros_base.
+;;;
+;;; The packages below are the remaining non-meta members of the
+;;; ros_core and ros_base variants (ros2/variants) for Jazzy.  Not
+;;; packaged, on purpose: the Fast DDS middleware and its typesupports
+;;; (Cyclone DDS is the middleware here), RTI Connext (proprietary),
+;;; iceoryx (optional shared-memory transport of Cyclone DDS),
+;;; rosidl_generator_rs (Rust bindings), gtest_vendor/gmock_vendor
+;;; (Guix's googletest is used directly) and the pure meta-packages
+;;; (ros_core, ros_base, common_interfaces, geometry2, rosbag2,
+;;; ros2cli_common_extensions), whose role ros-jazzy plays.
+
+(define-public ros-ament-cmake-auto-jazzy
+  (ament-cmake-subpkg
+   "ament_cmake_auto"
+   #:propagated-inputs (list ros-ament-cmake-jazzy
+                             ros-ament-cmake-gmock-jazzy
+                             ros-ament-cmake-gtest-jazzy)
+   #:synopsis "Convenience CMake functions for ament packages"
+   #:description
+   "@code{ament_cmake_auto} provides @code{ament_auto_find_build_dependencies},
+@code{ament_auto_add_library} and related functions that derive the build
+from the dependencies declared in @file{package.xml}."))
+
+;;; ament/ament_lint — linters and their CMake test integration.
+
+(define %ament-lint-repo "https://github.com/ament/ament_lint")
+(define %ament-lint-commit "9121ac787058642730206a52daba614f9c86b0fb")
+(define %ament-lint-hash
+  (base32 "1ndw339ihj7rkszl5vyd0a2a198m11l0fx58gfrrv0ryxqlninwi"))
+(define %ament-lint-version "0.17.5")
+
+(define* (ament-lint-subpkg ros-name #:key
+                            (python? #f)
+                            (propagated-inputs '())
+                            synopsis description)
+  "Helper for the sub-packages of ament/ament_lint (jazzy).  PYTHON?
+selects the ament_python factory for the linters themselves; their
+ament_cmake_* wrappers are CMake packages."
+  ((if python?
+       make-ros2-ament-python-package
+       make-ros2-ament-cmake-package)
+   #:distro jazzy-distro
+   #:ros-name ros-name
+   #:version %ament-lint-version
+   #:repo %ament-lint-repo
+   #:commit %ament-lint-commit
+   #:hash %ament-lint-hash
+   #:module-subdir ros-name
+   #:propagated-inputs propagated-inputs
+   #:home-page %ament-lint-repo
+   #:synopsis synopsis
+   #:description description))
+
+(define-public ros-ament-lint-jazzy
+  (ament-lint-subpkg
+   "ament_lint"
+   #:python? #t
+   #:synopsis "Common API of the ament linters"
+   #:description
+   "@code{ament_lint} holds the code shared by the ament linter
+packages, such as the xUnit result file writer."))
+
+(define-public ros-ament-copyright-jazzy
+  (ament-lint-subpkg
+   "ament_copyright"
+   #:python? #t
+   #:propagated-inputs (list ros-ament-lint-jazzy
+                             python-importlib-metadata)
+   #:synopsis "Copyright and license checker for ROS 2 sources"
+   #:description
+   "@command{ament_copyright} checks that source files carry copyright
+and license notices."))
+
+(define-public ros-ament-cppcheck-jazzy
+  (ament-lint-subpkg
+   "ament_cppcheck"
+   #:python? #t
+   #:propagated-inputs (list cppcheck)
+   #:synopsis "Cppcheck static analysis for ROS 2 packages"
+   #:description
+   "@command{ament_cppcheck} runs Cppcheck on C and C++ code and writes
+xUnit result files."))
+
+(define-public ros-ament-cpplint-jazzy
+  ;; package.xml declares: Apache License 2.0 | BSD (bundled cpplint)
+  (with-license
+   (ament-lint-subpkg
+    "ament_cpplint"
+    #:python? #t
+    #:synopsis "Google C++ style checking for ROS 2 packages"
+    #:description
+    "@command{ament_cpplint} checks C and C++ code against the Google
+style conventions with a bundled copy of cpplint and writes xUnit result
+files.")
+   (list license:asl2.0 license:bsd-3)))
+
+(define-public ros-ament-flake8-jazzy
+  (ament-lint-subpkg
+   "ament_flake8"
+   #:python? #t
+   #:propagated-inputs (list ros-ament-lint-jazzy
+                             python-flake8
+                             python-flake8-builtins
+                             python-flake8-comprehensions
+                             python-flake8-docstrings
+                             python-flake8-import-order
+                             python-flake8-quotes)
+   #:synopsis "flake8 checking for ROS 2 Python code"
+   #:description
+   "@command{ament_flake8} checks Python code for style and syntax with
+flake8 and the plugins ROS 2 enables by default."))
+
+(define-public ros-ament-lint-cmake-jazzy
+  (ament-lint-subpkg
+   "ament_lint_cmake"
+   #:python? #t
+   #:synopsis "CMake code linting for ROS 2 packages"
+   #:description
+   "@command{ament_lint_cmake} lints CMake code with a bundled copy of
+cmakelint and writes xUnit result files."))
+
+(define-public ros-ament-pep257-jazzy
+  ;; package.xml declares: Apache License 2.0 | MIT
+  (with-license
+   (ament-lint-subpkg
+    "ament_pep257"
+    #:python? #t
+    #:propagated-inputs (list ros-ament-lint-jazzy
+                              python-pydocstyle)
+    #:synopsis "PEP 257 docstring checking for ROS 2 Python code"
+    #:description
+    "@command{ament_pep257} checks Python docstrings against PEP 257
+with pydocstyle and writes xUnit result files.")
+   (list license:asl2.0 license:expat)))
+
+(define-public ros-uncrustify-vendor-jazzy
+  ;; package.xml declares: Apache License 2.0 | GNU General Public License v2.0
+  (with-license
+   (make-ros2-ament-cmake-package
+    #:distro jazzy-distro
+    #:ros-name "uncrustify_vendor"
+    #:version "3.0.1"
+    #:repo "https://github.com/ament/uncrustify_vendor"
+    #:commit "e3492bf8846c36e8686a11f2af45f361be8a790b"
+    #:hash (base32 "0d273ff76ckyrk9181flx1a13zy4b94ck4nyspra73a6dqhsg4j9")
+    #:propagated-inputs (list ros-ament-cmake-jazzy
+                              ros-ament-cmake-vendor-package-jazzy
+                              uncrustify)
+    #:home-page "https://github.com/ament/uncrustify_vendor"
+    #:synopsis "ROS 2 vendor wrapper around system uncrustify"
+    #:description
+    "Thin shim that lets ROS 2 packages depend on
+@code{uncrustify_vendor} and find the @command{uncrustify} shipped by
+Guix; no external project is built.")
+   (list license:asl2.0 license:gpl2)))
+
+(define-public ros-ament-uncrustify-jazzy
+  (ament-lint-subpkg
+   "ament_uncrustify"
+   #:python? #t
+   #:propagated-inputs (list ros-uncrustify-vendor-jazzy)
+   #:synopsis "uncrustify style checking for ROS 2 C and C++ code"
+   #:description
+   "@command{ament_uncrustify} checks and reformats C and C++ code with
+uncrustify and the ROS 2 configuration, and writes xUnit result
+files."))
+
+(define-public ros-ament-xmllint-jazzy
+  (ament-lint-subpkg
+   "ament_xmllint"
+   #:python? #t
+   #:propagated-inputs (list ros-ament-lint-jazzy
+                             libxml2)
+   #:synopsis "XML checking for ROS 2 packages"
+   #:description
+   "@command{ament_xmllint} validates XML files, such as package
+manifests, with xmllint and writes xUnit result files."))
+
+(define-public ros-ament-lint-auto-jazzy
+  (ament-lint-subpkg
+   "ament_lint_auto"
+   #:propagated-inputs (list ros-ament-cmake-core-jazzy
+                             ros-ament-cmake-test-jazzy)
+   #:synopsis "Run the linters a ROS 2 package declares"
+   #:description
+   "@code{ament_lint_auto} adds a test for every linter listed as a test
+dependency in @file{package.xml}."))
+
+(define* (ament-cmake-linter ros-name linter what)
+  (ament-lint-subpkg
+   ros-name
+   #:propagated-inputs (list ros-ament-cmake-core-jazzy
+                             ros-ament-cmake-test-jazzy
+                             linter)
+   #:synopsis (string-append "CMake API for " what " in ROS 2 packages")
+   #:description
+   (string-append "@code{" ros-name "} registers " what " as a CTest
+test of an ament_cmake package.")))
+
+(define-public ros-ament-cmake-copyright-jazzy
+  (ament-cmake-linter "ament_cmake_copyright" ros-ament-copyright-jazzy
+                      "the copyright check"))
+
+(define-public ros-ament-cmake-cppcheck-jazzy
+  (ament-cmake-linter "ament_cmake_cppcheck" ros-ament-cppcheck-jazzy
+                      "Cppcheck"))
+
+(define-public ros-ament-cmake-cpplint-jazzy
+  (ament-cmake-linter "ament_cmake_cpplint" ros-ament-cpplint-jazzy
+                      "cpplint"))
+
+(define-public ros-ament-cmake-flake8-jazzy
+  (ament-cmake-linter "ament_cmake_flake8" ros-ament-flake8-jazzy
+                      "flake8"))
+
+(define-public ros-ament-cmake-lint-cmake-jazzy
+  (ament-cmake-linter "ament_cmake_lint_cmake" ros-ament-lint-cmake-jazzy
+                      "cmakelint"))
+
+(define-public ros-ament-cmake-pep257-jazzy
+  (ament-cmake-linter "ament_cmake_pep257" ros-ament-pep257-jazzy
+                      "the PEP 257 check"))
+
+(define-public ros-ament-cmake-uncrustify-jazzy
+  (ament-cmake-linter "ament_cmake_uncrustify" ros-ament-uncrustify-jazzy
+                      "uncrustify"))
+
+(define-public ros-ament-cmake-xmllint-jazzy
+  (ament-cmake-linter "ament_cmake_xmllint" ros-ament-xmllint-jazzy
+                      "xmllint"))
+
+(define-public ros-ament-lint-common-jazzy
+  (ament-lint-subpkg
+   "ament_lint_common"
+   #:propagated-inputs (list ros-ament-cmake-core-jazzy
+                             ros-ament-cmake-export-dependencies-jazzy
+                             ros-ament-cmake-copyright-jazzy
+                             ros-ament-cmake-cppcheck-jazzy
+                             ros-ament-cmake-cpplint-jazzy
+                             ros-ament-cmake-flake8-jazzy
+                             ros-ament-cmake-lint-cmake-jazzy
+                             ros-ament-cmake-pep257-jazzy
+                             ros-ament-cmake-uncrustify-jazzy
+                             ros-ament-cmake-xmllint-jazzy)
+   #:synopsis "The linters ROS 2 packages commonly enable"
+   #:description
+   "@code{ament_lint_common} depends on the set of linters most ROS 2
+packages run through @code{ament_lint_auto}."))
+
+;;; Environment, launch testing and command-line extensions.
+
+(define-public ros-ros-environment-jazzy
+  (make-ros2-ament-cmake-package
+   #:distro jazzy-distro
+   #:ros-name "ros_environment"
+   #:version "4.2.1"
+   #:repo "https://github.com/ros/ros_environment"
+   #:commit "700bc3fe477cbe64cf50863968a4fbee2833ecff"
+   #:hash (base32 "1a11d71g0hy0pkp2smcrc9gwqbca9z0fx2cpxjixi572dv16f0bp")
+   #:propagated-inputs (list ros-ament-cmake-core-jazzy)
+   #:home-page "https://github.com/ros/ros_environment"
+   #:synopsis "ROS_VERSION and ROS_DISTRO environment hooks"
+   #:description
+   "@code{ros_environment} installs the environment hooks that set
+@env{ROS_VERSION}, @env{ROS_DISTRO}, @env{ROS_PYTHON_VERSION} and
+@env{ROS_AUTOMATIC_DISCOVERY_RANGE} when a ROS 2 workspace is
+sourced."))
+
+(define-public ros-launch-testing-ros-jazzy
+  (make-ros2-ament-python-package
+   #:distro jazzy-distro
+   #:ros-name "launch_testing_ros"
+   #:version "0.26.13"
+   #:repo "https://github.com/ros2/launch_ros"
+   #:commit "97b758478d8bf343a1e83ab419210d790da53d80"
+   #:hash (base32 "08c6wswy6iv529r1z1slynki90mx49zcy5bwb8kc2gs1r6ghjfxp")
+   #:module-subdir "launch_testing_ros"
+   #:propagated-inputs (list ros-ament-index-python-jazzy
+                             ros-launch-ros-jazzy
+                             ros-launch-testing-jazzy
+                             ros-rclpy-jazzy)
+   #:home-page "https://github.com/ros2/launch_ros"
+   #:synopsis "ROS 2 helpers for launch_testing"
+   #:description
+   "@code{launch_testing_ros} adds ROS-aware helpers, such as message
+waiting and node fixtures, to @code{launch_testing}."))
+
+(define-public ros-ros2doctor-jazzy
+  (ros2cli-subpkg
+   "ros2doctor"
+   #:propagated-inputs (list ros-ament-index-python-jazzy
+                             ros-rclpy-jazzy
+                             ros-ros2cli-jazzy
+                             ros-ros-environment-jazzy
+                             ros-std-msgs-jazzy
+                             python-catkin-pkg
+                             python-importlib-metadata
+                             python-psutil
+                             python-rosdistro)
+   #:synopsis "ros2 doctor — check a ROS 2 setup for problems"
+   #:description
+   "Implements @command{ros2 doctor}, which reports platform, network,
+middleware and package information and warns about common problems."))
+
+(define-public ros-ros2plugin-jazzy
+  ;; Lives in ros/pluginlib, not ros2/ros2cli.
+  (make-ros2-ament-python-package
+   #:distro jazzy-distro
+   #:ros-name "ros2plugin"
+   #:version "5.4.6"
+   #:repo "https://github.com/ros/pluginlib"
+   #:commit "d09dc3eb672b6b4ea3a7c8f2c1189e08bbbfa1e1"
+   #:hash (base32 "1h95da4kf6b5m0r9pfbmypsga31lixwph230b5pzi6nmls80wh4i")
+   #:module-subdir "ros2plugin"
+   #:propagated-inputs (list ros-ament-index-python-jazzy
+                             ros-rclpy-jazzy
+                             ros-ros2cli-jazzy
+                             ros-ros2pkg-jazzy)
+   #:home-page "https://github.com/ros/pluginlib"
+   #:synopsis "ros2 plugin — list pluginlib plugins"
+   #:description
+   "Implements @command{ros2 plugin list}, which lists the plugins
+registered with pluginlib."))
+
+(define %sros2-repo "https://github.com/ros2/sros2")
+(define %sros2-commit "80a08ffa1bccd2de602c2acd120b209ad5f8ce83")
+(define %sros2-hash
+  (base32 "0705xib018gl9kb1zskfy280vawsr2ajpn0l53v981y7rgvfg8ml"))
+(define %sros2-version "0.13.6")
+
+(define %sros2-base
+  (make-ros2-ament-python-package
+   #:distro jazzy-distro
+   #:ros-name "sros2"
+   #:version %sros2-version
+   #:repo %sros2-repo
+   #:commit %sros2-commit
+   #:hash %sros2-hash
+   #:module-subdir "sros2"
+   #:propagated-inputs (list ros-ament-index-python-jazzy
+                             ros-rclpy-jazzy
+                             ros-ros2cli-jazzy
+                             python-argcomplete
+                             python-cryptography
+                             python-importlib-resources
+                             python-lxml)
+   #:home-page %sros2-repo
+   #:synopsis "ros2 security — manage ROS 2 security keys"
+   #:description
+   "@code{sros2} implements @command{ros2 security}, which creates the
+keystore, enclaves and permission files of secure ROS 2 (DDS
+Security)."))
+
+(define-public ros-sros2-jazzy
+  (package
+    (inherit %sros2-base)
+    (arguments
+     (substitute-keyword-arguments (package-arguments %sros2-base)
+       ((#:phases phases)
+        ;; Importing sros2 looks its own share directory up in the ament
+        ;; index, so the import check needs the output on the path.
+        #~(modify-phases #$phases
+            (add-before 'sanity-check 'add-output-to-ament-prefix-path
+              (lambda _
+                (setenv "AMENT_PREFIX_PATH"
+                        (string-append #$output ":"
+                                       (or (getenv "AMENT_PREFIX_PATH")
+                                           "")))))))))))
+
+(define-public ros-sros2-cmake-jazzy
+  (make-ros2-ament-cmake-package
+   #:distro jazzy-distro
+   #:ros-name "sros2_cmake"
+   #:version %sros2-version
+   #:repo %sros2-repo
+   #:commit %sros2-commit
+   #:hash %sros2-hash
+   #:module-subdir "sros2_cmake"
+   #:propagated-inputs (list ros-ament-cmake-jazzy
+                             ros-ament-cmake-test-jazzy
+                             ros-ros2cli-jazzy
+                             ros-sros2-jazzy)
+   #:home-page %sros2-repo
+   #:synopsis "CMake macros to set up ROS 2 security for tests"
+   #:description
+   "@code{sros2_cmake} provides @code{ros2_secure_node}, which generates
+the security files a node needs when tests run with DDS Security."))
+
+;;; spdlog logging back-end (Jazzy's default for rcl).
+
+(define-public ros-spdlog-vendor-jazzy
+  ;; package.xml declares: Apache License 2.0 | MIT
+  (with-license
+   (make-ros2-ament-cmake-package
+    #:distro jazzy-distro
+    #:ros-name "spdlog_vendor"
+    #:version "1.6.2"
+    #:repo "https://github.com/ros2/spdlog_vendor"
+    #:commit "cd399009a655b88a16b2a2c3a9cd0c9f64140d38"
+    #:hash (base32 "17xq7lkrnsdmw3qn81yfrvyq8niw2v9v3w8629kjhzp4ikb72cwc")
+    #:propagated-inputs (list ros-ament-cmake-jazzy
+                              ros-ament-cmake-vendor-package-jazzy
+                              spdlog)
+    #:home-page "https://github.com/ros2/spdlog_vendor"
+    #:synopsis "ROS 2 vendor wrapper around system spdlog"
+    #:description
+    "Thin shim that lets ROS 2 packages depend on @code{spdlog_vendor}
+and find the spdlog library shipped by Guix; no external project is
+built.")
+   (list license:asl2.0 license:expat)))
+
+(define-public ros-rcl-logging-spdlog-jazzy
+  (make-ros2-ament-cmake-package
+   #:distro jazzy-distro
+   #:ros-name "rcl_logging_spdlog"
+   #:version %rcl-logging-version
+   #:repo %rcl-logging-repo
+   #:commit %rcl-logging-commit
+   #:hash %rcl-logging-hash
+   #:module-subdir "rcl_logging_spdlog"
+   #:propagated-inputs (list ros-ament-cmake-ros-jazzy
+                             ros-rcl-logging-interface-jazzy
+                             ros-rcpputils-jazzy
+                             ros-rcutils-jazzy
+                             ros-spdlog-vendor-jazzy
+                             spdlog)
+   #:home-page %rcl-logging-repo
+   #:synopsis "spdlog logging back-end for ROS 2"
+   #:description
+   "@code{rcl_logging_spdlog} implements the rcl logging interface with
+spdlog: node log messages also go to a file under @file{~/.ros/log}."))
+
+;;; More of common_interfaces and geometry2.
+
+(define-public ros-sensor-msgs-py-jazzy
+  ;; package.xml declares: BSD
+  (with-license
+   (make-ros2-ament-python-package
+    #:distro jazzy-distro
+    #:ros-name "sensor_msgs_py"
+    #:version %common-interfaces-version
+    #:repo %common-interfaces-repo
+    #:commit %common-interfaces-commit
+    #:hash %common-interfaces-hash
+    #:module-subdir "sensor_msgs_py"
+    #:propagated-inputs (list ros-sensor-msgs-jazzy
+                              ros-std-msgs-jazzy
+                              python-numpy)
+    #:home-page %common-interfaces-repo
+    #:synopsis "Python helpers for sensor_msgs point clouds"
+    #:description
+    "@code{sensor_msgs_py} creates and reads @code{PointCloud2} messages
+from Python, converting to and from NumPy arrays.")
+   license:bsd-3))
+
+(define-public ros-tf2-bullet-jazzy
+  ;; package.xml declares: BSD
+  (with-license
+   (geometry2-subpkg
+    "tf2_bullet"
+    #:propagated-inputs (list ros-ament-cmake-jazzy
+                              ros-geometry-msgs-jazzy
+                              ros-tf2-jazzy
+                              ros-tf2-ros-jazzy
+                              bullet)
+    #:synopsis "tf2 conversions for Bullet types"
+    #:description
+    "@code{tf2_bullet} converts between tf2 transforms and the vector and
+transform types of the Bullet physics library.")
+   license:bsd-3))
+
+(define-public ros-tf2-tools-jazzy
+  ;; package.xml declares: BSD
+  (with-license
+   (make-ros2-ament-python-package
+    #:distro jazzy-distro
+    #:ros-name "tf2_tools"
+    #:version %geometry2-version
+    #:repo %geometry2-repo
+    #:commit %geometry2-commit
+    #:hash %geometry2-hash
+    #:module-subdir "tf2_tools"
+    #:propagated-inputs (list ros-rclpy-jazzy
+                              ros-tf2-msgs-jazzy
+                              ros-tf2-py-jazzy
+                              ros-tf2-ros-py-jazzy
+                              graphviz
+                              python-pyyaml)
+    #:home-page %geometry2-repo
+    #:synopsis "Inspection tools for the tf2 transform tree"
+    #:description
+    "@code{tf2_tools} provides @command{view_frames}, which draws the
+current tf2 transform tree to a PDF with Graphviz.")
+   license:bsd-3))
+
+(define-public ros-python-orocos-kdl-vendor-jazzy
+  ;; package.xml declares: Apache License 2.0 | LGPL-2.1-or-later
+  (with-license
+   (make-ros2-ament-cmake-package
+    #:distro jazzy-distro
+    #:ros-name "python_orocos_kdl_vendor"
+    #:version "0.5.2"
+    #:repo "https://github.com/ros2/orocos_kdl_vendor"
+    #:commit "54d67325699a06bf9d2e7ba66161526f09138d63"
+    #:hash (base32 "0rzi2qm24fvxsxfjgah7sqa5v0b43fn19cfw3s8isafj95h3kms5")
+    #:module-subdir "python_orocos_kdl_vendor"
+    ;; PyKDL from Guix must be importable at configure time, or the
+    ;; package fetches and builds its own copy.
+    #:propagated-inputs (list ros-ament-cmake-jazzy
+                              ros-ament-cmake-python-jazzy
+                              ros-orocos-kdl-vendor-jazzy
+                              ros-pybind11-vendor-jazzy
+                              ros-python-cmake-module-jazzy
+                              python-orocos-kinematics-dynamics)
+    #:home-page "https://github.com/ros2/orocos_kdl_vendor"
+    #:synopsis "ROS 2 vendor wrapper around PyKDL"
+    #:description
+    "Thin shim that lets ROS 2 packages depend on
+@code{python_orocos_kdl_vendor} and import the PyKDL bindings shipped
+by Guix; no external project is built.")
+   (list license:asl2.0 license:lgpl2.1+)))
+
+;;;
 ;;; Aggregation meta-package.
 ;;;
 ;;; Phase 1 will grow this package's propagated-inputs tier by tier until
@@ -3661,7 +4262,20 @@ sensable_phantom}.")
    ros-pybind11-vendor-jazzy
    ros-rpyutils-jazzy
    ros-rosidl-generator-py-jazzy
-   ros-rclpy-jazzy))
+   ros-rclpy-jazzy
+
+   ;; logging, linters, environment, security, tooling
+   ros-spdlog-vendor-jazzy
+   ros-rcl-logging-spdlog-jazzy
+   ros-ament-cmake-auto-jazzy
+   ros-ament-lint-auto-jazzy
+   ros-ament-lint-common-jazzy
+   ros-ros-environment-jazzy
+   ros-launch-testing-ros-jazzy
+   ros-ros2doctor-jazzy
+   ros-ros2plugin-jazzy
+   ros-sros2-jazzy
+   ros-sros2-cmake-jazzy))
 
 ;;;
 ;;; Phase 2 ros_base package list — layered on top of ros_core.
@@ -3759,6 +4373,9 @@ sensable_phantom}.")
    ros-rosbag2-compression-zstd-jazzy
    ros-rosbag2-storage-sqlite3-jazzy
    ros-rosbag2-transport-jazzy
+   ros-liblz4-vendor-jazzy
+   ros-mcap-vendor-jazzy
+   ros-rosbag2-storage-mcap-jazzy
    ros-rosbag2-storage-default-plugins-jazzy
    ros-rosbag2-py-jazzy
    ros-ros2bag-jazzy
@@ -3767,7 +4384,13 @@ sensable_phantom}.")
    ros-turtlesim-jazzy
    ros-object-recognition-msgs-jazzy
    ros-octomap-msgs-jazzy
-   ros-moveit-msgs-jazzy))
+   ros-moveit-msgs-jazzy
+
+   ;; rest of ros_base
+   ros-sensor-msgs-py-jazzy
+   ros-tf2-bullet-jazzy
+   ros-tf2-tools-jazzy
+   ros-python-orocos-kdl-vendor-jazzy))
 
 ;;;
 ;;; ros-jazzy aggregation meta-package.
