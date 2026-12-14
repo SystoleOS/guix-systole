@@ -81,6 +81,10 @@ For nodes on the same machine, keep discovery on the loopback interface:
 export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
 ```
 
+`ros2` commands share a background daemon.  One started while discovery
+was not working stays that way and makes later `ros2` commands hang,
+even with the setting above; stop it with `ros2 daemon stop`.
+
 ## Logging and bags
 
 - `rcl` logs through spdlog, Jazzy's default: node log messages also go
