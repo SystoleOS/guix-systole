@@ -131,6 +131,21 @@ data by the PlusLib test suite.
              "-DBUILD_SHARED_LIBS:BOOL=ON"
              ;; Enable OpenIGTLink protocol support (we have it packaged)
              "-DPLUS_USE_OpenIGTLink:BOOL=ON"
+             ;; Build and install the command-line tools, PlusServer among
+             ;; them; only the PlusBuild superbuild sets this otherwise.
+             "-DPLUSBUILD_BUILD_PlusLib_TOOLS:BOOL=ON"
+             ;; libvtkAddon links VTK's Python wrapping libraries, which
+             ;; leave the Python C API to the embedding program (Slicer).
+             ;; The tools embed no Python, so link them to libpython.
+             ;; ITK's I/O factory registration in the calibration tools also
+             ;; names the Scanco reader of itk-slicer, which their link line
+             ;; lacks.
+             (string-append "-DCMAKE_EXE_LINKER_FLAGS="
+                            #$python "/lib/libpython"
+                            #$(version-major+minor (package-version python))
+                            ".so "
+                            #$(this-package-input "itk-slicer")
+                            "/lib/libitkIOScanco-5.4.so")
              ;; Enable Qt widget library (required by fCal and PlusServerLauncher
              ;; in PlusApp, which include QPlusConfigFileSaverDialog.h etc.)
              "-DPLUS_BUILD_WIDGETS:BOOL=ON"
