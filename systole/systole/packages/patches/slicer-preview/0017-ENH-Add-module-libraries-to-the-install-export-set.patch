@@ -21,7 +21,7 @@ project (see UseSlicer.cmake).
  3 files changed, 63 insertions(+), 27 deletions(-)
 
 diff --git a/CMake/SlicerMacroBuildLoadableModule.cmake b/CMake/SlicerMacroBuildLoadableModule.cmake
-index 667791d636..4947353fba 100644
+index 667791d63..4947353fb 100644
 --- a/CMake/SlicerMacroBuildLoadableModule.cmake
 +++ b/CMake/SlicerMacroBuildLoadableModule.cmake
 @@ -262,26 +262,38 @@ macro(slicerMacroBuildLoadableModule)
@@ -73,7 +73,7 @@ index 667791d636..4947353fba 100644
    if(NOT LOADABLEMODULE_NO_INSTALL AND ${LOADABLEMODULE_NAME}_DEVELOPMENT_INSTALL)
      # Install headers
 diff --git a/CMake/SlicerMacroBuildModuleQtLibrary.cmake b/CMake/SlicerMacroBuildModuleQtLibrary.cmake
-index 23296195f6..3880a2c30a 100644
+index 23296195f..3880a2c30 100644
 --- a/CMake/SlicerMacroBuildModuleQtLibrary.cmake
 +++ b/CMake/SlicerMacroBuildModuleQtLibrary.cmake
 @@ -204,26 +204,38 @@ macro(SlicerMacroBuildModuleQtLibrary)
@@ -125,7 +125,7 @@ index 23296195f6..3880a2c30a 100644
    if(NOT MODULEQTLIBRARY_NO_INSTALL AND ${MODULEQTLIBRARY_NAME}_DEVELOPMENT_INSTALL)
      # Install headers
 diff --git a/CMake/SlicerMacroBuildModuleVTKLibrary.cmake b/CMake/SlicerMacroBuildModuleVTKLibrary.cmake
-index 9e7246a936..4113be327f 100644
+index 9e7246a93..4113be327 100644
 --- a/CMake/SlicerMacroBuildModuleVTKLibrary.cmake
 +++ b/CMake/SlicerMacroBuildModuleVTKLibrary.cmake
 @@ -144,26 +144,38 @@ macro(SlicerMacroBuildModuleVTKLibrary)

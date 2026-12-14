@@ -18,7 +18,7 @@ Use os.path.abspath(__file__), which does not resolve symbolic links.
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/Modules/Loadable/SubjectHierarchy/Widgets/Python/SubjectHierarchyPlugins/__init__.py b/Modules/Loadable/SubjectHierarchy/Widgets/Python/SubjectHierarchyPlugins/__init__.py
-index 2cbe1bc73a..1c7a843575 100644
+index 2cbe1bc73..1c7a84357 100644
 --- a/Modules/Loadable/SubjectHierarchy/Widgets/Python/SubjectHierarchyPlugins/__init__.py
 +++ b/Modules/Loadable/SubjectHierarchy/Widgets/Python/SubjectHierarchyPlugins/__init__.py
 @@ -5,7 +5,7 @@ import traceback

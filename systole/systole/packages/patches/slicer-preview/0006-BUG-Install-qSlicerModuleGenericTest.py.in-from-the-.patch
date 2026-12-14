@@ -16,7 +16,7 @@ Install it from ${CMAKE_CURRENT_SOURCE_DIR}.
  1 file changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/Base/QTCore/Testing/Python/CMakeLists.txt b/Base/QTCore/Testing/Python/CMakeLists.txt
-index 97f6442fc6..bb3057365c 100644
+index 97f6442fc..bb3057365 100644
 --- a/Base/QTCore/Testing/Python/CMakeLists.txt
 +++ b/Base/QTCore/Testing/Python/CMakeLists.txt
 @@ -12,9 +12,11 @@ set(Slicer_PYTHON_MODULE_TEST_TEMPLATES_DIR ${CMAKE_CURRENT_SOURCE_DIR}

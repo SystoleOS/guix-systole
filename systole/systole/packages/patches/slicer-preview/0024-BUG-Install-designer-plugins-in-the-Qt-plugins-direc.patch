@@ -16,7 +16,7 @@ the class 'qMRMLWidget'").
  1 file changed, 6 insertions(+)
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index a5ca8e0541..2eff0ba73c 100644
+index a5ca8e054..2eff0ba73 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -1069,6 +1069,12 @@ endif()

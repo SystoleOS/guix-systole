@@ -13,7 +13,7 @@ when the module is built against an installed Slicer.
  1 file changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/Modules/Loadable/Sequences/Widgets/CMakeLists.txt b/Modules/Loadable/Sequences/Widgets/CMakeLists.txt
-index ed3c59ce5f..eac03c83ed 100644
+index ed3c59ce5..eac03c83e 100644
 --- a/Modules/Loadable/Sequences/Widgets/CMakeLists.txt
 +++ b/Modules/Loadable/Sequences/Widgets/CMakeLists.txt
 @@ -47,7 +47,9 @@ SlicerMacroBuildModuleWidgets(

@@ -32,7 +32,7 @@ which is typically used with the compiler of the system it is installed on.
  create mode 100644 CMake/SlicerFunctionConfigureInstallTreeConfig.cmake
 
 diff --git a/CMake/SlicerConfig.cmake.in b/CMake/SlicerConfig.cmake.in
-index 4c3c9908f5..5848cefe75 100644
+index 4c3c9908f..5848cefe7 100644
 --- a/CMake/SlicerConfig.cmake.in
 +++ b/CMake/SlicerConfig.cmake.in
 @@ -3,7 +3,9 @@
@@ -56,7 +56,7 @@ index 4c3c9908f5..5848cefe75 100644
  set(vtkAddon_CMAKE_DIR "@vtkAddon_CMAKE_DIR@")
 diff --git a/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake b/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake
 new file mode 100644
-index 0000000000..eb3b924d19
+index 000000000..eb3b924d1
 --- /dev/null
 +++ b/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake
 @@ -0,0 +1,184 @@
@@ -245,7 +245,7 @@ index 0000000000..eb3b924d19
 +  endif()
 +endfunction()
 diff --git a/CMake/SlicerGenerateSlicerConfig.cmake b/CMake/SlicerGenerateSlicerConfig.cmake
-index 7a94b67d03..48aac72c5d 100644
+index 7a94b67d0..48aac72c5 100644
 --- a/CMake/SlicerGenerateSlicerConfig.cmake
 +++ b/CMake/SlicerGenerateSlicerConfig.cmake
 @@ -249,3 +249,18 @@ set(Slicer_TARGETS_FILE "${Slicer_BINARY_DIR}/SlicerTargets.cmake")
@@ -268,7 +268,7 @@ index 7a94b67d03..48aac72c5d 100644
 +    "${Slicer_BINARY_DIR}/CMakeFiles/SlicerInstallTree/SlicerConfig.cmake")
 +endif()
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 57c0c92dbe..a5ca8e0541 100644
+index 57c0c92db..a5ca8e054 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -1482,9 +1482,10 @@ if(NOT Slicer_INSTALL_NO_DEVELOPMENT)

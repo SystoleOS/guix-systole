@@ -29,7 +29,7 @@ and extensions installed separately find Slicer and each other.
 
 diff --git a/CMake/SlicerBlockInstallRPath.cmake b/CMake/SlicerBlockInstallRPath.cmake
 new file mode 100644
-index 0000000000..f2ede060ed
+index 000000000..f2ede060e
 --- /dev/null
 +++ b/CMake/SlicerBlockInstallRPath.cmake
 @@ -0,0 +1,50 @@
@@ -84,7 +84,7 @@ index 0000000000..f2ede060ed
 +  endif()
 +endif()
 diff --git a/CMake/UseSlicer.cmake.in b/CMake/UseSlicer.cmake.in
-index 4e9ca52dd4..e4a8c219ea 100644
+index 4e9ca52dd..e4a8c219e 100644
 --- a/CMake/UseSlicer.cmake.in
 +++ b/CMake/UseSlicer.cmake.in
 @@ -243,6 +243,7 @@ include(ExternalProjectDependencyForPython)
@@ -96,7 +96,7 @@ index 4e9ca52dd4..e4a8c219ea 100644
  # Targets that do not set their own output directory, such as the Qt designer
  # plugins built by ctkMacroBuildQtDesignerPlugin (written to
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 060b5eb75d..e13aea6edd 100644
+index 060b5eb75..e13aea6ed 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -592,6 +592,7 @@ include(SlicerBlockCXXRequiredFlags)

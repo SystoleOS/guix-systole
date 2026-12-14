@@ -23,7 +23,7 @@ looks for them.  CTKAppLauncher is not needed for this.
 
 diff --git a/CMake/SlicerFunctionWriteEnvironmentSettings.cmake b/CMake/SlicerFunctionWriteEnvironmentSettings.cmake
 new file mode 100644
-index 0000000000..c6eeb25412
+index 000000000..c6eeb2541
 --- /dev/null
 +++ b/CMake/SlicerFunctionWriteEnvironmentSettings.cmake
 @@ -0,0 +1,60 @@
@@ -88,7 +88,7 @@ index 0000000000..c6eeb25412
 +  file(WRITE "${output_file}" "${_content}")
 +endfunction()
 diff --git a/CMake/SlicerMacroBuildApplication.cmake b/CMake/SlicerMacroBuildApplication.cmake
-index cffe214537..a53441b274 100644
+index cffe21453..a53441b27 100644
 --- a/CMake/SlicerMacroBuildApplication.cmake
 +++ b/CMake/SlicerMacroBuildApplication.cmake
 @@ -942,6 +942,22 @@ macro(slicerMacroBuildApplication)

@@ -21,7 +21,7 @@ modules path, to the Python path, as for installed extensions.
  1 file changed, 33 insertions(+)
 
 diff --git a/Base/QTCore/qSlicerCoreApplication.cxx b/Base/QTCore/qSlicerCoreApplication.cxx
-index fab3b07124..84e115e57e 100644
+index fab3b0712..84e115e57 100644
 --- a/Base/QTCore/qSlicerCoreApplication.cxx
 +++ b/Base/QTCore/qSlicerCoreApplication.cxx
 @@ -349,6 +349,39 @@ void qSlicerCoreApplicationPrivate::initializeEnvironmentFromLauncher()

@@ -34,7 +34,7 @@ Projects built against an installed Slicer otherwise fail with
  11 files changed, 11 insertions(+), 11 deletions(-)
 
 diff --git a/Base/CLI/CMakeLists.txt b/Base/CLI/CMakeLists.txt
-index 0bf3963c6f..0f9712b6f8 100644
+index 0bf3963c6..0f9712b6f 100644
 --- a/Base/CLI/CMakeLists.txt
 +++ b/Base/CLI/CMakeLists.txt
 @@ -64,7 +64,7 @@ endif()
@@ -47,7 +47,7 @@ index 0bf3963c6f..0f9712b6f8 100644
  endif()
  
 diff --git a/Base/Logic/CMakeLists.txt b/Base/Logic/CMakeLists.txt
-index dc557dd2cf..9a6a8eda75 100644
+index dc557dd2c..9a6a8eda7 100644
 --- a/Base/Logic/CMakeLists.txt
 +++ b/Base/Logic/CMakeLists.txt
 @@ -91,7 +91,7 @@ endif()
@@ -60,7 +60,7 @@ index dc557dd2cf..9a6a8eda75 100644
  endif()
  
 diff --git a/Libs/MRML/CLI/CMakeLists.txt b/Libs/MRML/CLI/CMakeLists.txt
-index 5d7cdc9f3b..71ef70b5a9 100644
+index 5d7cdc9f3..71ef70b5a 100644
 --- a/Libs/MRML/CLI/CMakeLists.txt
 +++ b/Libs/MRML/CLI/CMakeLists.txt
 @@ -56,7 +56,7 @@ endif()
@@ -73,7 +73,7 @@ index 5d7cdc9f3b..71ef70b5a9 100644
  endif()
  
 diff --git a/Libs/MRML/Core/CMakeLists.txt b/Libs/MRML/Core/CMakeLists.txt
-index eda39858bf..cc93143eb6 100644
+index eda39858b..cc93143eb 100644
 --- a/Libs/MRML/Core/CMakeLists.txt
 +++ b/Libs/MRML/Core/CMakeLists.txt
 @@ -131,7 +131,7 @@ endif()
@@ -86,7 +86,7 @@ index eda39858bf..cc93143eb6 100644
  endif()
  
 diff --git a/Libs/MRML/DisplayableManager/CMakeLists.txt b/Libs/MRML/DisplayableManager/CMakeLists.txt
-index e12d3d8981..6a579afdc0 100644
+index e12d3d898..6a579afdc 100644
 --- a/Libs/MRML/DisplayableManager/CMakeLists.txt
 +++ b/Libs/MRML/DisplayableManager/CMakeLists.txt
 @@ -61,7 +61,7 @@ endif()
@@ -99,7 +99,7 @@ index e12d3d8981..6a579afdc0 100644
  endif()
  
 diff --git a/Libs/MRML/IDImageIO/CMakeLists.txt b/Libs/MRML/IDImageIO/CMakeLists.txt
-index 4bb4baf0d2..dee21e2415 100644
+index 4bb4baf0d..dee21e241 100644
 --- a/Libs/MRML/IDImageIO/CMakeLists.txt
 +++ b/Libs/MRML/IDImageIO/CMakeLists.txt
 @@ -60,7 +60,7 @@ endif()
@@ -112,7 +112,7 @@ index 4bb4baf0d2..dee21e2415 100644
  endif()
  
 diff --git a/Libs/MRML/Logic/CMakeLists.txt b/Libs/MRML/Logic/CMakeLists.txt
-index 58b06d3c94..991a9b73e4 100644
+index 58b06d3c9..991a9b73e 100644
 --- a/Libs/MRML/Logic/CMakeLists.txt
 +++ b/Libs/MRML/Logic/CMakeLists.txt
 @@ -45,7 +45,7 @@ endif()
@@ -125,7 +125,7 @@ index 58b06d3c94..991a9b73e4 100644
  endif()
  
 diff --git a/Libs/RemoteIO/CMakeLists.txt b/Libs/RemoteIO/CMakeLists.txt
-index 7945c21ace..e755bd98ae 100644
+index 7945c21ac..e755bd98a 100644
 --- a/Libs/RemoteIO/CMakeLists.txt
 +++ b/Libs/RemoteIO/CMakeLists.txt
 @@ -64,7 +64,7 @@ endif()
@@ -138,7 +138,7 @@ index 7945c21ace..e755bd98ae 100644
  endif()
  
 diff --git a/Libs/vtkITK/CMakeLists.txt b/Libs/vtkITK/CMakeLists.txt
-index d76e25c106..7977149142 100644
+index d76e25c10..797714914 100644
 --- a/Libs/vtkITK/CMakeLists.txt
 +++ b/Libs/vtkITK/CMakeLists.txt
 @@ -102,7 +102,7 @@ endif()
@@ -151,7 +151,7 @@ index d76e25c106..7977149142 100644
  endif()
  
 diff --git a/Libs/vtkSegmentationCore/CMakeLists.txt b/Libs/vtkSegmentationCore/CMakeLists.txt
-index 30645d497c..0edb32317c 100644
+index 30645d497..0edb32317 100644
 --- a/Libs/vtkSegmentationCore/CMakeLists.txt
 +++ b/Libs/vtkSegmentationCore/CMakeLists.txt
 @@ -25,7 +25,7 @@ endif()
@@ -164,7 +164,7 @@ index 30645d497c..0edb32317c 100644
  endif()
  
 diff --git a/Libs/vtkTeem/CMakeLists.txt b/Libs/vtkTeem/CMakeLists.txt
-index f0b3bc3e37..7179d18f71 100644
+index f0b3bc3e3..7179d18f7 100644
 --- a/Libs/vtkTeem/CMakeLists.txt
 +++ b/Libs/vtkTeem/CMakeLists.txt
 @@ -54,7 +54,7 @@ endif()

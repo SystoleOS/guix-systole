@@ -20,7 +20,7 @@ installation and from any CMAKE_PREFIX_PATH prefix:
  1 file changed, 52 insertions(+), 2 deletions(-)
 
 diff --git a/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake b/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake
-index eb3b924d19..29d680c917 100644
+index eb3b924d1..29d680c91 100644
 --- a/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake
 +++ b/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake
 @@ -134,8 +134,58 @@ endforeach()

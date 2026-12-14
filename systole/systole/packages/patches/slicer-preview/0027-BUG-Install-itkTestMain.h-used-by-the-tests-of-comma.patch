@@ -16,7 +16,7 @@ directory is in the include directories of CLI modules.
  1 file changed, 3 insertions(+)
 
 diff --git a/Base/CLI/CMakeLists.txt b/Base/CLI/CMakeLists.txt
-index 32a047d9bd..49a41f8a63 100644
+index 32a047d9b..49a41f8a6 100644
 --- a/Base/CLI/CMakeLists.txt
 +++ b/Base/CLI/CMakeLists.txt
 @@ -63,8 +63,11 @@ if(NOT DEFINED ${PROJECT_NAME}_INSTALL_NO_DEVELOPMENT)

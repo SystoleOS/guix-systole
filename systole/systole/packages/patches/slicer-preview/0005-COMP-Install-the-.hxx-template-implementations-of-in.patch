@@ -20,7 +20,7 @@ Install the *.hxx files next to the headers, as vtkITK already does.
  2 files changed, 5 insertions(+), 3 deletions(-)
 
 diff --git a/CMake/SlicerMacroBuildBaseQtLibrary.cmake b/CMake/SlicerMacroBuildBaseQtLibrary.cmake
-index ede14bd048..fa06e462a1 100644
+index ede14bd04..fa06e462a 100644
 --- a/CMake/SlicerMacroBuildBaseQtLibrary.cmake
 +++ b/CMake/SlicerMacroBuildBaseQtLibrary.cmake
 @@ -251,8 +251,9 @@ macro(SlicerMacroBuildBaseQtLibrary)
@@ -36,7 +36,7 @@ index ede14bd048..fa06e462a1 100644
        ${headers}
        ${dynamicHeaders}
 diff --git a/Libs/MRML/Core/CMakeLists.txt b/Libs/MRML/Core/CMakeLists.txt
-index cc93143eb6..c6f65e0fa8 100644
+index cc93143eb..c6f65e0fa 100644
 --- a/Libs/MRML/Core/CMakeLists.txt
 +++ b/Libs/MRML/Core/CMakeLists.txt
 @@ -129,7 +129,8 @@ if(NOT DEFINED ${PROJECT_NAME}_INSTALL_NO_DEVELOPMENT)

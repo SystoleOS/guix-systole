@@ -18,7 +18,7 @@ Co-authored-by: Khai Duong <duongkhai@gmail.com>
  2 files changed, 2 insertions(+)
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index f6c7919a85..0127db267e 100644
+index f6c7919a8..0127db267 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -651,6 +651,7 @@ set(Slicer_VTK_COMPONENTS
@@ -30,7 +30,7 @@ index f6c7919a85..0127db267e 100644
    IOLegacy
    IOPLY
 diff --git a/Libs/MRML/Widgets/CMakeLists.txt b/Libs/MRML/Widgets/CMakeLists.txt
-index a13bda0409..4cb27e7f9d 100644
+index a13bda040..4cb27e7f9 100644
 --- a/Libs/MRML/Widgets/CMakeLists.txt
 +++ b/Libs/MRML/Widgets/CMakeLists.txt
 @@ -367,6 +367,7 @@ set_target_properties(${lib_name} PROPERTIES

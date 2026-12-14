@@ -17,7 +17,7 @@ Use one pattern per extension.
  4 files changed, 13 insertions(+), 4 deletions(-)
 
 diff --git a/Libs/ITKFactoryRegistration/CMakeLists.txt b/Libs/ITKFactoryRegistration/CMakeLists.txt
-index 1ef3f62182..ca550e126d 100644
+index 1ef3f6218..ca550e126 100644
 --- a/Libs/ITKFactoryRegistration/CMakeLists.txt
 +++ b/Libs/ITKFactoryRegistration/CMakeLists.txt
 @@ -84,7 +84,7 @@ if(NOT DEFINED ${PROJECT_NAME}_INSTALL_NO_DEVELOPMENT)
@@ -30,7 +30,7 @@ index 1ef3f62182..ca550e126d 100644
      FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/${configure_header_file}
      DESTINATION include/${PROJECT_NAME} COMPONENT Development)
 diff --git a/Libs/vtkITK/CMakeLists.txt b/Libs/vtkITK/CMakeLists.txt
-index 7977149142..151552b5e2 100644
+index 797714914..151552b5e 100644
 --- a/Libs/vtkITK/CMakeLists.txt
 +++ b/Libs/vtkITK/CMakeLists.txt
 @@ -100,7 +100,10 @@ if(NOT DEFINED ${PROJECT_NAME}_INSTALL_NO_DEVELOPMENT)
@@ -46,7 +46,7 @@ index 7977149142..151552b5e2 100644
      FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/${configure_header_file} ${CMAKE_CURRENT_BINARY_DIR}/vtkITKExport.h
      DESTINATION include/${PROJECT_NAME} COMPONENT Development)
 diff --git a/Libs/vtkSegmentationCore/CMakeLists.txt b/Libs/vtkSegmentationCore/CMakeLists.txt
-index 0edb32317c..68b5fb56cc 100644
+index 0edb32317..68b5fb56c 100644
 --- a/Libs/vtkSegmentationCore/CMakeLists.txt
 +++ b/Libs/vtkSegmentationCore/CMakeLists.txt
 @@ -23,7 +23,10 @@ if(NOT DEFINED ${PROJECT_NAME}_INSTALL_NO_DEVELOPMENT)
@@ -62,7 +62,7 @@ index 0edb32317c..68b5fb56cc 100644
      FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/${configure_header_file} ${CMAKE_CURRENT_BINARY_DIR}/vtkSegmentationCoreExport.h
      DESTINATION include/${PROJECT_NAME} COMPONENT Development)
 diff --git a/Libs/vtkTeem/CMakeLists.txt b/Libs/vtkTeem/CMakeLists.txt
-index 7179d18f71..e5a48eaba4 100644
+index 7179d18f7..e5a48eaba 100644
 --- a/Libs/vtkTeem/CMakeLists.txt
 +++ b/Libs/vtkTeem/CMakeLists.txt
 @@ -52,7 +52,10 @@ if(NOT DEFINED ${PROJECT_NAME}_INSTALL_NO_DEVELOPMENT)

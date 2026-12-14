@@ -16,7 +16,7 @@ Fall back to the ResampleDTIVolume directory next to it in the source tree.
  1 file changed, 8 insertions(+)
 
 diff --git a/Modules/CLI/ResampleScalarVectorDWIVolume/CMakeLists.txt b/Modules/CLI/ResampleScalarVectorDWIVolume/CMakeLists.txt
-index b68a513606..3c8d52a884 100644
+index b68a51360..3c8d52a88 100644
 --- a/Modules/CLI/ResampleScalarVectorDWIVolume/CMakeLists.txt
 +++ b/Modules/CLI/ResampleScalarVectorDWIVolume/CMakeLists.txt
 @@ -31,6 +31,14 @@ else()

@@ -26,7 +26,7 @@ as it needs both.
  5 files changed, 8 insertions(+), 14 deletions(-)
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 2eff0ba73c..060b5eb75d 100644
+index 2eff0ba73..060b5eb75 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -1243,9 +1243,7 @@ add_subdirectory(Libs)
@@ -52,7 +52,7 @@ index 2eff0ba73c..060b5eb75d 100644
  #-----------------------------------------------------------------------------
  set(Slicer_USE_FILE ${Slicer_BINARY_DIR}/UseSlicer.cmake)
 diff --git a/Modules/Scripted/CMakeLists.txt b/Modules/Scripted/CMakeLists.txt
-index 8d1d924f74..2a350f59ef 100644
+index 8d1d924f7..2a350f59e 100644
 --- a/Modules/Scripted/CMakeLists.txt
 +++ b/Modules/Scripted/CMakeLists.txt
 @@ -1,6 +1,7 @@
@@ -76,7 +76,7 @@ index 8d1d924f74..2a350f59ef 100644
    list(APPEND modules
      Endoscopy
 diff --git a/Utilities/Scripts/CMakeLists.txt b/Utilities/Scripts/CMakeLists.txt
-index 50142c5b9c..5d1ea057b1 100644
+index 50142c5b9..5d1ea057b 100644
 --- a/Utilities/Scripts/CMakeLists.txt
 +++ b/Utilities/Scripts/CMakeLists.txt
 @@ -114,7 +114,7 @@ if(APPLE AND Slicer_USE_PYTHONQT)
@@ -89,7 +89,7 @@ index 50142c5b9c..5d1ea057b1 100644
    #
    # NOTE: Do NOT use ${PYTHON_EXECUTABLE}; when using our own Python, it is set
 diff --git a/Utilities/Scripts/SlicerWizard/CMakeLists.txt b/Utilities/Scripts/SlicerWizard/CMakeLists.txt
-index 6e9ff9ba8b..85c7674710 100644
+index 6e9ff9ba8..85c767471 100644
 --- a/Utilities/Scripts/SlicerWizard/CMakeLists.txt
 +++ b/Utilities/Scripts/SlicerWizard/CMakeLists.txt
 @@ -28,7 +28,7 @@ set(SlicerWizard_PYTHON_SCRIPTS
@@ -102,7 +102,7 @@ index 6e9ff9ba8b..85c7674710 100644
      TARGET_NAME SlicerWizard
      SCRIPTS "${SlicerWizard_PYTHON_SCRIPTS}"
 diff --git a/Utilities/Templates/CMakeLists.txt b/Utilities/Templates/CMakeLists.txt
-index b824e9fb99..633f409aaf 100644
+index b824e9fb9..633f409aa 100644
 --- a/Utilities/Templates/CMakeLists.txt
 +++ b/Utilities/Templates/CMakeLists.txt
 @@ -9,4 +9,6 @@ include(SlicerExtensionTemplatesGenerator)

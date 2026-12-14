@@ -30,7 +30,7 @@ launcher, which does not exist without CTKAppLauncher.
  4 files changed, 49 insertions(+), 3 deletions(-)
 
 diff --git a/Base/Python/slicer/packaging.py b/Base/Python/slicer/packaging.py
-index 8f0f8ebaa2..873cb2d489 100644
+index 8f0f8ebaa..873cb2d48 100644
 --- a/Base/Python/slicer/packaging.py
 +++ b/Base/Python/slicer/packaging.py
 @@ -20,6 +20,7 @@ from __future__ import annotations
@@ -78,7 +78,7 @@ index 8f0f8ebaa2..873cb2d489 100644
          args.extend(["-c", str(constraints)])
  
 diff --git a/Base/Python/slicer/util.py b/Base/Python/slicer/util.py
-index ee6627a5ea..e55c6972df 100644
+index ee6627a5e..e55c6972d 100644
 --- a/Base/Python/slicer/util.py
 +++ b/Base/Python/slicer/util.py
 @@ -4454,6 +4454,14 @@ def executePythonModule(
@@ -97,7 +97,7 @@ index ee6627a5ea..e55c6972df 100644
              raise RuntimeError("PythonSlicer executable not found")
      except ImportError:
 diff --git a/Base/QTCore/qSlicerCoreApplication.cxx b/Base/QTCore/qSlicerCoreApplication.cxx
-index 84e115e57e..3573f13d65 100644
+index 84e115e57..3573f13d6 100644
 --- a/Base/QTCore/qSlicerCoreApplication.cxx
 +++ b/Base/QTCore/qSlicerCoreApplication.cxx
 @@ -26,6 +26,7 @@
@@ -130,7 +130,7 @@ index 84e115e57e..3573f13d65 100644
    // SLICER_ADDITIONAL_MODULE_PATHS environment variable (see
    // qSlicerCoreCommandOptions::additionalModulePaths()) provide Python modules
 diff --git a/CMake/SlicerApplicationOptions.cmake b/CMake/SlicerApplicationOptions.cmake
-index 0bf8675f2d..b491b092ee 100644
+index 0bf8675f2..b491b092e 100644
 --- a/CMake/SlicerApplicationOptions.cmake
 +++ b/CMake/SlicerApplicationOptions.cmake
 @@ -272,9 +272,9 @@ endforeach()

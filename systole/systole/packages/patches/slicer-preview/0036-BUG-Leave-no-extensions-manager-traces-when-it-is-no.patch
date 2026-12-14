@@ -26,7 +26,7 @@ With Slicer_BUILD_EXTENSIONMANAGER_SUPPORT=OFF:
  3 files changed, 24 insertions(+), 3 deletions(-)
 
 diff --git a/Base/Python/slicer/util.py b/Base/Python/slicer/util.py
-index e55c6972df..92d3b74247 100644
+index e55c6972d..92d3b7424 100644
 --- a/Base/Python/slicer/util.py
 +++ b/Base/Python/slicer/util.py
 @@ -1106,8 +1106,9 @@ def loadFiberBundle(filename, returnNode=False):
@@ -42,7 +42,7 @@ index e55c6972df..92d3b74247 100644
              if not em.isExtensionInstalled(extensionName):
                  errorMessage += (
 diff --git a/Base/QTApp/qSlicerMainWindow.cxx b/Base/QTApp/qSlicerMainWindow.cxx
-index 3aeddcaa6e..f0aca684b1 100644
+index 3aeddcaa6..f0aca684b 100644
 --- a/Base/QTApp/qSlicerMainWindow.cxx
 +++ b/Base/QTApp/qSlicerMainWindow.cxx
 @@ -1394,6 +1394,9 @@ void qSlicerMainWindow::setupMenuActions()
@@ -56,7 +56,7 @@ index 3aeddcaa6e..f0aca684b1 100644
  
  #ifdef Slicer_USE_QtTesting
 diff --git a/Modules/Loadable/SlicerWelcome/qSlicerWelcomeModuleWidget.cxx b/Modules/Loadable/SlicerWelcome/qSlicerWelcomeModuleWidget.cxx
-index d2429af0b0..fd51cb1e4a 100644
+index d2429af0b..fd51cb1e4 100644
 --- a/Modules/Loadable/SlicerWelcome/qSlicerWelcomeModuleWidget.cxx
 +++ b/Modules/Loadable/SlicerWelcome/qSlicerWelcomeModuleWidget.cxx
 @@ -290,7 +290,24 @@ void qSlicerWelcomeModuleWidget::setup()

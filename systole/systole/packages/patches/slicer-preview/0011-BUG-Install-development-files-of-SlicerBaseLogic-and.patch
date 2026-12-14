@@ -17,7 +17,7 @@ Propagate the setting to both, as Libs/ does.
  1 file changed, 6 insertions(+)
 
 diff --git a/Base/CMakeLists.txt b/Base/CMakeLists.txt
-index 8a117baab6..7ddd10cb63 100644
+index 8a117baab..7ddd10cb6 100644
 --- a/Base/CMakeLists.txt
 +++ b/Base/CMakeLists.txt
 @@ -7,6 +7,12 @@ include_directories(

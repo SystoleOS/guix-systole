@@ -20,7 +20,7 @@ is started with the extension modules in its additional module paths.
  1 file changed, 46 insertions(+), 41 deletions(-)
 
 diff --git a/CMake/SlicerExtensionCPack.cmake b/CMake/SlicerExtensionCPack.cmake
-index 38505a6ef0..ff9bf9734b 100644
+index 38505a6ef..ff9bf9734 100644
 --- a/CMake/SlicerExtensionCPack.cmake
 +++ b/CMake/SlicerExtensionCPack.cmake
 @@ -353,51 +353,56 @@ endif()

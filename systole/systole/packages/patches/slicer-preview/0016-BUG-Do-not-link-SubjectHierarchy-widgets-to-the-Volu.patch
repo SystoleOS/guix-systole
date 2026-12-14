@@ -19,7 +19,7 @@ Remove the link.
  1 file changed, 1 deletion(-)
 
 diff --git a/Modules/Loadable/SubjectHierarchy/Widgets/CMakeLists.txt b/Modules/Loadable/SubjectHierarchy/Widgets/CMakeLists.txt
-index 7ca048bc14..e2b1998275 100644
+index 7ca048bc1..e2b199827 100644
 --- a/Modules/Loadable/SubjectHierarchy/Widgets/CMakeLists.txt
 +++ b/Modules/Loadable/SubjectHierarchy/Widgets/CMakeLists.txt
 @@ -69,7 +69,6 @@ set(${KIT}_TARGET_LIBRARIES

@@ -20,7 +20,7 @@ application.
  1 file changed, 10 insertions(+)
 
 diff --git a/Base/QTCore/qSlicerCoreApplication.cxx b/Base/QTCore/qSlicerCoreApplication.cxx
-index a56223a374..e05f8bdc6e 100644
+index a56223a37..e05f8bdc6 100644
 --- a/Base/QTCore/qSlicerCoreApplication.cxx
 +++ b/Base/QTCore/qSlicerCoreApplication.cxx
 @@ -350,6 +350,16 @@ void qSlicerCoreApplicationPrivate::initializeEnvironmentFromLauncher()

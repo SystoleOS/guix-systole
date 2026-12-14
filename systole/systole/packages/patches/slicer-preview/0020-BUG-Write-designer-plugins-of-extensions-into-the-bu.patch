@@ -21,7 +21,7 @@ directory of the modules, as in the Slicer build tree.
  1 file changed, 8 insertions(+)
 
 diff --git a/CMake/UseSlicer.cmake.in b/CMake/UseSlicer.cmake.in
-index c192b9a823..4e9ca52dd4 100644
+index c192b9a82..4e9ca52dd 100644
 --- a/CMake/UseSlicer.cmake.in
 +++ b/CMake/UseSlicer.cmake.in
 @@ -244,6 +244,14 @@ include(ExternalProjectGenerateProjectDescription)

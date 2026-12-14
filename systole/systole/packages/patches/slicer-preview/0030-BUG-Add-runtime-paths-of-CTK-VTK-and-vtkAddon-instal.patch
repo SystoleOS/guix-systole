@@ -19,7 +19,7 @@ Python packages of CTK, VTK and vtkAddon, to the settings of both trees.
  1 file changed, 53 insertions(+)
 
 diff --git a/CMake/SlicerBlockCTKAppLauncherSettings.cmake b/CMake/SlicerBlockCTKAppLauncherSettings.cmake
-index b37ac665c5..c5202d3045 100644
+index b37ac665c..c5202d304 100644
 --- a/CMake/SlicerBlockCTKAppLauncherSettings.cmake
 +++ b/CMake/SlicerBlockCTKAppLauncherSettings.cmake
 @@ -63,6 +63,57 @@

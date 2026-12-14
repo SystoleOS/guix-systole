@@ -21,7 +21,7 @@ unchanged.
  create mode 100644 Utilities/Scripts/slicerExtensionWizard-install-nolauncher.sh.in
 
 diff --git a/Utilities/Scripts/CMakeLists.txt b/Utilities/Scripts/CMakeLists.txt
-index 5d1ea057b1..180c72827d 100644
+index 5d1ea057b..180c72827 100644
 --- a/Utilities/Scripts/CMakeLists.txt
 +++ b/Utilities/Scripts/CMakeLists.txt
 @@ -119,7 +119,11 @@ if(Slicer_USE_PYTHONQT)
@@ -54,7 +54,7 @@ index 5d1ea057b1..180c72827d 100644
  
 diff --git a/Utilities/Scripts/slicerExtensionWizard-install-nolauncher.sh.in b/Utilities/Scripts/slicerExtensionWizard-install-nolauncher.sh.in
 new file mode 100644
-index 0000000000..de928ec579
+index 000000000..de928ec57
 --- /dev/null
 +++ b/Utilities/Scripts/slicerExtensionWizard-install-nolauncher.sh.in
 @@ -0,0 +1,12 @@

@@ -16,7 +16,7 @@ Select no module when the saved home module is not loaded.
  1 file changed, 12 insertions(+)
 
 diff --git a/Base/QTApp/qSlicerMainWindow.cxx b/Base/QTApp/qSlicerMainWindow.cxx
-index 3bbdbd5976..3aeddcaa6e 100644
+index 3bbdbd597..3aeddcaa6 100644
 --- a/Base/QTApp/qSlicerMainWindow.cxx
 +++ b/Base/QTApp/qSlicerMainWindow.cxx
 @@ -1724,6 +1724,18 @@ void qSlicerMainWindow::setHomeModuleCurrent()

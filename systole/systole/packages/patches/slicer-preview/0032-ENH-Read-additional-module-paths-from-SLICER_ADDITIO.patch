@@ -16,7 +16,7 @@ environment variable, separated as in PATH.
  1 file changed, 12 insertions(+), 1 deletion(-)
 
 diff --git a/Base/QTCore/qSlicerCoreCommandOptions.cxx b/Base/QTCore/qSlicerCoreCommandOptions.cxx
-index 8163eef8ba..4fbd2862d0 100644
+index 8163eef8b..4fbd2862d 100644
 --- a/Base/QTCore/qSlicerCoreCommandOptions.cxx
 +++ b/Base/QTCore/qSlicerCoreCommandOptions.cxx
 @@ -179,6 +179,16 @@ QStringList qSlicerCoreCommandOptions::additionalModulePaths() const

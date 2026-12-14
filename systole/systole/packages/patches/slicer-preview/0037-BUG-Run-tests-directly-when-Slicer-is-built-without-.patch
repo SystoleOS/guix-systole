@@ -24,7 +24,7 @@ application.
  3 files changed, 27 insertions(+), 11 deletions(-)
 
 diff --git a/Base/QTCore/qSlicerCoreApplication.cxx b/Base/QTCore/qSlicerCoreApplication.cxx
-index 3573f13d65..a56223a374 100644
+index 3573f13d6..a56223a37 100644
 --- a/Base/QTCore/qSlicerCoreApplication.cxx
 +++ b/Base/QTCore/qSlicerCoreApplication.cxx
 @@ -1743,14 +1743,18 @@ QString qSlicerCoreApplication::launcherExecutableFilePath() const
@@ -53,7 +53,7 @@ index 3573f13d65..a56223a374 100644
  
  //-----------------------------------------------------------------------------
 diff --git a/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake b/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake
-index 29d680c917..8828143582 100644
+index 29d680c91..882814358 100644
 --- a/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake
 +++ b/CMake/SlicerFunctionConfigureInstallTreeConfig.cmake
 @@ -27,7 +27,7 @@
@@ -86,7 +86,7 @@ index 29d680c917..8828143582 100644
  
    # The compilers Slicer was built with are not required to build against an
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index e13aea6edd..a7eb95e4c9 100644
+index e13aea6ed..a7eb95e4c 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -901,8 +901,16 @@ if(Slicer_SUPERBUILD)

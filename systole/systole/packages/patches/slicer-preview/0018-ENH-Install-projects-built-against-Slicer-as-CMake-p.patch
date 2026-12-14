@@ -33,7 +33,7 @@ No change to extensions is needed.
 
 diff --git a/CMake/SlicerFunctionInstallProjectPackage.cmake b/CMake/SlicerFunctionInstallProjectPackage.cmake
 new file mode 100644
-index 0000000000..e31a9fe611
+index 000000000..e31a9fe61
 --- /dev/null
 +++ b/CMake/SlicerFunctionInstallProjectPackage.cmake
 @@ -0,0 +1,126 @@
@@ -164,7 +164,7 @@ index 0000000000..e31a9fe611
 +    )
 +endfunction()
 diff --git a/CMake/UseSlicer.cmake.in b/CMake/UseSlicer.cmake.in
-index d76e37fe17..c192b9a823 100644
+index d76e37fe1..c192b9a82 100644
 --- a/CMake/UseSlicer.cmake.in
 +++ b/CMake/UseSlicer.cmake.in
 @@ -243,6 +243,27 @@ include(ExternalProjectDependencyForPython)

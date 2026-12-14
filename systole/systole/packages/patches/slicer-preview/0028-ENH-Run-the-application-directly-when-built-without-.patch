@@ -19,7 +19,7 @@ made available to C++ code in vtkSlicerConfigure.h.
  3 files changed, 10 insertions(+), 1 deletion(-)
 
 diff --git a/Base/QTCore/qSlicerCoreApplication.cxx b/Base/QTCore/qSlicerCoreApplication.cxx
-index 310c940d42..fab3b07124 100644
+index 310c940d4..fab3b0712 100644
 --- a/Base/QTCore/qSlicerCoreApplication.cxx
 +++ b/Base/QTCore/qSlicerCoreApplication.cxx
 @@ -917,6 +917,10 @@ QString qSlicerCoreApplicationPrivate::defaultExtensionsInstallPathForMacOSX() c
@@ -42,7 +42,7 @@ index 310c940d42..fab3b07124 100644
  
  //-----------------------------------------------------------------------------
 diff --git a/CMake/SlicerMacroBuildApplication.cmake b/CMake/SlicerMacroBuildApplication.cmake
-index feac98a03f..cffe214537 100644
+index feac98a03..cffe21453 100644
 --- a/CMake/SlicerMacroBuildApplication.cmake
 +++ b/CMake/SlicerMacroBuildApplication.cmake
 @@ -460,8 +460,11 @@ macro(slicerMacroBuildApplication)
@@ -59,7 +59,7 @@ index feac98a03f..cffe214537 100644
    endif()
    message(STATUS "Setting ${SLICERAPP_APPLICATION_NAME} executable name to '${executable_name}${CMAKE_EXECUTABLE_SUFFIX}'")
 diff --git a/CMake/vtkSlicerConfigure.h.in b/CMake/vtkSlicerConfigure.h.in
-index 0d0359448f..139649c3cc 100644
+index 0d0359448..139649c3c 100644
 --- a/CMake/vtkSlicerConfigure.h.in
 +++ b/CMake/vtkSlicerConfigure.h.in
 @@ -44,6 +44,7 @@

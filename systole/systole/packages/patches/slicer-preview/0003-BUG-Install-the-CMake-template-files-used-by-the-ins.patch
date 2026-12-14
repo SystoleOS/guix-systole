@@ -16,7 +16,7 @@ Also install the *.h.in and *.cxx.in files of CMake/.
  1 file changed, 4 insertions(+), 1 deletion(-)
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index ab6beae2c0..f6c7919a85 100644
+index ab6beae2c..f6c7919a8 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -1454,7 +1454,10 @@ endif()

@@ -28,7 +28,7 @@ to everything linking to the Slicer libraries.
 
 diff --git a/CMake/SlicerBlockImportvtkAddon.cmake b/CMake/SlicerBlockImportvtkAddon.cmake
 new file mode 100644
-index 0000000000..77d096cde2
+index 000000000..77d096cde
 --- /dev/null
 +++ b/CMake/SlicerBlockImportvtkAddon.cmake
 @@ -0,0 +1,42 @@
@@ -75,7 +75,7 @@ index 0000000000..77d096cde2
 +  unset(_global)
 +endif()
 diff --git a/CMake/SlicerConfig.cmake.in b/CMake/SlicerConfig.cmake.in
-index 524ef3d7d6..4c3c9908f5 100644
+index 524ef3d7d..4c3c9908f 100644
 --- a/CMake/SlicerConfig.cmake.in
 +++ b/CMake/SlicerConfig.cmake.in
 @@ -542,6 +542,16 @@ endforeach()
@@ -96,7 +96,7 @@ index 524ef3d7d6..4c3c9908f5 100644
  endif()
 +@Slicer_CONFIG_INCLUDE_DIRS_FROM_TARGETS_CODE@
 diff --git a/Libs/MRML/Core/CMakeLists.txt b/Libs/MRML/Core/CMakeLists.txt
-index 768460d019..c7a6a5acb8 100644
+index 768460d01..c7a6a5acb 100644
 --- a/Libs/MRML/Core/CMakeLists.txt
 +++ b/Libs/MRML/Core/CMakeLists.txt
 @@ -90,6 +90,8 @@ endif()
@@ -109,7 +109,7 @@ index 768460d019..c7a6a5acb8 100644
  
  #
 diff --git a/Libs/vtkITK/CMakeLists.txt b/Libs/vtkITK/CMakeLists.txt
-index b8ecf13cc1..b8f4a8eb10 100644
+index b8ecf13cc..b8f4a8eb1 100644
 --- a/Libs/vtkITK/CMakeLists.txt
 +++ b/Libs/vtkITK/CMakeLists.txt
 @@ -72,6 +72,8 @@ include(${ITK_USE_FILE})
@@ -122,7 +122,7 @@ index b8ecf13cc1..b8f4a8eb10 100644
  
  # --------------------------------------------------------------------------
 diff --git a/Libs/vtkSegmentationCore/CMakeLists.txt b/Libs/vtkSegmentationCore/CMakeLists.txt
-index 33e5508b68..da75676134 100644
+index 33e5508b6..da7567613 100644
 --- a/Libs/vtkSegmentationCore/CMakeLists.txt
 +++ b/Libs/vtkSegmentationCore/CMakeLists.txt
 @@ -86,6 +86,8 @@ set(vtkSegmentationCore_SRCS

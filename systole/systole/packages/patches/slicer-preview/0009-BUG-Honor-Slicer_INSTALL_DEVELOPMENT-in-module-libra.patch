@@ -18,7 +18,7 @@ development files were requested.
  3 files changed, 6 insertions(+), 6 deletions(-)
 
 diff --git a/CMake/SlicerMacroBuildLoadableModule.cmake b/CMake/SlicerMacroBuildLoadableModule.cmake
-index f073f9d7c7..667791d636 100644
+index f073f9d7c..667791d63 100644
 --- a/CMake/SlicerMacroBuildLoadableModule.cmake
 +++ b/CMake/SlicerMacroBuildLoadableModule.cmake
 @@ -273,9 +273,9 @@ macro(slicerMacroBuildLoadableModule)
@@ -34,7 +34,7 @@ index f073f9d7c7..667791d636 100644
    else()
      if(NOT DEFINED ${LOADABLEMODULE_NAME}_DEVELOPMENT_INSTALL)
 diff --git a/CMake/SlicerMacroBuildModuleQtLibrary.cmake b/CMake/SlicerMacroBuildModuleQtLibrary.cmake
-index d0bfa6bea4..23296195f6 100644
+index d0bfa6bea..23296195f 100644
 --- a/CMake/SlicerMacroBuildModuleQtLibrary.cmake
 +++ b/CMake/SlicerMacroBuildModuleQtLibrary.cmake
 @@ -215,9 +215,9 @@ macro(SlicerMacroBuildModuleQtLibrary)
@@ -50,7 +50,7 @@ index d0bfa6bea4..23296195f6 100644
    else()
      if(NOT DEFINED ${MODULEQTLIBRARY_NAME}_DEVELOPMENT_INSTALL)
 diff --git a/CMake/SlicerMacroBuildModuleVTKLibrary.cmake b/CMake/SlicerMacroBuildModuleVTKLibrary.cmake
-index a08ebefbd5..9e7246a936 100644
+index a08ebefbd..9e7246a93 100644
 --- a/CMake/SlicerMacroBuildModuleVTKLibrary.cmake
 +++ b/CMake/SlicerMacroBuildModuleVTKLibrary.cmake
 @@ -155,9 +155,9 @@ macro(SlicerMacroBuildModuleVTKLibrary)
