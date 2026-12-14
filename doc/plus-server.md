@@ -50,6 +50,11 @@ a recorded tracked ultrasound sequence and needs no hardware.
   holds the `PlusConfig.xml` PlusServer reads (installed afresh at each
   activation from the configuration above) and `output/` its recordings
   and logs.  The service log is `/var/log/plus-server-NAME.log`.
+- PlusServer listens on every network interface, and OpenIGTLink has no
+  authentication: any client that reaches the port receives the data and
+  can send commands (start and stop recording, volume reconstruction,
+  and so on).  Outside an isolated network, allow the port only from the
+  hosts that need it, with a firewall such as `nftables-service-type`.
 - `herd configuration plus-server-NAME` prints the device set the
   instance runs, or last ran.
 - `herd stop plus-server-NAME` sends SIGINT, which PlusServer handles by
