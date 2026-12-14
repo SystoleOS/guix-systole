@@ -56,6 +56,49 @@ a recorded tracked ultrasound sequence and needs no hardware.
   stopping its devices and closing client connections; it is killed if
   it has not exited after 10 seconds.
 
+## Trying it without hardware
+
+The simulated device sets in pluslibdata make a complete pipeline to
+check a system, or a Slicer setup, against before any scanner is
+connected.  Add an instance replaying the N-wire phantom sequence:
+
+```scheme
+(use-modules (systole packages plustoolkit)
+             (systole services plus-server-service))
+
+(service plus-server-service-type
+         (list (plus-server-configuration
+                (name "sim")
+                (device-set
+                 (file-append pluslibdata
+                              "/share/PlusLib-2.9/ConfigFiles/"
+                              "PlusDeviceSet_Server_Sim_NwirePhantom.xml")))))
+```
+
+After `guix system reconfigure`, check that it runs:
+
+```sh
+herd status plus-server-sim
+grep 'Server(s) are running' /var/log/plus-server-sim.log
+```
+
+It broadcasts on port 18944.  In Slicer, add a client connector to
+`localhost`, port 18944, in the OpenIGTLinkIF module and activate it:
+the replayed ultrasound image arrives as the volume `Image_Reference`
+and the tracking as the transforms `ProbeToTracker`,
+`ReferenceToTracker` and `ProbeToReference`.  The sequence repeats
+endlessly.
+
+To try another simulation, switch device sets as described below.
+`herd configuration plus-server-sim` shows the configured file; its
+directory holds the others, for example
+`PlusDeviceSet_Server_Sim_3d.xml`, which replays a 3D ultrasound
+sequence:
+
+```sh
+herd restart plus-server-sim /gnu/store/…-pluslibdata-…/share/PlusLib-2.9/ConfigFiles/PlusDeviceSet_Server_Sim_3d.xml
+```
+
 ## Switching device sets
 
 To make a change permanent, change `device-set`, run
