@@ -58,6 +58,73 @@
   (base32 "1jl3kxhzd39glyvci9vc58rcp5psiwb0gjhpcnah2aq7dhi5kxnl"))
 ;;; End of pin.
 
+;;; Dependency stack.
+;;;
+;;; The 5.12 stack, except the dependencies whose SuperBuild pin (in
+;;; SuperBuild/External_*.cmake, or CTK's CMakeExternals for PythonQt) Slicer
+;;; main has moved and that the preview needs at run time.  Each is the 5.12
+;;; package built from main's pin; the patches of the 5.12 package are kept
+;;; unless upstream has merged them.  scripts/slicer-preview-update reports
+;;; the pins of main that differ from v5.12.4; update these when it lists a
+;;; new one.
+
+(define* (preview-dependency name url commit hash #:key version (patches #f))
+  "Return a procedure turning a package of the 5.12 stack into NAME built from
+COMMIT of URL, whose source has HASH.  Keep the package's patches unless
+PATCHES is a list.  The variant's own inputs are rewritten too: the
+rewriting does not descend into a replacement."
+  (lambda (base)
+    (with-preview-dependencies
+     (package
+      (inherit base)
+      (name name)
+      (version (or version (package-version base)))
+      (source
+       (origin
+         (inherit (package-source base))
+         (uri (git-reference (url url) (commit commit)))
+         (file-name (git-file-name name (string-take commit 7)))
+         (sha256 (base32 hash))
+         (patches (or patches (origin-patches (package-source base))))))))))
+
+;; Rewrite the 5.12 stack into the preview's.  The input labels stay those
+;; of the 5.12 packages, which the inherited arguments look up.
+(define with-preview-dependencies
+  (package-input-rewriting/spec
+   `(;; Python wrapping imports the module of a class before falling back
+     ;; to a base class (Slicer main calls vtkRenderWindow methods).
+     ("vtk-slicer-9.6"
+      . ,(preview-dependency
+          "vtk-for-slicer-preview" "https://github.com/Slicer/VTK"
+          "167845c5b6057c5be27ab200c82eca87d2e44c1c" ; slicer-v9.6.2-2026-05-15-f49a1dbaf
+          "127jd7nmyaqs1m53q7jzgb6ywsq8qhixswr0ar2gfmb6ayxmsrxb"))
+     ("itk-slicer@5.4.6"
+      . ,(preview-dependency
+          "itk-slicer" "https://github.com/Slicer/ITK"
+          "1788875b1e3d4bcdb3db369e99ea206937890335" ; slicer-v5.4.8-2026-10-28-f347184
+          "1pc3dxxi45hwjwh502dj5x4hjvvg380a1kh8wiq5pxklc0akdr69"
+          #:version "5.4.8"))
+     ;; Parallel DICOM indexing (ctkDICOMDatabase.indexingThreadCount).
+     ("ctk-for-slicer-5.12"
+      . ,(preview-dependency
+          "ctk-for-slicer-preview" "https://github.com/commontk/CTK"
+          "76faf9b0555b8dbed9892b929b61e432ded6659b"
+          "1hn41jh3wpkmqhjwpd1pgh201vhkbh0yfzwq99ijc5ab7a9mqdvw"))
+     ;; CTK's pin: patched-v4.2.0-2026-09-14-d14659672.
+     ("pythonqt-commontk-for-slicer-5.12"
+      . ,(preview-dependency
+          "pythonqt-commontk-for-slicer-preview"
+          "https://github.com/commontk/PythonQt"
+          "44396424143136403cbd5ec9bbf97c19a256c4bb"
+          "00mxz2d4yckj8y7cs60hpqpi7bh8fglmfmxshrh5m53fk2gqghba"))
+     ;; The 5.12 patch is the CMake refactor upstream has since merged.
+     ("qrestapi"
+      . ,(preview-dependency
+          "qrestapi-for-slicer-preview" "https://github.com/commontk/qRestAPI"
+          "f933aadb440a8660fe02460142f82cc3cfd9db11"
+          "11vcy3nx1xw77afmbiy3n0mw13xvqc1a73vf1pmfvpr5d87zxyvw"
+          #:patches '())))))
+
 ;; The patch series: every file of patches/slicer-preview/, in order.
 (define %slicer-preview-patches
   (map (lambda (name) (slicer-patch "preview" name))
@@ -85,7 +152,7 @@
                      flag))
                #$flags))))))
 
-(define-public slicer-preview
+(define %slicer-preview
   (package
     (inherit slicer-5.12)
     (name "slicer-preview")
@@ -121,8 +188,12 @@
     (description
      "3D Slicer built from its main branch (the next release in development),
 with the patches of the Slicer 5.12 package, against the Slicer 5.12
-dependency stack.  It is updated daily.  Only the application is provided:
-@code{slicer-all-preview} adds its modules.")))
+dependency stack, with the dependencies Slicer main has moved (VTK, ITK, CTK,
+PythonQt, qRestAPI) at main's versions.  It is updated daily.  Only the
+application is provided: @code{slicer-all-preview} adds its modules.")))
+
+(define-public slicer-preview
+  (with-preview-dependencies %slicer-preview))
 
 ;;;
 ;;; Modules
@@ -135,7 +206,8 @@ dependency stack.  It is updated daily.  Only the application is provided:
   (mlambdaq (p)
     (match (assq-ref (package-properties p) 'slicer-module)
       ((module . kind)
-       (make-slicer-module
+       (with-preview-dependencies
+        (make-slicer-module
         #:slicer slicer-preview
         #:slicer-version (version-major+minor %slicer-preview-version)
         #:name (string-append "slicer-" (string-downcase module) "-preview")
@@ -150,7 +222,7 @@ dependency stack.  It is updated daily.  Only the application is provided:
         #:synopsis (string-append "3D Slicer " module " module (preview)")
         #:description
         (string-append "The " module " " (string-downcase kind)
-                       " module of the 3D Slicer preview.")))
+                       " module of the 3D Slicer preview."))))
       (#f p))))
 
 (define-public slicer-all-preview
