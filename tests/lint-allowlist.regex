@@ -7,3 +7,5 @@ connection timed out
 warning: '.*' is deprecated, use '.*' instead$
 file name is too long, which may break 'make dist'
 netcdf-date-time\.patch: patch lacks comment and upstream status
+slicer-(5\.12|preview)@[^:]*: 'python-pip' should probably not be an input at all
+^guix lint: warning: choosing [^ ]+ from 
