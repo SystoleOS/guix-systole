@@ -86,7 +86,7 @@
   (make-ros2-ament-python-package
    #:distro jazzy-distro
    #:ros-name "ament_package"
-   #:version "0.16.4"
+   #:version "0.16.5"
    #:repo "https://github.com/ament/ament_package"
    #:commit "ee3c5eda4fbc4df2c7a135d0ac1385e4a53fa0ee"
    #:hash (base32 "0nay6winngy4nrv2d708scyimk1jkxcql02awdvnxs9bqifbmx8c")
@@ -105,10 +105,10 @@ ROS 2 package."))
 ;;;
 
 (define %ament-cmake-repo "https://github.com/ament/ament_cmake")
-(define %ament-cmake-commit "5741cff5b9f83253bf3521bd8f44108fde3504ad")
+(define %ament-cmake-commit "76aae4bfa793194acf3fb52a6e2fc15158c91f87")
 (define %ament-cmake-hash
-  (base32 "0sysj073m00i2ji18kr3lg0jvzcmqljyrs640gqg36insql8zvk4"))
-(define %ament-cmake-version "2.5.6")
+  (base32 "091srf3sd3myh90wqz119ci9r69mjr9i609kssbllxfl3jq8wbap"))
+(define %ament-cmake-version "2.5.8")
 
 ;; Override the licence of a factory-built package.  The ROS factories
 ;; default to Apache-2.0; packages whose package.xml declares something
@@ -347,10 +347,10 @@ package depends on.  It pulls in the full set of ament_cmake_* helpers."))
 ;;;
 
 (define %ament-index-repo "https://github.com/ament/ament_index")
-(define %ament-index-commit "e4cedf60ad57404e597fefcc0209169c11976fb1")
+(define %ament-index-commit "2ccdcb8fd19a364fc793273b5793459207a440b9")
 (define %ament-index-hash
-  (base32 "08ngwcw9s2zdwsyzhyn68wkhjax1jlwhcllfxisr48nl8qwmyk4v"))
-(define %ament-index-version "1.8.3")
+  (base32 "0xvc0rkvazvkn1ab93zmgzzqhf7dy209z94hdb360qnwmjbvgxgf"))
+(define %ament-index-version "1.8.4")
 
 (define-public ros-ament-index-python-jazzy
   (make-ros2-ament-python-package
@@ -391,10 +391,10 @@ ament_cmake-based ROS 2 packages, exposing it through a C++ API used by
 ;;;
 
 (define %ament-cmake-ros-repo "https://github.com/ros2/ament_cmake_ros")
-(define %ament-cmake-ros-commit "4656ed1c514fa12503a0c01d33fd13d406a5fb74")
+(define %ament-cmake-ros-commit "5b77a227b940a25be5224d78d37591c8baccd756")
 (define %ament-cmake-ros-hash
-  (base32 "1q64b972skw70xbsn398jjjrd27hazfs4gzhs9whzal65ph12b8i"))
-(define %ament-cmake-ros-version "0.12.0")
+  (base32 "0j52j3pjjr1lyzndgzrsms66hlgqkxa77wl3kwy2vqpy08n1p05l"))
+(define %ament-cmake-ros-version "0.12.2")
 
 (define-public ros-domain-coordinator-jazzy
   (make-ros2-ament-python-package
@@ -441,10 +441,10 @@ ament_cmake test helpers."))
   (make-ros2-ament-cmake-package
    #:distro jazzy-distro
    #:ros-name "rcutils"
-   #:version "6.7.5"
+   #:version "6.7.7"
    #:repo "https://github.com/ros2/rcutils"
-   #:commit "2b6bdcc007d4647b57731cbe7a1ff9477569a679"
-   #:hash (base32 "0rk6633kinp7xj10ajr74486mw06skaf28ssq1cvjmlqhj6my7c6")
+   #:commit "10ae877bb83c09555b6006b17794477376779a7b"
+   #:hash (base32 "0vrirjz78ivq35h5ajv22zs1m7ynvnii1ng0p9qhf5dhcjcm0cy1")
    #:propagated-inputs (list ros-ament-cmake-ros-jazzy)
    #:extra-native-inputs (list python-empy)
    #:home-page "https://github.com/ros2/rcutils"
@@ -460,10 +460,10 @@ ROS 2 client support library (@code{rcl}) and the rosidl runtime."))
   (make-ros2-ament-cmake-package
    #:distro jazzy-distro
    #:ros-name "rcpputils"
-   #:version "2.11.3"
+   #:version "2.11.4"
    #:repo "https://github.com/ros2/rcpputils"
-   #:commit "d01fd8196881bd35e651fe1b0ea6d5c2585e40c7"
-   #:hash (base32 "1mycffgacx76y98q2wi3ikm60f58r9g31krcxz7l5wpa0iy9x3i3")
+   #:commit "67590324311ce4c60fef774205d55c93fe3cf1b6"
+   #:hash (base32 "1273srwjp1hm676zknv42mw2pqiyhpsdicym5h0mj6nzwfj07lxn")
    #:propagated-inputs (list ros-ament-cmake-ros-jazzy
                              ros-ament-cmake-gen-version-h-jazzy
                              ros-rcutils-jazzy)
@@ -481,10 +481,10 @@ C++ utilities used throughout the ROS 2 stack.")
 ;;;
 
 (define %rosidl-repo "https://github.com/ros2/rosidl")
-(define %rosidl-commit "59c1cefa98edfb764fbeb09704d7f5e48a7af0c1")
+(define %rosidl-commit "74d03fe78bcd275d05813bd11477b5e152ab61c7")
 (define %rosidl-hash
-  (base32 "1jma93py5yj66kc3s9a9x7x8g4jgzqjqpnn9a25q00f2lnx9d4kd"))
-(define %rosidl-version "4.6.7")
+  (base32 "0pmz9rc52drjz0dd65qw1d64bgbbng0y761iryyb14jwwjx2ydg1"))
+(define %rosidl-version "4.6.11")
 
 (define* (rosidl-cmake-subpkg ros-name #:key
                               (propagated-inputs '())
@@ -722,10 +722,10 @@ type description is only known at runtime (deferred / dynamic types)."))
   (make-ros2-ament-cmake-package
    #:distro jazzy-distro
    #:ros-name "rmw"
-   #:version "7.3.3"
+   #:version "7.3.4"
    #:repo "https://github.com/ros2/rmw"
-   #:commit "9f42ff0f18c8c4fd2a84a7c27d11ec8371e968ea"
-   #:hash (base32 "0pgv9zzgckaffpf72wbpq2mnbv1lap7cla10sswn40f1kcl6a9l0")
+   #:commit "8cb94a87cf3f4049abe2d563af893517bf336930"
+   #:hash (base32 "0ikawks3d20q6z6frfgf92ijlmn7s36cpbr45jjf5jn566i6cy24")
    #:module-subdir "rmw"
    #:propagated-inputs (list ros-ament-cmake-ros-jazzy
                              ros-ament-cmake-version-jazzy
@@ -746,10 +746,10 @@ implementations.  Concrete middleware bindings such as
 
 (define %rosidl-typesupport-repo "https://github.com/ros2/rosidl_typesupport")
 (define %rosidl-typesupport-commit
-  "b43c9455e6120c71c70c8c774471628728919a7b")
+  "9fcbb58b797b35a69dcc8ba111049a08eaa4aba1")
 (define %rosidl-typesupport-hash
-  (base32 "1p8lczzri6zqy1limk42vl1b921b03yy3kgdxg3vfpn7xasx7xsp"))
-(define %rosidl-typesupport-version "3.2.2")
+  (base32 "1hlqxhm632sxwg5mlg1fvw2g722lsyx7bbfhx4qsy8gsp4yxgkh5"))
+(define %rosidl-typesupport-version "3.2.3")
 
 (define-public ros-rosidl-typesupport-c-jazzy
   (make-ros2-ament-cmake-package
@@ -880,10 +880,10 @@ interface packages whose buildtool_depend list includes
   (make-ros2-ament-python-package
    #:distro jazzy-distro
    #:ros-name "rosidl_runtime_py"
-   #:version "0.13.1"
+   #:version "0.13.3"
    #:repo "https://github.com/ros2/rosidl_runtime_py"
-   #:commit "d37ee331753c62ca17d9e59e2bd247e52661ac0f"
-   #:hash (base32 "0pkzajxxh735imr20dh8ldvggl0i205ycgyhgsqm7kil8m3zknhn")
+   #:commit "819e5c9c33b8f1986b1dcd6c9c792d95f8e9f486"
+   #:hash (base32 "1zw0nymxj1n9lp92115zn6npdn1p6ifi4gn7sf78rqhnj56n11iw")
    ;; Upstream package.xml under-declares ament_index_python; the code
    ;; imports it unconditionally at module load time.
    #:propagated-inputs (list ros-ament-index-python-jazzy
@@ -952,10 +952,10 @@ serialization time."))
 
 (define %rosidl-defaults-repo "https://github.com/ros2/rosidl_defaults")
 (define %rosidl-defaults-commit
-  "95834cca83ee0d3d783bb68e4932cffd6673274c")
+  "9749b5919add7e5960cd931ec547d45f06bd0025")
 (define %rosidl-defaults-hash
-  (base32 "1z0hy3mkam6hh82fikpmzd0rykrqq8j01sj5lg7nkc3ssa29h6sd"))
-(define %rosidl-defaults-version "1.6.0")
+  (base32 "0vcqp8z91mnc2gc7fdr6r53p2sjz55ydpgz1sar08sqvfa85r4ss"))
+(define %rosidl-defaults-version "1.6.1")
 
 (define-public ros-rosidl-default-generators-jazzy
   (make-ros2-ament-cmake-package
@@ -999,10 +999,10 @@ messages, services, and actions."))
 ;;; lives in common_interfaces; unique_identifier_msgs has its own repo.
 
 (define %rcl-interfaces-repo "https://github.com/ros2/rcl_interfaces")
-(define %rcl-interfaces-commit "6ec02e7341db2258e1c1a36fb79701c5af5b138e")
+(define %rcl-interfaces-commit "7aa3caf43377ea6ad615bc1040832e2c7566bfbe")
 (define %rcl-interfaces-hash
-  (base32 "13md36vilpahr2zp0g695zgszp983pxw4g4p7sxah5wzv7h59x8g"))
-(define %rcl-interfaces-version "2.0.3")
+  (base32 "0plaq5hx8zprf93hd96ijy4bgd1c0n915vyzshs675aywf3z2x96"))
+(define %rcl-interfaces-version "2.0.4")
 
 (define* (rcl-interfaces-msg ros-name #:key
                              (message-deps '())
@@ -1050,15 +1050,6 @@ metadata types used by ROS 2 service introspection."))
    "Provides @code{TypeDescription}, @code{TypeSource}, and the
 @code{GetTypeDescription} service used by ROS 2 type introspection."))
 
-(define-public ros-rosgraph-msgs-jazzy
-  (rcl-interfaces-msg
-   "rosgraph_msgs"
-   #:message-deps (list ros-builtin-interfaces-jazzy)
-   #:synopsis "ROS computation graph message types"
-   #:description
-   "Messages such as @code{Clock} used by tools that interact with the
-ROS computation graph."))
-
 (define-public ros-rcl-interfaces-jazzy
   (rcl-interfaces-msg
    "rcl_interfaces"
@@ -1068,6 +1059,16 @@ ROS computation graph."))
    #:description
    "Interfaces consumed directly by @code{rcl}: parameter
 descriptors, log messages, list-parameters service definitions, etc."))
+
+(define-public ros-rosgraph-msgs-jazzy
+  (rcl-interfaces-msg
+   "rosgraph_msgs"
+   #:message-deps (list ros-builtin-interfaces-jazzy
+                        ros-rcl-interfaces-jazzy)
+   #:synopsis "ROS computation graph message types"
+   #:description
+   "Messages such as @code{Clock} used by tools that interact with the
+ROS computation graph."))
 
 (define-public ros-statistics-msgs-jazzy
   (rcl-interfaces-msg
@@ -1097,10 +1098,10 @@ nodes."))
   (make-ros2-rosidl-interface-package
    #:distro jazzy-distro
    #:ros-name "unique_identifier_msgs"
-   #:version "2.5.0"
+   #:version "2.5.1"
    #:repo "https://github.com/ros2/unique_identifier_msgs"
-   #:commit "51ec3931400feba6cc0ef0ebd045b5866f63fdd1"
-   #:hash (base32 "1jx7z6101lg9q51rrizv3apjrsl2vvbf55nqakfm25zifms9fd5g")
+   #:commit "901599ee92c2ee949f42a5c5d821c92b3e515d69"
+   #:hash (base32 "054ni7lby2zbfzwgf0hjwgqba2r6n5jsak4akbra55nvzzjygyc1")
    #:message-deps (list ros-rosidl-default-generators-jazzy
                         ros-rosidl-default-runtime-jazzy)
    #:home-page "https://github.com/ros2/unique_identifier_msgs"
@@ -1127,10 +1128,10 @@ client implementations: goal info, goal status, cancel goal."))
 ;;;
 
 (define %common-interfaces-repo "https://github.com/ros2/common_interfaces")
-(define %common-interfaces-commit "81e2f6baa6eb9ac734d4c174dfd231b54d5fa1ef")
+(define %common-interfaces-commit "a941f14bb318d8d904505ed935ccbb97f24a70a4")
 (define %common-interfaces-hash
-  (base32 "0ni0x7fm0fxcyvvmj479s656fnrynhn4a6whfy3d272fni2kvzd4"))
-(define %common-interfaces-version "5.3.7")
+  (base32 "156hl1z4j3ic63q3d6km1hys612qcw2mzf432dy41swa8xajj9m9"))
+(define %common-interfaces-version "5.3.8")
 
 (define* (common-interfaces-msg ros-name #:key
                                 (message-deps '())
@@ -1310,10 +1311,10 @@ implementation (Cyclone DDS, Fast DDS, ...)."))
   (make-ros2-ament-cmake-package
    #:distro jazzy-distro
    #:ros-name "tracetools"
-   #:version "8.2.5"
+   #:version "8.2.7"
    #:repo "https://github.com/ros2/ros2_tracing"
-   #:commit "00f7331e33886372957e88466e224c9c9f514a8c"
-   #:hash (base32 "0syxr3kmjd1c4z9qiznvqjvbhqj5cpgqd0ahyv3jaj92z2a0fzw7")
+   #:commit "6db8041ca74bfe25b748ca194f3fa4048f9f2df7"
+   #:hash (base32 "1vx8nw8rx0jifj5vh7pivbr9j503mxlcbvahf67xim0h9gxxzc5m")
    #:module-subdir "tracetools"
    #:propagated-inputs (list ros-ament-cmake-ros-jazzy
                              ros-ament-cmake-gen-version-h-jazzy)
@@ -1335,10 +1336,10 @@ tracepoints become no-ops and we avoid pulling in @code{lttng-ust}."))
   (make-ros2-ament-cmake-package
    #:distro jazzy-distro
    #:ros-name "rmw_implementation_cmake"
-   #:version "7.3.3"
+   #:version "7.3.4"
    #:repo "https://github.com/ros2/rmw"
-   #:commit "9f42ff0f18c8c4fd2a84a7c27d11ec8371e968ea"
-   #:hash (base32 "0pgv9zzgckaffpf72wbpq2mnbv1lap7cla10sswn40f1kcl6a9l0")
+   #:commit "8cb94a87cf3f4049abe2d563af893517bf336930"
+   #:hash (base32 "0ikawks3d20q6z6frfgf92ijlmn7s36cpbr45jjf5jn566i6cy24")
    #:module-subdir "rmw_implementation_cmake"
    #:propagated-inputs (list ros-ament-cmake-jazzy ros-rmw-jazzy)
    #:home-page "https://github.com/ros2/rmw"
@@ -1356,10 +1357,10 @@ installed @code{rmw} bindings via the AMENT resource index."))
   (make-ros2-ament-cmake-package
    #:distro jazzy-distro
    #:ros-name "rmw_cyclonedds_cpp"
-   #:version "2.2.3"
+   #:version "2.2.4"
    #:repo "https://github.com/ros2/rmw_cyclonedds"
-   #:commit "3022e057cde9fc164377fca05536ecdfcc0c5ace"
-   #:hash (base32 "1zrhsx3c1xy41794sw0vrbsszsg9zwaajr2gzyy7qy0mrmqg3kkx")
+   #:commit "2659b2bf9b453bd40cf4e255da559256f388427e"
+   #:hash (base32 "1msi9sq59dvwvzlxkxa1fm0lb96lk518jrcm0c1hlbfgsrkc7y3w")
    #:module-subdir "rmw_cyclonedds_cpp"
    ;; cyclonedds must be propagated, not just an input: rmw_cyclonedds_cpp's
    ;; exported -extras.cmake calls find_package(CycloneDDS) at consumer
@@ -1390,10 +1391,10 @@ guix-systole ROS 2 Jazzy distribution; users select it by setting
   (make-ros2-ament-cmake-package
    #:distro jazzy-distro
    #:ros-name "rmw_implementation"
-   #:version "2.15.6"
+   #:version "2.15.8"
    #:repo "https://github.com/ros2/rmw_implementation"
-   #:commit "23fe893a860545da06ec98d0a22fdc8554d5c0ac"
-   #:hash (base32 "07s1fnzv64634c3dgm6wr98az78ldrvbq5dk4c5s0j7i7nj0v5a3")
+   #:commit "dcee781a56a6f7e3da143d671607bb75a9a168a0"
+   #:hash (base32 "1isjz69axxys7zqwrrjv9gy7a8wv8bjnbcnwb70c3xcjxq19kfcq")
    #:module-subdir "rmw_implementation"
    #:propagated-inputs (list ros-ament-cmake-jazzy
                              ros-ament-index-cpp-jazzy
@@ -1419,10 +1420,10 @@ forwards every rmw call to it."))
   (make-ros2-ament-cmake-package
    #:distro jazzy-distro
    #:ros-name "libyaml_vendor"
-   #:version "1.6.3"
+   #:version "1.6.4"
    #:repo "https://github.com/ros2/libyaml_vendor"
-   #:commit "a54a952b730921146dc422d5e5beef5563df0fac"
-   #:hash (base32 "14zjp6gp4g59378l17nb2jqq341hygr7dkvryy7ch1jh81w2d5br")
+   #:commit "57b7deca1fa34ea95a6456c0cc08070c4ab389c2"
+   #:hash (base32 "1cii4pkh8mfcf51gn9phb1hcjx4vdjnnk3s86hf0q1h0w6yflbzn")
    #:propagated-inputs (list ros-ament-cmake-jazzy
                              ros-ament-cmake-vendor-package-jazzy
                              pkg-config
@@ -1438,10 +1439,10 @@ is detected via pkg-config and re-used (no external project build).")
 ;;; rcl is a sub-package of the ros2/rcl monorepo.
 
 (define %rcl-repo "https://github.com/ros2/rcl")
-(define %rcl-commit "128547b52218f0856c84bb1640b9339a7fddc5ff")
+(define %rcl-commit "91a0deb9dcea5c05c9f5081c5306027af6b0e80c")
 (define %rcl-hash
-  (base32 "0zn2g8x8m61fq9xjbp21r1vy0qlfp2md7498sqiv79dfzbrlyz30"))
-(define %rcl-version "9.2.9")
+  (base32 "1zxzkqg237qq0gkgn51sgkg6k90w360y81rq3d8w1amnfpphyaj9"))
+(define %rcl-version "9.2.12")
 
 (define-public ros-rcl-yaml-param-parser-jazzy
   (make-ros2-ament-cmake-package
@@ -1615,10 +1616,10 @@ metrics (message age, period, ...) using the @file{statistics_msgs}
 message types."))
 
 (define %rclcpp-repo "https://github.com/ros2/rclcpp")
-(define %rclcpp-commit "4321b44ef1a3cc7b46e844c6f2bf148ae5ad2869")
+(define %rclcpp-commit "c1144a10c533c7aefda67482a967ef2b6202c23c")
 (define %rclcpp-hash
-  (base32 "07yxm9n7w4p7r42524gbdhw9m6dn0cgkqfr81bnchjh969jb818w"))
-(define %rclcpp-version "28.1.18")
+  (base32 "1qcfdb0q9fsmdhy6g6afx51cz5l7qgvlyvs4xk1jd9x44cicv57v"))
+(define %rclcpp-version "28.1.24")
 
 (define-public ros-rclcpp-jazzy
   (make-ros2-ament-cmake-package
@@ -1739,10 +1740,10 @@ built.")
   (make-ros2-ament-cmake-package
    #:distro jazzy-distro
    #:ros-name "rclpy"
-   #:version "7.1.11"
+   #:version "7.1.13"
    #:repo "https://github.com/ros2/rclpy"
-   #:commit "baf9d72cfa127e391a89b4ab51ba9e55c37041fd"
-   #:hash (base32 "0ggbnv0rcc9g760gwd1r5zmbvwbd8ml7f7ip2y8q8p0211r9lwgw")
+   #:commit "521012e60ba21319ef29141f8f521a0e072fe652"
+   #:hash (base32 "0qqsppl79n922j48r7kk5fspkfl16r7kaj3d4cvxagbz7lf60pn7")
    #:module-subdir "rclpy"
    #:propagated-inputs (list ros-ament-cmake-jazzy
                              ros-ament-index-python-jazzy
@@ -1810,10 +1811,10 @@ and have @code{find_package(TinyXML2)} succeed via the upstream
   (make-ros2-ament-cmake-package
    #:distro jazzy-distro
    #:ros-name "console_bridge_vendor"
-   #:version "1.7.0"
+   #:version "1.7.2"
    #:repo "https://github.com/ros2/console_bridge_vendor"
-   #:commit "611ceb78391dd89ed41061b3d72e391b763b78c3"
-   #:hash (base32 "0n8rmg8j1d5b8b38s50g0c3nizywdmyx1wlqfvjz2kyaqzprd20y")
+   #:commit "f25fd1103fcd839e796822892e267559f5e336a7"
+   #:hash (base32 "1gs8bp8l3z124cs2riq18gqf93ixrh1hc292rcfal701qj9bi08f")
    #:propagated-inputs (list ros-ament-cmake-jazzy
                              ros-ament-cmake-vendor-package-jazzy
                              console-bridge)
@@ -1835,10 +1836,10 @@ package shipped by guix-systole.")
   (make-ros2-ament-cmake-package
    #:distro jazzy-distro
    #:ros-name "class_loader"
-   #:version "2.7.0"
+   #:version "2.7.1"
    #:repo "https://github.com/ros/class_loader"
-   #:commit "e06532188f4d79629866a08ee89e9203686a46ee"
-   #:hash (base32 "1vi6fbmn4034xf7m3kalflss4hbvr3pgzbak70r77p5fzmw55jfc")
+   #:commit "c404b82f04e6b0cce5c6205626b2d35fdf4dc882"
+   #:hash (base32 "0j1ixdrbgq3rzs8l7r6nq6vhjsr2wsl0b22lfpsy5bah1j02f70n")
    #:propagated-inputs (list ros-ament-cmake-ros-jazzy
                              ros-console-bridge-vendor-jazzy
                              console-bridge
@@ -1857,10 +1858,10 @@ runtime.  Used as the foundation of @code{pluginlib} and the wider
   (make-ros2-ament-cmake-package
    #:distro jazzy-distro
    #:ros-name "pluginlib"
-   #:version "5.4.5"
+   #:version "5.4.6"
    #:repo "https://github.com/ros/pluginlib"
-   #:commit "ddb1163d79932739ddf184328352e2a8e973ee29"
-   #:hash (base32 "1ndsh17n82aqqhhmwc0fyyi6mv4rl1n6kgxhws0x6pmxjd3gm3nl")
+   #:commit "d09dc3eb672b6b4ea3a7c8f2c1189e08bbbfa1e1"
+   #:hash (base32 "1h95da4kf6b5m0r9pfbmypsga31lixwph230b5pzi6nmls80wh4i")
    #:module-subdir "pluginlib"
    #:propagated-inputs (list ros-ament-cmake-jazzy
                              ros-ament-index-cpp-jazzy
@@ -1881,10 +1882,10 @@ loading of plugins declared via @file{plugin_description.xml} files.")
 ;;;
 
 (define %urdf-repo "https://github.com/ros2/urdf")
-(define %urdf-commit "4f1fded3c9576cd58901959fb9c220fba3065eb9")
+(define %urdf-commit "2c6f1d0ed42890a0e30ef182c9055972cb8b883c")
 (define %urdf-hash
-  (base32 "1lnzcw3n6p48rv5mbnccwz2kqy2kkill8a3n0656mwq1zn3c46ar"))
-(define %urdf-version "2.10.0")
+  (base32 "05qzdah583qba42mdp38bkd34sqr4pfkcaf7gw2rjxpqb95cia23"))
+(define %urdf-version "2.10.1")
 
 (define-public ros-urdf-parser-plugin-jazzy
   ;; package.xml declares: BSD
@@ -1940,10 +1941,10 @@ Description Format (URDF) files.  It dispatches to upstream
   (make-ros2-ament-cmake-package
    #:distro jazzy-distro
    #:ros-name "eigen3_cmake_module"
-   #:version "1.0.1"
+   #:version "0.3.1"
    #:repo "https://github.com/ros2/eigen3_cmake_module"
-   #:commit "68eacd252be453560472b326cddebfe09beea0a0"
-   #:hash (base32 "038vv7l96z15csafpb3pzvj0dqxpzvhb9dkqcw7ax4y8llm31bci")
+   #:commit "0c41e7d02cf61e066e9cb886e19652ab39a94042"
+   #:hash (base32 "14ksykbadvykkzg2syi8w4akrjamhxr8y77z7fk0ykwvj77qzzg4")
    #:propagated-inputs (list ros-ament-cmake-jazzy
                              eigen)
    #:home-page "https://github.com/ros2/eigen3_cmake_module"
@@ -1959,10 +1960,10 @@ available to downstream ROS 2 packages via @code{find_package
   (make-ros2-ament-cmake-package
    #:distro jazzy-distro
    #:ros-name "orocos_kdl_vendor"
-   #:version "0.4.2"
+   #:version "0.5.2"
    #:repo "https://github.com/ros2/orocos_kdl_vendor"
-   #:commit "76ee1ce6c49a28a42c433a9b6fd20053605ccaf7"
-   #:hash (base32 "150arbp2hbb8sm9klgi7gd2y57lvdhpwgh9i8fqidx2pakbmrp46")
+   #:commit "54d67325699a06bf9d2e7ba66161526f09138d63"
+   #:hash (base32 "0rzi2qm24fvxsxfjgah7sqa5v0b43fn19cfw3s8isafj95h3kms5")
    #:module-subdir "orocos_kdl_vendor"
    #:propagated-inputs (list ros-ament-cmake-jazzy
                              ros-ament-cmake-vendor-package-jazzy
@@ -2048,10 +2049,10 @@ loading and unloading ROS 2 nodes as plugins at runtime via
   (make-ros2-ament-cmake-package
    #:distro jazzy-distro
    #:ros-name "message_filters"
-   #:version "4.11.12"
+   #:version "4.11.18"
    #:repo "https://github.com/ros2/message_filters"
-   #:commit "b9bca323eaf110a3e2f5b674f7be593de444159d"
-   #:hash (base32 "1jzm8xqvqk09hgy6agkhks41s3m3kfxiy4w6c66wimxxw5vlyxsl")
+   #:commit "05a6b5fee7beaf5c3c0334ee371eacdcd2e43a9d"
+   #:hash (base32 "08ld9dyqlqvdhl2nnb66c761lwlnq5rcg239xarws53gifg71bmd")
    #:propagated-inputs (list ros-ament-cmake-ros-jazzy
                              ros-ament-cmake-python-jazzy
                              ros-python-cmake-module-jazzy
@@ -2070,14 +2071,14 @@ perception/fusion pipelines.")
    license:bsd-3))
 
 ;;;
-;;; tf2 stack (ros2/geometry2@dc13549).
+;;; tf2 stack (ros2/geometry2@f702874 = 0.36.23).
 ;;;
 
 (define %geometry2-repo "https://github.com/ros2/geometry2")
-(define %geometry2-commit "dc13549ede532461d82cc1f59565c1582e98c830")
+(define %geometry2-commit "f702874b1c8535d6a038230ab2cda0ba5d521ebd")
 (define %geometry2-hash
-  (base32 "10g82w0nwfyjdyfa5yl6qkhrz3g7rcvmchbrp1m5r1iixqwfjzhw"))
-(define %geometry2-version "0.36.20")
+  (base32 "1d3z0vf5y2a576pmp3bgc5gv2sxwzmnz9z47gq5gfqs1kk0ijvkf"))
+(define %geometry2-version "0.36.23")
 
 (define* (geometry2-subpkg ros-name #:key
                            (propagated-inputs '())
@@ -2305,10 +2306,10 @@ transform graph, built on top of @code{tf2_py}.")
   (make-ros2-ament-cmake-package
    #:distro jazzy-distro
    #:ros-name "diagnostic_updater"
-   #:version "4.2.6"
+   #:version "4.2.7"
    #:repo "https://github.com/ros/diagnostics"
-   #:commit "2c0e15b9d0441750ea8e51ddeef8f28e4c1ee090"
-   #:hash (base32 "0c8a31fk244l1dpmgx2nc1l5815i6syw6w92nl1djm25nwj4bs3i")
+   #:commit "809c7da54886cc2cca8923125282e6a73e1fa276"
+   #:hash (base32 "1gsw8gnqjyi5xgdfi358aryxns8g695zcachv8626x1zgiwa25la")
    #:module-subdir "diagnostic_updater"
    #:propagated-inputs (list ros-ament-cmake-ros-jazzy
                              ros-ament-cmake-python-jazzy
@@ -2330,10 +2331,10 @@ nodes that report driver/sensor health.")
   (make-ros2-ament-cmake-package
    #:distro jazzy-distro
    #:ros-name "robot_state_publisher"
-   #:version "3.3.3"
+   #:version "3.3.4"
    #:repo "https://github.com/ros/robot_state_publisher"
-   #:commit "bca90e6d30ba69da80bd5ec601bcee502040e587"
-   #:hash (base32 "0vn3n5dczxc7nyg3iz1za1b1gyyqdynybg29v65l10m6sncmxl6a")
+   #:commit "d1b994d2d2eb19e4d2886be57211114134f25b50"
+   #:hash (base32 "0w169vq40rmhvasakw123yb8wndax5660xw8x8cc98y6spm4mpa0")
    #:propagated-inputs (list ros-ament-cmake-jazzy
                              ros-builtin-interfaces-jazzy
                              ros-geometry-msgs-jazzy
@@ -2360,10 +2361,10 @@ multi-joint robot in ROS 2.")
 ;;;
 
 (define %launch-repo "https://github.com/ros2/launch")
-(define %launch-commit "587b6998fb830ba92ba1ff7fee8069f47b36b7b9")
+(define %launch-commit "db325da4585d5646273c927fe55c24d1527051d0")
 (define %launch-hash
-  (base32 "17pl9lihd8x6p2r7bgylzjcx91nmlb5d2p6kqgjpdm5jr9vappq4"))
-(define %launch-version "3.4.10")
+  (base32 "0k7wz3r1mg7iwdsjpr1qgcqz7nbv9q563nk7ik4rghid5l4hgf69"))
+(define %launch-version "3.4.13")
 
 (define* (launch-py-subpkg ros-name #:key
                            (propagated-inputs '())
@@ -2470,10 +2471,10 @@ test framework.")
   (make-ros2-ament-python-package
    #:distro jazzy-distro
    #:ros-name "launch_ros"
-   #:version "0.26.11"
+   #:version "0.26.13"
    #:repo "https://github.com/ros2/launch_ros"
-   #:commit "a4580bd3dccf08f93871a32e14bf750c24fb780d"
-   #:hash (base32 "1yyfbcdz145kh82hjaapy4pxl76jf2clpry8y23cz66wnavc2p06")
+   #:commit "97b758478d8bf343a1e83ab419210d790da53d80"
+   #:hash (base32 "08c6wswy6iv529r1z1slynki90mx49zcy5bwb8kc2gs1r6ghjfxp")
    #:module-subdir "launch_ros"
    #:propagated-inputs (list ros-ament-index-python-jazzy
                              ros-composition-interfaces-jazzy
@@ -2490,14 +2491,14 @@ test framework.")
 nodes, lifecycle nodes, and composable components."))
 
 ;;;
-;;; ros2cli suite (ros2/ros2cli@2d90ccd).
+;;; ros2cli suite (ros2/ros2cli@0f3060e = 0.32.14).
 ;;;
 
 (define %ros2cli-repo "https://github.com/ros2/ros2cli")
-(define %ros2cli-commit "2d90ccddf59905831ab20763792a43a62411a5d5")
+(define %ros2cli-commit "0f3060e070d2fdef5ebf996b5cd233171fb36641")
 (define %ros2cli-hash
-  (base32 "1jly5ikw29rkm07piwhsihrqd6ksz92b0hf486dwlkg7axpf02dx"))
-(define %ros2cli-version "0.32.9")
+  (base32 "1x3q9c8ickgwp94q6prnb0n5rbr5vhywq09y694qrpghkikiy4ah"))
+(define %ros2cli-version "0.32.14")
 
 (define* (ros2cli-subpkg ros-name #:key
                          (propagated-inputs '())
@@ -2673,10 +2674,10 @@ and friends."))
   (make-ros2-ament-python-package
    #:distro jazzy-distro
    #:ros-name "ros2launch"
-   #:version "0.26.11"
+   #:version "0.26.13"
    #:repo "https://github.com/ros2/launch_ros"
-   #:commit "a4580bd3dccf08f93871a32e14bf750c24fb780d"
-   #:hash (base32 "1yyfbcdz145kh82hjaapy4pxl76jf2clpry8y23cz66wnavc2p06")
+   #:commit "97b758478d8bf343a1e83ab419210d790da53d80"
+   #:hash (base32 "08c6wswy6iv529r1z1slynki90mx49zcy5bwb8kc2gs1r6ghjfxp")
    #:module-subdir "ros2launch"
    #:propagated-inputs (list ros-ament-index-python-jazzy
                              ros-launch-jazzy
@@ -2720,10 +2721,10 @@ radians.  Used by many ROS 2 control and navigation packages.")
   (make-ros2-rosidl-interface-package
    #:distro jazzy-distro
    #:ros-name "example_interfaces"
-   #:version "0.12.0"
+   #:version "0.12.1"
    #:repo "https://github.com/ros2/example_interfaces"
-   #:commit "3fac5497d76b1425cfbd556d3010f33d905d5f73"
-   #:hash (base32 "0g5i4i06zp87ysm0jifjsrqwrrg1j8wkccvi4gjk4akgx40dz8gr")
+   #:commit "4ed406d1277df78be01a31005306d69e7592a993"
+   #:hash (base32 "0k3af2x8sw99yyab1nkxm53cwa8fi7gzapnmf9gkaq4gkf4dqzr6")
    ;; Contains actions, so service_msgs must be available at generation time.
    #:message-deps (list ros-rosidl-default-generators-jazzy
                         ros-rosidl-default-runtime-jazzy
@@ -2750,7 +2751,7 @@ radians.  Used by many ROS 2 control and navigation packages.")
      (make-ros2-ament-cmake-package
       #:distro jazzy-distro
       #:ros-name "yaml_cpp_vendor"
-      #:version "14.0.2"
+      #:version "9.0.1"
       #:repo "https://github.com/ros2/yaml_cpp_vendor"
       #:commit "867dd6b7305e2e812a24249c03fba2af62a32c5b"
       #:hash (base32 "01bjcgxgg4ilpdqnpjdmshb69j4kdb8k8pd72l12jxix15cjj1i7")
@@ -2800,17 +2801,17 @@ the upstream @code{yaml-cpp} library shipped by Guix."))
 @command{ros2 bag play --interactive}."))
 
 ;;;
-;;; rosbag2 stack (ros2/rosbag2@f93f9e6 = 0.26.10).
+;;; rosbag2 stack (ros2/rosbag2@cb8fa19 = 0.26.11).
 ;;;
 ;;; Skipped: rosbag2_storage_mcap (needs a third-party mcap C++ library
 ;;; not packaged here), rosbag2_examples, rosbag2_performance,
 ;;; rosbag2_tests, liblz4_vendor.
 
 (define %rosbag2-repo "https://github.com/ros2/rosbag2")
-(define %rosbag2-commit "f93f9e69983bb0b529d52b36ec9669d52214b191")
+(define %rosbag2-commit "cb8fa198b93bfed90e2417b52b8645fb9ef89c2b")
 (define %rosbag2-hash
-  (base32 "03izmyfjz8p8qss5cfjj6yxxdqrap1yza4vvdq36wh6nas2viijs"))
-(define %rosbag2-version "0.26.10")
+  (base32 "08c46lxpdmpng75wikkcndwps32arjcdrl6392l74adgcrwc5c54"))
+(define %rosbag2-version "0.26.11")
 
 (define* (rosbag2-subpkg ros-name #:key
                          (propagated-inputs '())
@@ -3103,10 +3104,10 @@ for working with @code{rosbag2} bags."))
   (make-ros2-ament-cmake-package
    #:distro jazzy-distro
    #:ros-name "turtlesim"
-   #:version "1.8.3"
+   #:version "1.8.4"
    #:repo "https://github.com/ros/ros_tutorials"
-   #:commit "3908ad534d12df375c5c22b47f2a3a0252358803"
-   #:hash (base32 "0i1zk7043406ab98i4304jhnn52v4xdwdbpyfa45h50579qm362j")
+   #:commit "c83136eb8d0d3ed52eb0906183dd86ca309a4ed2"
+   #:hash (base32 "0l374c0dv2lb43by6rf4kzd5xawhvz5f5z3irx38f6dg1qa5jvyg")
    #:module-subdir "turtlesim"
    #:propagated-inputs (list ros-ament-cmake-jazzy
                              ros-ament-index-cpp-jazzy
@@ -3194,10 +3195,10 @@ occupancy maps between ROS 2 nodes; required by @code{moveit_msgs}.")
   (make-ros2-rosidl-interface-package
    #:distro jazzy-distro
    #:ros-name "moveit_msgs"
-   #:version "2.7.1"
+   #:version "2.6.0"
    #:repo "https://github.com/moveit/moveit_msgs"
-   #:commit "8daca8c56914e9cb8bd31d3332e71dd93dde5cc6"
-   #:hash (base32 "1waj10i829k8f73x41ms03pl2pj556k32x104nnm7fz976gciwnd")
+   #:commit "55f802fe3ac455123efcdba1037d3abf2c8e4dcb"
+   #:hash (base32 "10h1sww1d1fj1iwljkrkc45s1ncllnqxj3adslmiqacxla29crbr")
    #:message-deps (list ros-rosidl-default-generators-jazzy
                         ros-rosidl-default-runtime-jazzy
                         ros-action-msgs-jazzy
@@ -3240,10 +3241,10 @@ package; required by the SlicerROS2 module.")
   (make-ros2-ament-cmake-package
    #:distro jazzy-distro
    #:ros-name "xacro"
-   #:version "2.1.1"
+   #:version "2.2.0"
    #:repo "https://github.com/ros/xacro"
-   #:commit "da4b3849f8320903d625250089f67f0632be86f2"
-   #:hash (base32 "19pirchr0xi02ky1ijyiaqi8j8s2pcyp6irv9f4538y2iiavnwk3")
+   #:commit "4328397b74af72791f4b15016600271c7b92f68d"
+   #:hash (base32 "0dqxxxrsd0biifhf8kyzy6mlg8jlbqrz8x1qc8nb45sn9gx15hc6")
    #:propagated-inputs (list ros-ament-cmake-jazzy
                              ros-ament-cmake-python-jazzy
                              ros-ament-index-python-jazzy
@@ -3264,10 +3265,10 @@ description files to generate URDF from parameterised templates.  The
   (make-ros2-ament-python-package
    #:distro jazzy-distro
    #:ros-name "joint_state_publisher"
-   #:version "2.4.1"
+   #:version "2.4.3"
    #:repo "https://github.com/ros/joint_state_publisher"
-   #:commit "e535250131aaccafce227ef124dbbd8b0a466f23"
-   #:hash (base32 "0jmjc84bznv9r5ghflf5z52vfbqsa8bxksj548jvps9gxg6zxssr")
+   #:commit "17aa21a4d51fec04047f50ab5ec3931f59f42fab"
+   #:hash (base32 "0jjw8ngagqhy86bdgjawgpk97mg60ib0mprpf9fida9wljrz7win")
    #:module-subdir "joint_state_publisher"
    #:propagated-inputs (list ros-rclpy-jazzy
                              ros-sensor-msgs-jazzy
