@@ -8,7 +8,7 @@
 #   channels.scm  pins; generate with guix-systole's scripts/slicer-dev-channels
 #                 so that Slicer is downloaded from substitutes.systoleos.io
 #   manifest.scm  the Slicer packages the extension builds against (e.g.
-#                 slicer-all-5.12, or slicer-5.12 and the module packages it
+#                 slicer-bundle-5.12, or slicer-5.12 and the module packages it
 #                 uses), its other dependencies, and the build tools (cmake,
 #                 ninja, gcc-toolchain@14: the GCC the packages are built with)
 #
@@ -53,6 +53,11 @@ _sdk_path="$PATH"
 eval "$(guix package -p "$_sdk_profile" --search-paths=exact)"
 export PATH="$_sdk_profile/bin:$_sdk_path"
 unset _sdk_path
+
+# The compilers of the profile.  gcc-toolchain has no `cc', so CMake would
+# take the `cc' of another profile on PATH (and the `c++' next to it), e.g.
+# a newer GCC that cannot compile the VTK headers (Guix issue 12637).
+export CC="$_sdk_profile/bin/gcc" CXX="$_sdk_profile/bin/g++"
 
 # Let Slicer (bin/Slicer from the profile) load the modules of the build
 # tree without installing them.

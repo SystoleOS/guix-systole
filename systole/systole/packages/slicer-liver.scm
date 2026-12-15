@@ -18,7 +18,9 @@
 ;;; Commentary:
 ;;;
 ;;; Slicer-Liver, the 3D Slicer extension for liver analysis and therapy
-;;; planning, and the LayerDisplayableManager extension it builds on with
+;;; planning (its other extension dependencies are in (systole packages
+;;; slicer-extensions) and (systole packages slicer-vmtk)), and the
+;;; LayerDisplayableManager extension it builds on with
 ;;; Slicer 5.12 (which, unlike Slicer 5.13, does not have it as a core module).
 ;;; Both are built unmodified, except for one upstreamable LayerDM fix, against
 ;;; the installed slicer-5.12 (see (systole packages slicer-project)).
@@ -31,7 +33,9 @@
   #:use-module (guix packages)
   #:use-module (systole packages)
   #:use-module (systole packages slicer-5-12)
-  #:use-module (systole packages slicer-project))
+  #:use-module (systole packages slicer-extensions)
+  #:use-module (systole packages slicer-project)
+  #:use-module (systole packages slicer-vmtk))
 
 (define-public slicer-layerdm-5.12
   (let ((commit "1689cc55d2deef1f1edd96f6dfa301683e47a469")
@@ -81,13 +85,16 @@ Slicer 5.13 provides it as a core module; this package provides it for Slicer
      #:slicer-version "5.12"
      #:propagated-inputs (list slicer-markups-5.12
                                slicer-segmentations-5.12
-                               slicer-layerdm-5.12)
+                               slicer-layerdm-5.12
+                               slicer-vmtk-5.12
+                               slicer-segmenteditorextraeffects-5.12
+                               slicer-extramarkups-5.12)
      #:synopsis "3D Slicer extension for liver analysis and therapy planning"
      #:description
      "Slicer-Liver is a 3D Slicer extension for liver analysis and liver
 therapy planning: liver and vessel segmentation, vascular territories,
 resection planning with deformable resection surfaces, and volumetry.  Built
-from the preview branch.  The SlicerVMTK, SegmentEditorExtraEffects and
-ExtraMarkups extensions, used by some of its features, are not included."
+from the preview branch, with the extensions it depends on: SlicerVMTK,
+SegmentEditorExtraEffects and ExtraMarkups."
      #:home-page "https://github.com/ALive-research/Slicer-Liver"
      #:license license:bsd-3)))

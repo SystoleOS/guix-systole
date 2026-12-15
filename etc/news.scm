@@ -6,6 +6,17 @@
 (channel-news
  (version 0)
 
+ (entry (commit "ebe0e865304f6ca342d9a573e37dfed9a59b53d0")
+        (title (en "slicer-all-5.12 is now slicer-bundle-5.12; Slicer comes with numpy"))
+        (body
+         (en "@code{slicer-5.12} now comes with the Python packages Slicer
+bundles (numpy, SimpleITK, scipy, requests, pydicom and pip), so a profile
+with Slicer and only some of its modules or extensions has them too.  The
+meta-package of Slicer and all its modules is renamed
+@code{slicer-bundle-5.12} (@code{slicer-bundle-preview} for the preview);
+@code{slicer-all-5.12} and @code{slicer-all-preview} are deprecated names of
+these packages.")))
+
  (entry (commit "776e78f24d8d166a489027ede2155db077f7d2d1")
         (title (en "Slicer 5.8 and 5.10 are retired"))
         (body

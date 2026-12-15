@@ -31,7 +31,7 @@ Then pull and build:
 ```bash
 guix pull
 guix build slicer-5.12         # Slicer application (Python-enabled)
-guix build slicer-all-5.12     # Slicer + all module packages
+guix build slicer-bundle-5.12     # Slicer + all module packages
 ```
 
 Or from a local checkout (the channel root is the `systole/`
@@ -40,7 +40,7 @@ subdirectory, so always pass `-L systole` — not `-L .`):
 ```bash
 git clone https://github.com/SystoleOS/guix-systole.git
 cd guix-systole
-guix build -L systole slicer-all-5.12
+guix build -L systole slicer-bundle-5.12
 ```
 
 Search for channel packages by name:
@@ -65,7 +65,7 @@ guix weather -m manifest.scm                  # substitute coverage
   as parallel stacks: the application plus per-module packages (loadable,
   scripted, and CLI modules). See [doc/architecture.md](doc/architecture.md)
   for how the modularization works.
-  - **Stable: 5.12** (`slicer-5.12`/`slicer-all-5.12`) — tracks upstream's
+  - **Stable: 5.12** (`slicer-5.12`/`slicer-bundle-5.12`) — tracks upstream's
     latest 5.12.x release. Maintained.
   - **Preview: `slicer-preview`** — tracks Slicer main (5.13 development) on
     the 5.12 dependency stack; application only, no per-module packages.

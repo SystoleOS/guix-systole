@@ -4526,7 +4526,7 @@ provided by guix-systole).")
         ;; saw-sensable-phantom (core) for its share/ JSON configs.
         (@ (systole packages cisst) saw-sensable-phantom)
         ;; Slicer + all loadable/scripted modules + SlicerROS2.
-        (@ (systole packages slicer) slicer-all-5.12)
+        (@ (systole packages slicer) slicer-bundle-5.12)
         (@ (systole packages slicer-ros2) slicer-ros2-module-jazzy)))
 
 (define-public ros-jazzy-touch
@@ -4606,7 +4606,7 @@ provided by guix-systole).")
              ;; Slicer module discovery — same paths as slicer-5.12's
              ;; native-search-paths so the profile hooks set
              ;; SLICER_ADDITIONAL_MODULE_PATHS without needing
-             ;; slicer-all-5.12 as a separate manifest entry.
+             ;; slicer-bundle-5.12 as a separate manifest entry.
              (list (search-path-specification
                     (variable "SLICER_ADDITIONAL_MODULE_PATHS")
                     (files '("lib/Slicer-5.12/qt-loadable-modules"

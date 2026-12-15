@@ -41,8 +41,8 @@ public binding of the Slicer modules, all under
 | Module | File | Contents |
 |---|---|---|
 | `(systole packages slicer-project)` | `slicer-project.scm` | `make-slicer-module` and `make-slicer-extension` |
-| `(systole packages slicer-5-12)` | `slicer-5-12.scm` | Slicer 5.12.4: `slicer-5.12`, 23 loadable + 18 scripted + 33 CLI module packages, `slicer-all-5.12`, `slicerexecutionmodel-for-slicer-5.12` |
-| `(systole packages slicer-preview)` | `slicer-preview.scm` | `slicer-preview` (Slicer `main`), its modules and `slicer-all-preview` |
+| `(systole packages slicer-5-12)` | `slicer-5-12.scm` | Slicer 5.12.4: `slicer-5.12`, 23 loadable + 18 scripted + 33 CLI module packages, `slicer-bundle-5.12`, `slicerexecutionmodel-for-slicer-5.12` |
+| `(systole packages slicer-preview)` | `slicer-preview.scm` | `slicer-preview` (Slicer `main`), its modules and `slicer-bundle-preview` |
 | `(systole packages slicerexecutionmodel)` | `slicerexecutionmodel.scm` | `slicerexecutionmodel`, the base of the 5.12 variant |
 | `(systole packages slicer-5-8)`, `(systole packages slicer-5-10)` | `slicer-5-8.scm`, `slicer-5-10.scm` | the retired 5.8 and 5.10 stacks: deprecated aliases of the 5.12 packages |
 
@@ -69,21 +69,24 @@ pythonqt-commontk-for-slicer-5.12
         ├── vtk-slicer-9.6         (VTK_WRAP_PYTHON=ON)
         ├── vtkaddon-for-slicer-5.12
         └── itk-slicer-5.4.6
-            └── slicer-5.12        (application + development tree; bin/Slicer)
+            └── slicer-5.12        (application + development tree; bin/Slicer;
+                                    + numpy/scipy/SimpleITK/pydicom/requests/pip)
                 ├── slicer-terminologies-5.12, slicer-markups-5.12, ...   (23 loadable)
                 ├── slicer-sampledata-5.12, slicer-dicom-5.12, ...        (18 scripted)
                 ├── slicer-addscalarvolumes-5.12, ...                     (33 CLI)
                 ├── extensions: slicer-liver, slicer-sofa, slicer-igt, ...
-                └── slicer-all-5.12  (meta-package: Slicer, all its modules
-                                      + numpy/scipy/SimpleITK/pydicom/
-                                        requests/pip)
+                └── slicer-bundle-5.12  (meta-package: Slicer and all its modules)
 ```
 
-Python runtime packages (numpy, scipy, pydicom, ...) are propagated by
-`slicer-all-5.12` and *not* by `slicer-5.12`: a `--without-tests=<pkg>`
-transformation on any of them would otherwise cascade through Slicer
-into every module package. A profile with `slicer-5.12` alone has no
-modules, not even Data.
+`slicer-5.12` propagates the Python packages Slicer comes with (numpy,
+scipy, SimpleITK, pydicom, requests, pip): Slicer is not only an
+application but also the Python utilities that come with it
+(`slicer.util`, `sitkUtils`, ...), which its modules and extensions take
+as given.  The price is that a change to any of them (a Guix update, a
+`--without-tests=<pkg>` transformation) rebuilds Slicer and every module
+and extension package.  A profile with `slicer-5.12` alone has no
+modules, not even Data; `slicer-bundle-5.12` adds them all.  The former
+name `slicer-all-5.12` is a deprecated name of the bundle.
 
 ## Building modules and extensions
 
@@ -207,7 +210,7 @@ preview series, whose patches share names, resolve independently.
 ## slicer-preview
 
 `slicer-preview` is Slicer `main` with the 5.12 series rebased onto it,
-against the 5.12 dependency stack; `slicer-all-preview` adds every
+against the 5.12 dependency stack; `slicer-bundle-preview` adds every
 module of that source, built like the 5.12 ones. A daily job on the
 build hub rebases the series and moves the pin; see
 [slicer-preview.md](slicer-preview.md).
@@ -235,7 +238,7 @@ how they were built.
 3. Add the new module to the facade list in `slicer.scm`.
 4. Move the extensions to the new Slicer, or give them variants.
 5. Run `./scripts/run-tests.sh packages` (the sweep loads every module
-   and touches every package) and build `slicer-all-<x.y>`.
+   and touches every package) and build `slicer-bundle-<x.y>`.
 
 ## Related documents
 

@@ -31,7 +31,7 @@ SlicerSOFA:
 
 ```scheme
 (specifications->manifest
- (list "slicer-all-5.12" "sofa-framework"
+ (list "slicer-bundle-5.12" "sofa-framework"
        "cmake" "ninja" "gcc-toolchain@14"))
 ```
 
@@ -40,7 +40,10 @@ Use the GCC the packages are built with (GCC 14, that of Guix's
 C++ ABI of the packages, this avoids a Guix bug: the libstdc++ of Guix's
 GCC 16 is configured without C99 support, so even `std::isnan` from `<cmath>`
 fails to compile (`'__builtin_isnan' is not a member of 'std'`;
-<https://codeberg.org/guix/guix/issues/12637>).
+<https://codeberg.org/guix/guix/issues/12637>).  `gcc-toolchain` installs no
+`cc`, so CMake would otherwise pick the `cc` of another profile on `PATH`
+(a GCC 16, for example); the `.envrc` template therefore sets `CC` and
+`CXX` to the profile's `gcc` and `g++`.
 
 `channels.scm`, pinned to a guix-systole commit the build hub has built, so
 that Slicer is downloaded instead of built:
