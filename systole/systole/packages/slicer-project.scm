@@ -158,6 +158,35 @@ packages of the modules it uses."
    ;; directory, after Slicer is found, as it otherwise means building
    ;; Slicer itself.
    #:slicer-source-dir? (string=? kind "CLI")
+   ;; The Qt designer plugins of the module widgets, as in the Slicer build
+   ;; tree.  The application needs them too: the .ui files of scripted
+   ;; modules (e.g. DICOM, LineProfile) are loaded with QUiLoader, which
+   ;; creates module widgets such as qMRMLSubjectHierarchyTreeView through
+   ;; them and otherwise falls back to their base class, so that the
+   ;; module fails in setup.  CTK installs them in lib/designer; they are
+   ;; moved to lib/qt5/plugins/designer, which is on QT_PLUGIN_PATH (the
+   ;; search path of Qt) in the profile, with the module libraries in their
+   ;; runtime search path (the default one, relative to lib/designer, does
+   ;; not reach them).  Command-line modules have no widgets.
+   #:configure-flags
+   (if (string=? kind "CLI")
+       #~'()
+       #~(list "-DSlicer_BUILD_QT_DESIGNER_PLUGINS:BOOL=ON"
+               (string-append "-DCMAKE_INSTALL_RPATH=" #$output "/lib;"
+                              #$output "/lib/Slicer-" #$slicer-version
+                              "/qt-loadable-modules")))
+   #:phases
+   (if (string=? kind "CLI")
+       #~%standard-phases
+       #~(modify-phases %standard-phases
+           (add-after 'install 'move-designer-plugins
+             (lambda _
+               (let ((designer (string-append #$output "/lib/designer"))
+                     (plugins (string-append #$output "/lib/qt5/plugins")))
+                 (when (file-exists? designer)
+                   (mkdir-p plugins)
+                   (rename-file designer
+                                (string-append plugins "/designer"))))))))
    #:propagated-inputs propagated-inputs
    #:synopsis synopsis
    #:description description
