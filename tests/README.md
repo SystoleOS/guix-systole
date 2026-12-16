@@ -36,6 +36,9 @@ tests/
 │   ├── test-dry-run.sh         # wrapper: runs check-installer.scm in script mode
 │   ├── check-installer.scm     # installer/OS module + entry-point checks
 │   └── installer.scm           # VM tests, module (tests installer installer)
+├── slicer/
+│   ├── smoke-test.py           # run by Slicer: the application alone
+│   └── bundle-test.py          # run by Slicer: module packages and their GUIs
 ├── manual/                     # interactive end-to-end scripts (see its README)
 └── lint-allowlist.regex        # guix lint warnings accepted as technical debt
 ```
