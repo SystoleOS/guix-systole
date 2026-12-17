@@ -1,0 +1,59 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Thu, 17 Dec 2026 09:41:47 +0000
+Subject: [PATCH 42/42] ENH: Load the Qt plugins of modules from the module
+ paths
+
+Modules built separately from Slicer (installed by a package manager,
+listed in SLICER_ADDITIONAL_MODULE_PATHS, or in the build tree of an
+extension) have their Qt plugins, such as the designer plugins with
+which QUiLoader creates their widgets in the .ui files of scripted
+modules, next to their libraries (qt-loadable-modules/designer).  The
+application looked for Qt plugins only in its own and CTK's directories,
+so that the widgets were created with their base classes and the modules
+using them failed, e.g. DICOM ("QTreeView has no attribute named
+'setMRMLScene'").
+
+Add the module search paths to the library paths of the application, as
+the extensions manager does for the Qt plugin directory of each
+installed extension.
+---
+ Base/QTApp/qSlicerApplicationHelper.cxx | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/Base/QTApp/qSlicerApplicationHelper.cxx b/Base/QTApp/qSlicerApplicationHelper.cxx
+index 2534f7c..d3edc12 100644
+--- a/Base/QTApp/qSlicerApplicationHelper.cxx
++++ b/Base/QTApp/qSlicerApplicationHelper.cxx
+@@ -21,6 +21,8 @@
+ #include "qSlicerApplicationHelper.h"
+ 
+ // Qt includes
++#include <QCoreApplication>
++#include <QDir>
+ #include <QFont>
+ #include <QtGlobal> // For Q_OS_*, QT_VERSION
+ #include <QLabel>
+@@ -208,6 +210,19 @@ void qSlicerApplicationHelper::setupModuleFactoryManager(qSlicerModuleFactoryMan
+ 
+   moduleFactoryManager->addSearchPaths(app->toSlicerHomeAbsolutePaths(app->revisionUserSettings()->value("Modules/AdditionalPaths").toStringList()));
+ 
++  // The Qt plugins of modules built separately from Slicer, such as the
++  // designer plugins with which QUiLoader creates their widgets in .ui files,
++  // are next to the module libraries (e.g. qt-loadable-modules/designer), in
++  // an installation as in a build tree.  Add the module paths to the library
++  // paths of the application, where Qt looks for plugins.
++  for (const QString& path : moduleFactoryManager->searchPaths())
++  {
++    if (QDir(path).exists())
++    {
++      QCoreApplication::addLibraryPath(path);
++    }
++  }
++
+   QStringList modulesToAlwaysIgnore = app->revisionUserSettings()->value("Modules/IgnoreModules").toStringList();
+   QStringList modulesToTemporarlyIgnore = options->modulesToIgnore();
+   // Discard modules already listed in the settings
+-- 
+2.55.0
+

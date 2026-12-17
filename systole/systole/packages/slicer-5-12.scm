@@ -125,7 +125,9 @@
    "0037-BUG-Leave-no-extensions-manager-traces-when-it-is-no.patch"
    "0038-BUG-Run-tests-directly-when-Slicer-is-built-without-.patch"
    "0039-BUG-Load-Qt-plugins-from-the-paths-of-the-environmen.patch"
-   "0040-BUG-Run-the-installed-Extension-Wizard-script-withou.patch"))
+   "0040-BUG-Run-the-installed-Extension-Wizard-script-withou.patch"
+   "0041-ENH-Build-and-install-the-designer-plugins-of-projec.patch"
+   "0042-ENH-Load-the-Qt-plugins-of-modules-from-the-module-p.patch"))
 
 ;; the Slicer-Systole repository); see patches/slicer-5.12/.
 (define %slicer-5.12-commit "4e21c19d8360242d88d6ca2490bf52400441b8e1")
