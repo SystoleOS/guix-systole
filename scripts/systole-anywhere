@@ -1,0 +1,191 @@
+#!/usr/bin/env bash
+# systole-anywhere: install a Systole machine over SSH from the deployer.
+# Copyright © 2026 Rafael Palomar <rafael.palomar@ous-research.no>
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Modelled on nixos-anywhere.  The target has booted the Systole live
+# ISO (scripts/build-live-iso.sh) and is reachable as root over SSH.
+# From the deployer this script:
+#
+#   1. checks that the target really is the live ISO, and shows its disks;
+#   2. builds the machine's system locally (guix time-machine -C CHANNELS);
+#   3. partitions, formats and mounts the target disk (a layout script);
+#   4. starts cow-store, so that store writes land on the target disk;
+#   5. pushes the built closure (guix archive | ssh), unless --no-copy;
+#   6. copies the config directory to /mnt/etc/systole;
+#   7. installs the SSH host key: decrypted from sops and piped over SSH
+#      (it never touches the ISO or a store), or generated on the target;
+#   8. runs `guix system init' on the target, using the live ISO's guix
+#      when it was built from the same channels, otherwise time-machine;
+#   9. prints the host key line for the deploy file, then reboots.
+#
+# From then on the machine is managed with `guix deploy'.
+
+set -euo pipefail
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CHANNELS="$REPO_DIR/channels-lock.scm"
+LAYOUT="$REPO_DIR/scripts/anywhere/layouts/uefi-single-disk.sh"
+TARGET="" PORT=22 IDENTITY="" MACHINE="" CONFIG_DIR="" DISK=""
+HOST_KEY="" COPY=true REBOOT=true YES=false
+
+die()  { echo "systole-anywhere: error: $*" >&2; exit 1; }
+info() { echo "==> $*" >&2; }
+
+usage() {
+    cat <<EOF
+Usage: $0 --target root@HOST --machine FILE --disk DEVICE [options]
+
+Required:
+  --target root@HOST     the booted live ISO
+  --machine FILE         machine config (returns an operating-system)
+  --disk DEVICE          whole disk to ERASE, e.g. /dev/nvme0n1
+
+Options:
+  --config-dir DIR       directory copied to /mnt/etc/systole (default: the
+                         machine file's directory); everything the machine
+                         file references with local-file must be inside it
+  --layout FILE          disk layout script (default: uefi-single-disk)
+  --channels FILE        channels file (default: channels-lock.scm)
+  --host-key FILE        SSH host private key to install; *.enc / *.sops
+                         files are decrypted with sops.  Default: generate
+                         a new key on the target.
+  --port N               SSH port (default 22)
+  -i FILE                SSH identity
+  --no-copy              do not push the locally built closure; the target
+                         substitutes or builds everything itself
+  --no-reboot            leave the target running after the install
+  --yes                  do not ask for confirmation before erasing DISK
+EOF
+    exit "${1:-0}"
+}
+
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        --target)     TARGET="$2"; shift 2 ;;
+        --machine)    MACHINE="$2"; shift 2 ;;
+        --disk)       DISK="$2"; shift 2 ;;
+        --config-dir) CONFIG_DIR="$2"; shift 2 ;;
+        --layout)     LAYOUT="$2"; shift 2 ;;
+        --channels)   CHANNELS="$2"; shift 2 ;;
+        --host-key)   HOST_KEY="$2"; shift 2 ;;
+        --port)       PORT="$2"; shift 2 ;;
+        -i)           IDENTITY="$2"; shift 2 ;;
+        --no-copy)    COPY=false; shift ;;
+        --no-reboot)  REBOOT=false; shift ;;
+        --yes)        YES=true; shift ;;
+        -h|--help)    usage ;;
+        *)            usage 1 ;;
+    esac
+done
+
+[[ -n $TARGET && -n $MACHINE && -n $DISK ]] || usage 1
+[[ $TARGET == root@* ]] || die "--target must be root@HOST"
+[[ -f $MACHINE ]]  || die "no such machine file: $MACHINE"
+[[ -f $LAYOUT ]]   || die "no such layout: $LAYOUT"
+[[ -f $CHANNELS ]] || die "no such channels file: $CHANNELS"
+[[ -z $HOST_KEY || -f $HOST_KEY ]] || die "no such host key: $HOST_KEY"
+
+MACHINE="$(realpath "$MACHINE")"
+CHANNELS="$(realpath "$CHANNELS")"
+CONFIG_DIR="$(realpath "${CONFIG_DIR:-$(dirname "$MACHINE")}")"
+case $MACHINE in
+    "$CONFIG_DIR"/*) MACHINE_REL="${MACHINE#"$CONFIG_DIR"/}" ;;
+    *) die "machine file must be inside --config-dir ($CONFIG_DIR)" ;;
+esac
+
+WORK="$(mktemp -d)"
+trap 'ssh -o ControlPath="$WORK/ssh-%C" -p "$PORT" -O exit "$TARGET" 2>/dev/null; rm -rf "$WORK"' EXIT
+
+# The live ISO's host key is ephemeral: trust it on first use, in a
+# throw-away known_hosts, never in ~/.ssh/known_hosts.
+SSH_OPTS=(-p "$PORT" -o StrictHostKeyChecking=accept-new
+          -o UserKnownHostsFile="$WORK/known_hosts" -o LogLevel=ERROR
+          # One connection for the whole run: deploy keys served by
+          # gpg-agent with `confirm' prompt once, not once per command.
+          -o ControlMaster=auto -o ControlPath="$WORK/ssh-%C"
+          -o ControlPersist=10m)
+# -i may name a .pub file (gpg-agent keys); offer only that key.
+[[ -n $IDENTITY ]] && SSH_OPTS+=(-i "$IDENTITY" -o IdentitiesOnly=yes)
+remote() { ssh "${SSH_OPTS[@]}" "$TARGET" "$@"; }
+TM=(guix time-machine -C "$CHANNELS" --)
+
+# 1. Is this the live ISO?
+info "connecting to $TARGET"
+remote true || die "cannot log in to $TARGET"
+info "live ISO host key: $(ssh-keygen -lf "$WORK/known_hosts" | awk '{print $2}' | head -1)"
+remote test -e /etc/systole-live \
+    || die "$TARGET is not the Systole live ISO (no /etc/systole-live); refusing to touch its disks"
+remote test -b "$DISK" || die "$DISK is not a block device on the target"
+remote lsblk -o NAME,SIZE,MODEL,TYPE,MOUNTPOINTS
+if ! $YES; then
+    read -r -p "ERASE $DISK on $TARGET? Type the device name to confirm: " answer
+    [[ $answer == "$DISK" ]] || die "not confirmed"
+fi
+
+# 2. Build locally.  Fails early, before any disk is touched.
+info "building $MACHINE_REL with $(basename "$CHANNELS")"
+"${TM[@]}" system build -r "$WORK/system" "$MACHINE" >/dev/null
+SYSTEM="$(readlink -f "$WORK/system")"
+info "system: $SYSTEM"
+
+# 3. Partition, format, mount.
+info "partitioning $DISK with $(basename "$LAYOUT")"
+remote "DISK='$DISK' bash -s" < "$LAYOUT"
+
+# 4. Store writes go to the target disk from now on.
+remote herd start cow-store /mnt >/dev/null
+
+# 5. Push the closure.
+if $COPY; then
+    info "pushing the closure (needs this machine's archive key on the ISO)"
+    "${TM[@]}" archive --export -r "$SYSTEM" | remote guix archive --import >/dev/null \
+        || die "closure push failed; was the ISO built with --archive-key for this deployer? (or use --no-copy)"
+fi
+
+# 6. Configuration.
+info "copying $CONFIG_DIR to /mnt/etc/systole"
+remote mkdir -p /mnt/etc/systole
+tar -C "$CONFIG_DIR" --exclude=.git -cf - . | remote tar -C /mnt/etc/systole -xf -
+remote cp /dev/stdin /mnt/etc/systole/channels.scm < "$CHANNELS"
+
+# 7. Host key.
+remote 'install -d -m 755 /mnt/etc/ssh'
+if [[ -n $HOST_KEY ]]; then
+    info "installing host key from $HOST_KEY"
+    case $HOST_KEY in
+        *.enc|*.sops) sops -d "$HOST_KEY" ;;
+        *)            cat "$HOST_KEY" ;;
+    esac | remote 'umask 077; cat > /mnt/etc/ssh/ssh_host_ed25519_key'
+    remote 'ssh-keygen -y -f /mnt/etc/ssh/ssh_host_ed25519_key > /mnt/etc/ssh/ssh_host_ed25519_key.pub'
+else
+    info "generating a new host key on the target"
+    remote "ssh-keygen -q -t ed25519 -N '' -C '' -f /mnt/etc/ssh/ssh_host_ed25519_key"
+fi
+HOST_PUB="$(remote cat /mnt/etc/ssh/ssh_host_ed25519_key.pub | awk '{print $1, $2}')"
+
+# 8. system init.  Same channels as the ISO's guix -> use it directly.
+commits() { grep -o '(commit "[0-9a-f]*")' | sort -u; }
+if [[ "$(remote cat /etc/guix/channels.scm 2>/dev/null | commits)" == "$(commits < "$CHANNELS")" ]]; then
+    info "live ISO guix matches the channels: plain guix system init"
+    INIT="guix system init --fallback"
+else
+    info "live ISO guix differs from the channels: guix time-machine on the target (slower)"
+    INIT="XDG_CACHE_HOME=/mnt/var/cache/systole-anywhere guix time-machine -C /mnt/etc/systole/channels.scm -- system init --fallback"
+fi
+info "installing"
+remote "cd /mnt/etc/systole && $INIT '/mnt/etc/systole/$MACHINE_REL' /mnt"
+
+# 9. Done.
+cat >&2 <<EOF
+
+==> installed.  Host key for the deploy file:
+
+    (host-key "$HOST_PUB")
+
+    then: guix time-machine -C $(basename "$CHANNELS") -- deploy <deploy-file>
+EOF
+if $REBOOT; then
+    info "rebooting $TARGET (remove the USB stick)"
+    remote reboot || true
+fi

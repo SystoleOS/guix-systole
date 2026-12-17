@@ -1,0 +1,9 @@
+Put the deployer's PUBLIC keys here before using the example:
+
+  deployer-ssh.pub      SSH public key that may log in as root
+                        (guix deploy needs a key without a passphrase,
+                        or one loaded in ssh-agent)
+  deployer-archive.pub  copy of the deployer's /etc/guix/signing-key.pub
+
+Never put a private key in this directory: it is copied to the target's
+/etc/systole and ends up in the store.
