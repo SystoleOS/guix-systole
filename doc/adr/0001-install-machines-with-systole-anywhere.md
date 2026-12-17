@@ -1,7 +1,6 @@
 # ADR-0001: Install machines with systole-anywhere from a public-key-only live ISO
 
-- Status: Proposed (2026-12-08; working draft). Must be Accepted in the
-  merge commit; never published as Proposed.
+- Status: Accepted (2026-12-17; proposed 2026-12-08)
 - Deciders: Rafael Palomar
 
 ## Context
