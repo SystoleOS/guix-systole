@@ -13,6 +13,7 @@ A GNU Guix channel providing packages for medical image computing:
    remote-deployment
    ros2
    plus-server
+   systole-anywhere
 
 .. toctree::
    :maxdepth: 2

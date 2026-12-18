@@ -69,6 +69,14 @@ Slicer          # loads the modules of build/ too
 and with it every module and extension package of the profile, so an
 extension linking to, e.g., `vtkSlicerMarkupsModuleLogic` builds unchanged.
 To load only some modules: `find_package(Slicer COMPONENTS Markups)`.
+The Qt designer plugins of the extension's module widgets are built too
+(`Slicer_BUILD_QT_DESIGNER_PLUGINS` defaults to on; turn it off with
+`-DSlicer_BUILD_QT_DESIGNER_PLUGINS=OFF`), into
+`build/lib/Slicer-5.12/qt-loadable-modules/designer`, and installed at the
+same place in the package.  Slicer adds every module path to its Qt library
+paths, so the `.ui` files of scripted modules find the widgets of the modules
+of the profile and of `build/` alike.
+`tests/slicer/sdk-test.sh` checks this with the `.envrc` template.
 An extension with a superbuild of its own dependencies is configured with it
 disabled, its dependencies coming from the profile (e.g.
 `-DSlicerSOFA_SUPERBUILD=OFF`).
