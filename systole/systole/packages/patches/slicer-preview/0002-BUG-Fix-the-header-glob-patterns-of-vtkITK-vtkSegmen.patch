@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Rafael Palomar <rafael.palomar@ous-research.no>
 Date: Fri, 20 Feb 2026 19:23:47 +0100
-Subject: [PATCH 02/39] BUG: Fix the header glob patterns of vtkITK,
+Subject: [PATCH 02/41] BUG: Fix the header glob patterns of vtkITK,
  vtkSegmentationCore, vtkTeem and ITKFactoryRegistration
 
 file(GLOB) does not support alternatives: "*.(h|txx)" and "*.(h|hxx)"

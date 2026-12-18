@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Rafael Palomar <rafael.palomar@ous-research.no>
 Date: Sat, 12 Dec 2026 19:03:14 +0100
-Subject: [PATCH 29/39] ENH: Install binaries with a runtime search path
+Subject: [PATCH 29/41] ENH: Install binaries with a runtime search path
  without a launcher
 
 The launcher sets the library search path of the application.  Without

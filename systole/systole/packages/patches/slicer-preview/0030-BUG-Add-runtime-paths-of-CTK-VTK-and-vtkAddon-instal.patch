@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Rafael Palomar <rafael.palomar@ous-research.no>
 Date: Sat, 12 Dec 2026 19:03:14 +0100
-Subject: [PATCH 30/39] BUG: Add runtime paths of CTK, VTK and vtkAddon
+Subject: [PATCH 30/41] BUG: Add runtime paths of CTK, VTK and vtkAddon
  installed separately
 
 The launcher settings list the library and Python paths of the external
