@@ -13,13 +13,17 @@
 #                 ninja, gcc-toolchain@14: the GCC the packages are built with)
 #
 # The profile lives in .guix-sdk/ (a GC root) and is rebuilt only when
-# channels.scm or manifest.scm change.  Tunables (set before `direnv allow`,
+# channels.scm, manifest.scm or SLICER_SDK_PACKAGE change.  Tunables (set before `direnv allow`,
 # e.g. in ~/.config/direnv/direnvrc or .envrc.local):
 #   SLICER_SDK_SUBSTITUTE_URLS  substitute servers, in order
 #   SLICER_SDK_LOAD_PATH        extra guix -L directory (an unmerged
 #                               guix-systole checkout's systole/ dir)
 #   SLICER_SDK_BUILD_DIR        build tree whose modules Slicer loads
 #                               (default: ./build)
+#   SLICER_SDK_PACKAGE          the Slicer package whose inputs
+#                               etc/slicer-dev/slicer-manifest.scm takes, to
+#                               build Slicer itself (default: slicer-5.12;
+#                               slicer-preview for Slicer's main branch)
 #   SLICER_SDK_CCACHE           0 to compile without ccache when the profile
 #                               has it (default: use it)
 #   SLICER_SDK_CCACHE_DIR       the compiler cache, shared by every checkout
@@ -35,15 +39,17 @@ _sdk_dir="$PWD/.guix-sdk"
 _sdk_profile="$_sdk_dir/profile"
 _sdk_stamp="$_sdk_dir/stamp"
 
+# The stamp holds SLICER_SDK_PACKAGE, which the manifest may read.
 if [ ! -e "$_sdk_profile" ] || [ channels.scm -nt "$_sdk_stamp" ] \
-     || [ manifest.scm -nt "$_sdk_stamp" ]; then
+     || [ manifest.scm -nt "$_sdk_stamp" ] \
+     || [ "$(cat "$_sdk_stamp" 2>/dev/null)" != "${SLICER_SDK_PACKAGE:-}" ]; then
   mkdir -p "$_sdk_dir"
   log_status "building the Slicer development profile (first run downloads the stack)"
   if guix time-machine -C channels.scm -- \
        package -p "$_sdk_profile" -m manifest.scm \
        ${SLICER_SDK_LOAD_PATH:+-L "$SLICER_SDK_LOAD_PATH"} \
        --substitute-urls="$SLICER_SDK_SUBSTITUTE_URLS"; then
-    touch "$_sdk_stamp"
+    printf '%s' "${SLICER_SDK_PACKAGE:-}" > "$_sdk_stamp"
   else
     log_error "guix could not build the Slicer development profile; environment not loaded"
     return 1

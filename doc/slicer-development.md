@@ -92,10 +92,10 @@ at another path builds in 90 s instead of 15 min, with 98.6% hits.
 
 ## Working on Slicer itself
 
-The same template builds a checkout of the Slicer-Systole fork the way the
-`slicer-5.12` package builds it.  Use
+The same template builds a checkout of the Slicer-Systole fork the way a
+Slicer package builds it.  Use
 [`etc/slicer-dev/slicer-manifest.scm`](../etc/slicer-dev/slicer-manifest.scm)
-(the inputs of `slicer-5.12` plus ccache and Ninja) as `manifest.scm`, and
+(the inputs of the package plus ccache and Ninja) as `manifest.scm`, and
 configure with the package's own flags:
 
 ```bash
@@ -106,6 +106,12 @@ cmake --build build
 
 `scripts/slicer-dev-configure` reads the flags from the package derivation of
 the given channels, so they follow the package definition.
+
+The package is `$SLICER_SDK_PACKAGE`, `slicer-5.12` by default: pick the one
+whose source the checkout follows, e.g. `slicer-preview` for a checkout of
+Slicer's `main` branch.  Set it in `.envrc.local` (`export
+SLICER_SDK_PACKAGE=slicer-preview`); the profile is rebuilt when it changes,
+and `slicer-dev-configure` follows it too.
 
 ## Substitutes
 

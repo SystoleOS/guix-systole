@@ -17,7 +17,8 @@
 #   -C FILE   channels for guix time-machine (default: the current guix)
 #   -L DIR    extra guix load path (an unmerged guix-systole checkout's
 #             systole/ directory)
-# PACKAGE defaults to slicer-5.12.
+# PACKAGE defaults to $SLICER_SDK_PACKAGE, else slicer-5.12 (as in
+# etc/slicer-dev/slicer-manifest.scm).
 set -euo pipefail
 
 channels=; loadpath=()
@@ -29,7 +30,7 @@ while getopts C:L: opt; do
   esac
 done
 shift $((OPTIND - 1))
-package="${1:-slicer-5.12}"
+package="${1:-${SLICER_SDK_PACKAGE:-slicer-5.12}}"
 
 guix=(guix)
 [[ -n "$channels" ]] && guix=(guix time-machine -C "$channels" --)
