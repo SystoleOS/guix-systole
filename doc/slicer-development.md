@@ -81,6 +81,38 @@ An extension with a superbuild of its own dependencies is configured with it
 disabled, its dependencies coming from the profile (e.g.
 `-DSlicerSOFA_SUPERBUILD=OFF`).
 
+### Compiler cache
+
+Add `ccache` to `manifest.scm` and the environment compiles through it, with
+one cache (`~/.cache/ccache`) for every checkout and worktree using the
+template.  Paths under the checkout are made relative before hashing, so an
+object compiled in one worktree is a hit in another: a second Slicer checkout
+at another path builds in 90 s instead of 15 min, with 98.6% hits.
+`SLICER_SDK_CCACHE=0` turns it off; `SLICER_SDK_CCACHE_DIR` moves the cache.
+
+## Working on Slicer itself
+
+The same template builds a checkout of the Slicer-Systole fork the way a
+Slicer package builds it.  Use
+[`etc/slicer-dev/slicer-manifest.scm`](../etc/slicer-dev/slicer-manifest.scm)
+(the inputs of the package plus ccache and Ninja) as `manifest.scm`, and
+configure with the package's own flags:
+
+```bash
+mapfile -t flags < <(scripts/slicer-dev-configure -C channels.scm)
+cmake -S . -B build -G Ninja "${flags[@]}"
+cmake --build build
+```
+
+`scripts/slicer-dev-configure` reads the flags from the package derivation of
+the given channels, so they follow the package definition.
+
+The package is `$SLICER_SDK_PACKAGE`, `slicer-5.12` by default: pick the one
+whose source the checkout follows, e.g. `slicer-preview` for a checkout of
+Slicer's `main` branch.  Set it in `.envrc.local` (`export
+SLICER_SDK_PACKAGE=slicer-preview`); the profile is rebuilt when it changes,
+and `slicer-dev-configure` follows it too.
+
 ## Substitutes
 
 The hub builds the channel with the guix and nonguix commits of its
