@@ -52,8 +52,10 @@
     (synopsis "Systole GRUB bootloader theme")
     (description "A GRUB theme providing Systole branding for the bootloader.
 Its background image was generated with Midjourney; any rights held in the
-image are dedicated to the public domain under CC0 1.0.")
+image are dedicated to the public domain under CC0 1.0.  The SystoleOS name
+and logo, which appear on the image, are excluded from this dedication.")
     ;; The provenance and license of each file are recorded in
     ;; assets/grub-theme/README, which is installed with the theme.
     (license (list license:gpl3+     ;theme files
-                   license:cc0))))   ;systole.png, generated with Midjourney
+                   license:cc0))))   ;background of systole.png, but not
+                                     ;the SystoleOS name and logo on it
