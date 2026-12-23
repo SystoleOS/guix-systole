@@ -6,6 +6,16 @@
 (channel-news
  (version 0)
 
+ (entry (commit "7444663e261a2fa5293fc37d28dc2ce3800e1065")
+        (title (en "systole-wallpapers is removed"))
+        (body
+         (en "The package @code{systole-wallpapers} is removed: its source is
+not public, so it could not be built outside the project.  There is no
+replacement package.  If a manifest or system configuration names it, or uses
+the module @code{(systole packages wallpapers)}, remove the reference.  The
+images are in the public repository
+@url{https://github.com/SystoleOS/guix-systole-artwork}.")))
+
  (entry (commit "ebe0e865304f6ca342d9a573e37dfed9a59b53d0")
         (title (en "slicer-all-5.12 is now slicer-bundle-5.12; Slicer comes with numpy"))
         (body
