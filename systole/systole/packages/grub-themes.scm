@@ -50,5 +50,15 @@
       #~'(("." "share/grub/themes/systole"))))
     (home-page "https://github.com/systoleos/guix-systole")
     (synopsis "Systole GRUB bootloader theme")
-    (description "A GRUB theme providing Systole branding for the bootloader.")
-    (license license:gpl3+)))
+    (description "A GRUB theme providing Systole branding for the bootloader.
+Its background image was generated with Midjourney; any rights held in the
+image are dedicated to the public domain under CC0 1.0.  The SystoleOS name
+and logo, which appear on the image, are excluded from this dedication.")
+    ;; The provenance and license of each file are recorded in
+    ;; assets/grub-theme/README, which is installed with the theme.
+    ;;
+    ;; The SystoleOS name and logo on systole.png are under neither of the
+    ;; licenses below: they may be redistributed unmodified as part of this
+    ;; package; any other use needs permission.
+    (license (list license:gpl3+     ;theme files
+                   license:cc0))))   ;background of systole.png
