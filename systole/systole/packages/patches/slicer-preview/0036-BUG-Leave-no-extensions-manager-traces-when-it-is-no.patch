@@ -26,7 +26,7 @@ With Slicer_BUILD_EXTENSIONMANAGER_SUPPORT=OFF:
  3 files changed, 24 insertions(+), 3 deletions(-)
 
 diff --git a/Base/Python/slicer/util.py b/Base/Python/slicer/util.py
-index e55c6972d..92d3b7424 100644
+index 7f5bb574d..7098f3ffb 100644
 --- a/Base/Python/slicer/util.py
 +++ b/Base/Python/slicer/util.py
 @@ -1106,8 +1106,9 @@ def loadFiberBundle(filename, returnNode=False):

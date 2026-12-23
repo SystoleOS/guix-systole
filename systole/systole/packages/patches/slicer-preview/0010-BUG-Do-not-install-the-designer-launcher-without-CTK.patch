@@ -16,10 +16,10 @@ Install the designer launcher only when CTKAppLauncher is used.
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/CMake/SlicerCPack.cmake b/CMake/SlicerCPack.cmake
-index a4e8b798b..b7d81b536 100644
+index 686ae1dc8..25dacf6a6 100644
 --- a/CMake/SlicerCPack.cmake
 +++ b/CMake/SlicerCPack.cmake
-@@ -83,7 +83,7 @@ if(Slicer_BUILD_DICOM_SUPPORT AND NOT Slicer_USE_SYSTEM_DCMTK)
+@@ -88,7 +88,7 @@ if(Slicer_BUILD_DICOM_SUPPORT AND NOT Slicer_USE_SYSTEM_DCMTK)
  endif()
  
  # Install Qt designer launcher

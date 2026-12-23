@@ -50,12 +50,12 @@
 ;;; Code:
 
 ;;; Pin (rewritten by scripts/slicer-preview-update).
-(define %slicer-preview-commit "441b66f8face06abda97fd33b7816f3c2dc9a936")
+(define %slicer-preview-commit "146290bd520f3494129c5e1ac95a1ced755d247f")
 ;; The Slicer_VERSION of the pinned commit, "+", and the commit date: the
 ;; version orders by date and identifies the commit.
-(define %slicer-preview-version "5.13.0+2026-12-22")
+(define %slicer-preview-version "5.13.0+2026-12-23")
 (define %slicer-preview-hash
-  (base32 "12wx26ngw7y46fml5x684i2wdgfnp37183rp4imc6aiksb3xyasb"))
+  (base32 "0da5ih9assjlq0bih2jyldn8yqb2iqfc0msy12xhkwv3cjmbrx32"))
 ;;; End of pin.
 
 ;;; Dependency stack.

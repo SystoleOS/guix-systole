@@ -78,10 +78,10 @@ index 8f0f8ebaa..873cb2d48 100644
          args.extend(["-c", str(constraints)])
  
 diff --git a/Base/Python/slicer/util.py b/Base/Python/slicer/util.py
-index ee6627a5e..e55c6972d 100644
+index e52257d02..7f5bb574d 100644
 --- a/Base/Python/slicer/util.py
 +++ b/Base/Python/slicer/util.py
-@@ -4454,6 +4454,14 @@ def executePythonModule(
+@@ -4458,6 +4458,14 @@ def executePythonModule(
          # PythonSlicer is added to PATH environment variable in Slicer
          # therefore shutil.which will be able to find it.
          pythonSlicerExecutablePath = shutil.which("PythonSlicer")
