@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# Fetch the pinned Guix once, before the tests of a CI job.
+#
+#   GUIX="guix time-machine -C channels-lock.scm --" ./scripts/fetch-pinned-guix
+#
+# `guix time-machine` clones every channel of channels-lock.scm, builds
+# that Guix and links the result in the user's profile directory
+# (/var/guix/profiles/per-user/$USER/inferiors).  Every pin is a full
+# commit, so later calls with the same user and lock file use the result
+# without contacting any channel host.  Hence only this step needs
+# to survive an outage of a host such as codeberg.org; the tests run
+# afterwards, unchanged and without retries.
+#
+# An attempt is repeated only after
+#   - a network error, or
+#   - the time limit: when a clone fails, Guix may ask Software Heritage
+#     for a copy and wait for it without end.
+# Anything else (a bad pin, a failed authentication or build) fails at once.
+
+set -uo pipefail
+
+ATTEMPTS=${FETCH_ATTEMPTS:-3}
+LIMIT=${FETCH_LIMIT:-2100}      # seconds per attempt (see below)
+WAIT=${FETCH_WAIT:-60}          # seconds before attempt 2; doubled after
+GRACE=${FETCH_GRACE:-30}        # seconds between SIGTERM and SIGKILL
+
+# Why 35 minutes, with jobs limited to 120: in December 2026 the slowest
+# successful installer job, nearly all fetch, took 34 minutes, and the
+# slowest successful job of any kind 38, tests included.  Two attempts
+# that run into the limit, with the waits, take 74 minutes, which leaves
+# room for such a job.
+
+: "${GUIX:?set GUIX to the pinned guix command}"
+
+# A failed attempt deletes the user's Guix cache, where the clones are:
+# right on a throw-away runner, not on a workstation.
+if [ "${CI:-}" != true ]; then
+    echo "fetch-pinned-guix: for CI only (deletes ~/.cache/guix on failure)" >&2
+    exit 2
+fi
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/guix
+
+# Matched against the last lines only: the error Guix stopped on, not
+# warnings it recovered from.
+NETWORK_ERROR='Git error: .*(SSL error|failed to (connect|resolve)|unexpected disconnection|[Cc]onnection (reset|refused|timed out)|timed out|early EOF|status code: (429|5[0-9][0-9]))'
+NETWORK_ERROR+="|key .(gnutls-error|getaddrinfo-error)'|host name lookup error"
+
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+
+for ((n = 1; ; n++)); do
+    echo "Fetching the pinned Guix: attempt $n of $ATTEMPTS, at most $LIMIT s"
+    : >"$log"
+    start=$SECONDS
+    # `timeout` leads its own process group, so signals reach git and any
+    # other child.  Output goes to a file, not a pipe: a survivor cannot
+    # keep this script waiting.
+    # shellcheck disable=SC2086
+    timeout --kill-after="$GRACE" "$LIMIT" $GUIX describe >"$log" 2>&1 &
+    pid=$!
+    tail -n +1 -f --pid="$pid" "$log"
+    wait "$pid"
+    status=$?
+    # Children that outlived the main process.
+    kill -KILL -- "-$pid" 2>/dev/null
+
+    if [ "$status" -eq 0 ]; then
+        echo "Fetched the pinned Guix in $((SECONDS - start)) s"
+        exit 0
+    elif [ $((SECONDS - start)) -ge "$LIMIT" ] \
+             && { [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; }; then
+        why="stopped at the $LIMIT s limit"
+    elif grep -v '^[[:space:]]*$' "$log" | tail -n 3 \
+             | grep -Eq "$NETWORK_ERROR"; then
+        why="network error"
+    else
+        echo "::error::fetching the pinned Guix failed (exit $status); not a network error, so not retried"
+        exit 1
+    fi
+
+    if [ "$n" -ge "$ATTEMPTS" ]; then
+        echo "::error::could not fetch the pinned Guix in $ATTEMPTS attempts (last: $why)"
+        exit 1
+    fi
+    # A killed clone leaves a partial repository that Guix would take for
+    # a good one: start the next attempt from nothing.  Finished builds
+    # stay in the store.
+    rm -rf "$cache"
+    echo "::warning::attempt $n: $why; trying again in $WAIT s"
+    sleep "$WAIT"
+    WAIT=$((WAIT * 2))
+done

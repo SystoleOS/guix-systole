@@ -12,6 +12,7 @@ on:
       - 'system/**'
       - 'systole/**'
       - 'tests/installer/**'
+      - 'scripts/fetch-pinned-guix'
       - 'channels-lock.scm'
       - '.github/workflows/installer-tests.yml'
       - '.github/actions/install-guix/**'
@@ -38,6 +39,13 @@ jobs:
       # never load these modules.
       - name: Install Guix (bootstrap)
         uses: ./.github/actions/install-guix
+
+      # One fetch that survives an outage of a channel host; the tests
+      # below then find the pinned Guix in the cache.
+      - name: Fetch the pinned Guix (retries network errors only)
+        env:
+          GUIX: guix time-machine -C channels-lock.scm --
+        run: ./scripts/fetch-pinned-guix
 
       - name: Run installer module checks against pinned channels
         env:

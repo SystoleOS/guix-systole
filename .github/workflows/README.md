@@ -15,6 +15,14 @@ with:
 GUIX="guix time-machine -C channels-lock.scm --" ./scripts/run-tests.sh <category>
 ```
 
+Before the tests, the four gate workflows run `scripts/fetch-pinned-guix`:
+it fetches the pinned channels once, so that an outage of a channel host
+(codeberg.org, gitlab.com, github.com) does not turn a check red.  At most
+3 attempts of 35 minutes each, 1 and 2 minutes apart; only a network error
+or the time limit is retried, anything else fails at once.  The tests
+themselves are never retried.  Test it with
+`tests/ci/test-fetch-pinned-guix.sh` (fake guix, no network).
+
 ## Workflows
 
 ### package-tests.yml
