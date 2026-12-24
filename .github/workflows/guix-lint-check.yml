@@ -9,6 +9,7 @@ on:
       - 'systole/**'
       - 'tests/lint-allowlist.regex'
       - 'scripts/run-tests.sh'
+      - 'scripts/fetch-pinned-guix'
       - 'channels-lock.scm'
       - '.github/workflows/guix-lint-check.yml'
       - '.github/actions/install-guix/**'
@@ -33,6 +34,13 @@ jobs:
       # uses the pinned Guix + channels from channels-lock.scm.
       - name: Install Guix (bootstrap)
         uses: ./.github/actions/install-guix
+
+      # One fetch that survives an outage of a channel host; the tests
+      # below then find the pinned Guix in the cache.
+      - name: Fetch the pinned Guix (retries network errors only)
+        env:
+          GUIX: guix time-machine -C channels-lock.scm --
+        run: ./scripts/fetch-pinned-guix
 
       # The package list and the warning allowlist live in
       # scripts/run-tests.sh and tests/lint-allowlist.regex -- single
