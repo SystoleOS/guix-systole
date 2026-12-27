@@ -19,6 +19,7 @@
   #:export (slul
             cisst-license
             slicer-license
+            plus-license
             openhaptics-eula
             3ds-touch-driver-eula))
 
@@ -48,6 +49,12 @@
   (license "3D Slicer Contribution and Software License Agreement 1.0"
            "https://github.com/Slicer/Slicer/blob/4e21c19d8360242d88d6ca2490bf52400441b8e1/License.txt"
            "BSD-like licence of 3D Slicer, with terms of its own."))
+
+;; The licence of PlusLib (Queen's University), modelled on that of Slicer.
+(define plus-license
+  (license "Plus Contribution and Software License Agreement 1.0"
+           "https://github.com/PlusToolkit/PlusLib/blob/0c75fc06b030540ff304cefe584e58cc4c0e5c2d/License.txt"
+           "BSD-like licence of the Plus toolkit, with terms of its own."))
 
 ;; 3D Systems proprietary EULA that ships with OpenHaptics 3.4 Developer
 ;; Edition and the Touch device driver.  The SDK and driver are freely
