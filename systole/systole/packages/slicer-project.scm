@@ -103,7 +103,14 @@ include(${Slicer_USE_FILE})
                                     "")
                                 source #$subdirectory
                                 #$project-name)))
-                    (chdir project)))))
+                    (chdir project))))
+              (replace 'install-license-files
+                (lambda args
+                  ;; The build directory is inside the source tree here, where the
+                  ;; standard phase does not find the licence files.
+                  (with-directory-excursion ".."
+                    (apply (assoc-ref %standard-phases 'install-license-files)
+                           (append args '(#:out-of-source? #f)))))))
           phases)))
     (inputs inputs)
     (native-inputs native-inputs)
