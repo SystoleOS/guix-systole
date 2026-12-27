@@ -191,12 +191,22 @@ developers.")
                             #$(this-package-input "slicer-colors-5.12")
                             "/include/Slicer-5.12/qt-loadable-modules/"
                             "vtkSlicerColorsModuleLogic")
+             (string-append "-DvtkSlicerVolumeRenderingModuleLogic_INCLUDE_DIRS="
+                            #$(this-package-input "slicer-volumerendering-5.12")
+                            "/include/Slicer-5.12/qt-loadable-modules/"
+                            "vtkSlicerVolumeRenderingModuleLogic")
+             (string-append "-DvtkSlicerVolumeRenderingModuleMRML_INCLUDE_DIRS="
+                            #$(this-package-input "slicer-volumerendering-5.12")
+                            "/include/Slicer-5.12/qt-loadable-modules/"
+                            "vtkSlicerVolumeRenderingModuleMRML")
              (string-append "-DEXTRA_MODULE_LIB_DIRS="
                             #$(this-package-input "slicer-markups-5.12")
                             "/lib/Slicer-5.12/qt-loadable-modules;"
                             #$(this-package-input "slicer-annotations-5.12")
                             "/lib/Slicer-5.12/qt-loadable-modules;"
                             #$(this-package-input "slicer-colors-5.12")
+                            "/lib/Slicer-5.12/qt-loadable-modules;"
+                            #$(this-package-input "slicer-volumerendering-5.12")
                             "/lib/Slicer-5.12/qt-loadable-modules"))
 
           #:phases
@@ -280,6 +290,8 @@ developers.")
           slicer-markups-5.12
           slicer-annotations-5.12
           slicer-colors-5.12))
+   ;; Slicer loads PlusRemote only when the VolumeRendering module is there.
+   (propagated-inputs (list slicer-volumerendering-5.12))
    (native-inputs (list patchelf))
    (synopsis "Slicer extension for communication of IGT data")
    (description
