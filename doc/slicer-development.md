@@ -140,3 +140,5 @@ extension from its source, with the packages of the modules and extensions it
 uses as `#:propagated-inputs`; see `slicer-liver.scm` and `slicer-sofa.scm`.
 The modules of Slicer itself use `make-slicer-module`, which builds a
 directory of the Slicer source as a project of its own.
+`guix slicer-import NAME` drafts the package of an extension of the Slicer
+extensions catalog; see [slicer-import.md](slicer-import.md).

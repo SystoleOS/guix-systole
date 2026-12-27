@@ -31,7 +31,9 @@ GUIX="guix time-machine -C channels-lock.scm --" ./scripts/run-tests.sh
 tests/
 ├── packages/
 │   ├── test-modules-load.sh    # wrapper: runs check-packages.scm in script mode
-│   └── check-packages.scm      # module discovery + package sweep + API contract
+│   ├── check-packages.scm      # module discovery + package sweep + API contract
+│   ├── test-slicer-import.sh   # wrapper: runs check-slicer-import.scm
+│   └── check-slicer-import.scm # unit tests of 'guix slicer-import', no network
 ├── installer/
 │   ├── test-dry-run.sh         # wrapper: runs check-installer.scm in script mode
 │   ├── check-installer.scm     # installer/OS module + entry-point checks
@@ -39,6 +41,7 @@ tests/
 ├── slicer/
 │   ├── smoke-test.py           # run by Slicer: the application alone
 │   ├── bundle-test.py          # run by Slicer: module packages and their GUIs
+│   ├── extension-test.py       # run by Slicer: an extension without the bundle
 │   └── sdk-test.sh             # the slicer-dev envrc: plugins of profile + build tree
 ├── manual/                     # interactive end-to-end scripts (see its README)
 └── lint-allowlist.regex        # guix lint warnings accepted as technical debt
