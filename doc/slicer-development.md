@@ -9,7 +9,7 @@ no launcher.
   relocatable `SlicerConfig.cmake`, the Slicer libraries as imported targets,
   their headers, and the CMake infrastructure for modules.
 - Each module of Slicer (`slicer-markups-5.12`, `slicer-segmentations-5.12`,
-  ...) and each extension (`slicer-sofa`, `slicer-liver`, ...) is a package of
+  ...) and each extension (`slicer-sofa-5.12`, `slicer-liver-5.12`, ...) is a package of
   its own, built against the installed Slicer like any extension, and
   installed as a CMake package (`lib/Slicer-5.12/cmake/<name>/`) that other
   projects find through `CMAKE_PREFIX_PATH`.

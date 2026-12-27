@@ -4541,7 +4541,7 @@ provided by guix-systole).")
         (@ (systole packages cisst) saw-sensable-phantom)
         ;; Slicer + all loadable/scripted modules + SlicerROS2.
         (@ (systole packages slicer) slicer-bundle-5.12)
-        (@ (systole packages slicer-ros2) slicer-ros2-module-jazzy)))
+        (@ (systole packages slicer-ros2) slicer-ros2-jazzy-5.12)))
 
 (define-public ros-jazzy-touch
   (package

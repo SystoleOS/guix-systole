@@ -53,11 +53,11 @@
   #:use-module (systole packages maths)
   #:use-module (systole packages))
 
-;; Private non-Python base of the Slicer VTK variants (vtk-slicer-9.6).
-(define %vtk-slicer
+;; Private non-Python base of the Slicer VTK variants (vtk-for-slicer-5.12).
+(define %vtk-for-slicer
   (package
     (inherit imgproc:vtk)
-    (name "vtk-slicer")
+    (name "vtk-for-slicer")
     (version "9.2")
     (source
      (origin
@@ -132,7 +132,7 @@
               ;; the build environment.
               (replace "qtbase" qtbase-5)
               (delete "netcdf")
-              (append netcdf-slicer python-pyqt tbb openmpi)))))
+              (append netcdf-for-slicer python-pyqt tbb openmpi)))))
 
 ;; Private non-Python base — used only for (inherit) in vtkaddon (Python).
 (define %vtkaddon
@@ -165,7 +165,7 @@
               "-DvtkAddon_WRAP_PYTHON:BOOL=OFF" ;Enable whenever Python support is enabled
               ;; "-DvtkAddon_LAUNCH_COMMAND:STRING=" ;; Needs testing
               "-DCMAKE_BUILD_WITH_INSTALL_RPATH:BOOL=ON")))
-    (inputs (list %vtk-slicer
+    (inputs (list %vtk-for-slicer
                   eigen
                   expat
                   double-conversion
@@ -181,7 +181,7 @@
                   libxml++
                   lz4
                   mpich
-                  netcdf-slicer
+                  netcdf-for-slicer
                   proj
                   qtbase-5
                   tbb))
@@ -197,7 +197,7 @@ future.")
 ;; Slicer 5.12 variants — VTK 9.6.2 + matching vtkAddon
 ;;
 
-;; Private non-Python base for VTK 9.6 — used only for (inherit) in vtk-slicer-9.6.
+;; Private non-Python base for VTK 9.6 — used only for (inherit) in vtk-for-slicer-5.12.
 ;;
 ;; Note: Slicer's SuperBuild (External_VTK.cmake at v5.12.2) additionally passes
 ;; a linker version script (vtk-hide-stdcxx-regex.ver) hiding libstdc++ regex
@@ -205,9 +205,9 @@ future.")
 ;; prebuilt Qt WebEngine built with a different toolchain; on Guix everything
 ;; is built with one toolchain and WebEngine support is OFF, so it is not
 ;; carried over.  All other flags are inherited unchanged from the 9.5 variant.
-(define %vtk-slicer-9.6
+(define %vtk-for-slicer-5.12
   (package
-    (inherit %vtk-slicer)
+    (inherit %vtk-for-slicer)
     (version "9.6.2")
     (source
      (origin
@@ -221,17 +221,17 @@ future.")
         (base32 "0scyzwcr0fr1a6s46hv783bbzf869zvxdja5zj9ms3kgg4mcx9n3"))))))
 
 ;; Python-enabled VTK 9.6 for use by the Slicer 5.12 stack.
-(define-public vtk-slicer-9.6
+(define-public vtk-for-slicer-5.12
   (package
-    (inherit %vtk-slicer-9.6)
-    (name "vtk-slicer-9.6")
+    (inherit %vtk-for-slicer-5.12)
+    (name "vtk-for-slicer-5.12")
     (arguments
-     (substitute-keyword-arguments (package-arguments %vtk-slicer-9.6)
+     (substitute-keyword-arguments (package-arguments %vtk-for-slicer-5.12)
        ((#:configure-flags flags)
         #~(cons "-DVTK_WRAP_PYTHON:BOOL=ON"
                 (delete "-DVTK_WRAP_PYTHON:BOOL=OFF" #$flags)))))
     (inputs
-     (modify-inputs (package-inputs %vtk-slicer-9.6)
+     (modify-inputs (package-inputs %vtk-for-slicer-5.12)
        (prepend python-3.12)))))
 
 ;; Private non-Python base for vtkAddon (Slicer 5.12).
@@ -258,8 +258,8 @@ future.")
        (patches (search-patches
                  "0007-ENH-packages-vtk-use-CMAKE-GNUInstallDirs.patch"))))
     (inputs (modify-inputs (package-inputs %vtkaddon)
-              (replace "vtk-slicer" %vtk-slicer-9.6)
-              ;; Match VTK's MPI (Open MPI); see itk-slicer-5.4.6.
+              (replace "vtk-for-slicer" %vtk-for-slicer-5.12)
+              ;; Match VTK's MPI (Open MPI); see itk-for-slicer-5.12.
               (delete "mpich")
               (prepend openmpi))))))
 
@@ -275,23 +275,27 @@ future.")
                 (delete "-DvtkAddon_WRAP_PYTHON:BOOL=OFF" #$flags)))))
     (inputs
      (modify-inputs (package-inputs %vtkaddon-for-slicer-5.12)
-       (delete "vtk-slicer")
-       (prepend vtk-slicer-9.6 python-3.12)))))
+       (delete "vtk-for-slicer")
+       (prepend vtk-for-slicer-5.12 python-3.12)))))
 
 ;; Deprecated name: the suffix named the VTK it links against, not a vtkAddon
 ;; release (vtkAddon has none).  Renamed to match ctk-for-slicer-*.
 (define-public vtkaddon-9.6
   (deprecated-package "vtkaddon-9.6" vtkaddon-for-slicer-5.12))
 
+;; Deprecated names; see doc/adr/0002-package-names.md.
+(define-public vtk-slicer-9.6
+  (deprecated-package "vtk-slicer-9.6" vtk-for-slicer-5.12))
+
 ;; Packages of the retired Slicer 5.8 and 5.10 stacks.
 (define-public vtk-slicer
-  (deprecated-package "vtk-slicer" vtk-slicer-9.6))
+  (deprecated-package "vtk-slicer" vtk-for-slicer-5.12))
 
 (define-public vtkaddon
   (deprecated-package "vtkaddon" vtkaddon-for-slicer-5.12))
 
 (define-public vtk-slicer-9.5
-  (deprecated-package "vtk-slicer-9.5" vtk-slicer-9.6))
+  (deprecated-package "vtk-slicer-9.5" vtk-for-slicer-5.12))
 
 (define-public vtkaddon-for-slicer-5.10
   (deprecated-package "vtkaddon-for-slicer-5.10" vtkaddon-for-slicer-5.12))

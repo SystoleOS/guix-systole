@@ -20,7 +20,7 @@
 ;;; SlicerIGT, the 3D Slicer extension for image-guided therapy, built
 ;;; as one extension against the installed slicer-5.12 (see
 ;;; (systole packages slicer-project)).  The slicer-igt-<module> packages of
-;;; the earlier per-module packaging are deprecated aliases of slicer-igt.
+;;; the earlier per-module packaging are deprecated aliases of slicer-igt-5.12.
 ;;;
 ;;; Code:
 
@@ -34,11 +34,11 @@
   #:use-module (systole packages slicer-5-12)
   #:use-module (systole packages slicer-project))
 
-(define-public slicer-igt
+(define-public slicer-igt-5.12
   (let ((commit "42091cddf620d760cdb0e22564edb8c55338edd9")
         (revision "0"))
     (make-slicer-extension
-     #:name "slicer-igt"
+     #:name "slicer-igt-5.12"
      #:version (git-version "0.0.0" revision commit)
      #:source
      (origin
@@ -56,8 +56,8 @@
      #:slicer-version "5.12"
      ;; The Slicer modules and extensions its modules link to or use at run
      ;; time; SlicerOpenIGTLink connects the tracking and imaging devices.
-     #:propagated-inputs (list slicer-igsio
-                               slicer-openigtlink
+     #:propagated-inputs (list slicer-igsio-5.12
+                               slicer-openigtlink-5.12
                                slicer-annotations-5.12
                                slicer-cameras-5.12
                                slicer-markups-5.12
@@ -81,7 +81,7 @@ LandmarkDetection), tool calibration (PivotCalibration), tracked ultrasound
 (define-syntax-rule (define-deprecated-slicer-igt-module name ...)
   (begin
     (define-public name
-      (deprecated-package (symbol->string 'name) slicer-igt))
+      (deprecated-package (symbol->string 'name) slicer-igt-5.12))
     ...))
 
 (define-deprecated-slicer-igt-module
@@ -103,3 +103,7 @@ LandmarkDetection), tool calibration (PivotCalibration), tracked ultrasound
   slicer-igt-sequencereplay
   slicer-igt-texturemodel
   slicer-igt-viewpoint)
+
+;; Deprecated names; see doc/adr/0002-package-names.md.
+(define-public slicer-igt
+  (deprecated-package "slicer-igt" slicer-igt-5.12))

@@ -18,7 +18,7 @@ build tree. That model is incompatible with Guix:
 - Guix builds are hermetic — no network access at build time, so the
   SuperBuild's download steps cannot run.
 - Guix wants one package per component, so security fixes (e.g. the
-  `libarchive-slicer` 3.8.1 update) rebuild only what depends on them,
+  `libarchive-for-slicer` 3.8.1 update) rebuild only what depends on them,
   and substitutes are granular.
 - SystoleOS deployments compose the stack per machine: a kiosk image can
   install `slicer-5.12` plus exactly the module packages it needs
@@ -66,15 +66,15 @@ unexported `%slicer-5.12`.
 ```
 pythonqt-commontk-for-slicer-5.12
     └── ctk-for-slicer-5.12        (Python scripting ON)
-        ├── vtk-slicer-9.6         (VTK_WRAP_PYTHON=ON)
+        ├── vtk-for-slicer-5.12    (VTK_WRAP_PYTHON=ON)
         ├── vtkaddon-for-slicer-5.12
-        └── itk-slicer-5.4.6
+        └── itk-for-slicer-5.12
             └── slicer-5.12        (application + development tree; bin/Slicer;
                                     + numpy/scipy/SimpleITK/pydicom/requests/pip)
                 ├── slicer-terminologies-5.12, slicer-markups-5.12, ...   (23 loadable)
                 ├── slicer-sampledata-5.12, slicer-dicom-5.12, ...        (18 scripted)
                 ├── slicer-addscalarvolumes-5.12, ...                     (33 CLI)
-                ├── extensions: slicer-liver, slicer-sofa, slicer-igt, ...
+                ├── extensions: slicer-liver-5.12, slicer-sofa-5.12, ...
                 └── slicer-bundle-5.12  (meta-package: Slicer and all its modules)
 ```
 

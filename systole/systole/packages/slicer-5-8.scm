@@ -20,7 +20,7 @@
 ;;; SlicerIGT, the 3D Slicer extension for image-guided therapy, built
 ;;; as one extension against the installed slicer-5.12 (see
 ;;; (systole packages slicer-project)).  The slicer-igt-<module> packages of
-;;; the earlier per-module packaging are deprecated aliases of slicer-igt.
+;;; the earlier per-module packaging are deprecated aliases of slicer-igt-5.12.
 ;;;
 ;;; Code:
 

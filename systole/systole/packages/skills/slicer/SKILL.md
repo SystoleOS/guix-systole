@@ -24,8 +24,8 @@ All paths are baked into the `slicer-skill` package at build time.  Run
 | Variable | Content |
 |---|---|
 | `SLICER_SOURCE` | 3D Slicer 5.12.4 source tree, unpatched (source of `slicer-5.12`) |
-| `VTK_SOURCE` | VTK 9.6 source tree, unpatched (source of `vtk-slicer-9.6`) |
-| `ITK_SOURCE` | ITK 5.4.6 source tree, unpatched (source of `itk-slicer-5.4.6`) |
+| `VTK_SOURCE` | VTK 9.6 source tree, unpatched (source of `vtk-for-slicer-5.12`) |
+| `ITK_SOURCE` | ITK 5.4.6 source tree, unpatched (source of `itk-for-slicer-5.12`) |
 | `CTK_SOURCE` | CTK source tree, unpatched (source of `ctk-for-slicer-5.12`) |
 | `SLICER_PATCHES` | the patch series applied to Slicer 5.12 (`$SKILL_DIR/patches/`, from `patches/slicer-5.12/`) |
 
@@ -161,7 +161,7 @@ rebased onto Slicer `main`.
 - `slicer-5.12` comes with the Python packages Slicer bundles (numpy, scipy,
   SimpleITK, pydicom, requests, pip) but no modules (not even Data);
   `slicer-bundle-5.12` is Slicer with all its modules.
-- Extensions (`slicer-liver`, `slicer-sofa`, `slicer-igt`, ...) are built the
+- Extensions (`slicer-liver-5.12`, `slicer-sofa-5.12`, `slicer-igt-5.12`, ...) are built the
   same way, against the installed Slicer and the module packages they use.
 
 ### Runtime Differences
