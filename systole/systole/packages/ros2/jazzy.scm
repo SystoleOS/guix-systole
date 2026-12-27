@@ -456,6 +456,8 @@ ament_cmake test helpers."))
    #:propagated-inputs (list ros-ament-cmake-ros-jazzy)
    #:extra-native-inputs (list python-empy)
    #:home-page "https://github.com/ros2/rcutils"
+   #:license (list license:asl2.0
+                   license:bsd-2)       ;stdatomic.h, from FreeBSD
    #:synopsis "ROS 2 C-language utility library"
    #:description
    "@code{rcutils} provides logging, allocator abstractions, string
@@ -481,7 +483,9 @@ ROS 2 client support library (@code{rcl}) and the rosidl runtime."))
    "@code{rcpputils} is the C++ companion to @code{rcutils}, providing
 filesystem helpers, thread-safety primitives, version macros, and other
 C++ utilities used throughout the ROS 2 stack.")
-   (list license:asl2.0 license:bsd-3)))
+   (list license:asl2.0
+         license:bsd-3
+         license:cc0)))                 ;tl_expected/expected.hpp
 
 ;;;
 ;;; rosidl — interface generation framework.  All sub-packages share a
@@ -1221,6 +1225,7 @@ and collision-checking libraries."))
 companions, used by motion controllers and trajectory planners."))
 
 (define-public ros-sensor-msgs-jazzy
+  (with-license
   (common-interfaces-msg
    "sensor_msgs"
    #:message-deps (list ros-builtin-interfaces-jazzy
@@ -1231,7 +1236,9 @@ companions, used by motion controllers and trajectory planners."))
    #:description
    "The standard ROS 2 sensor messages: @code{Image}, @code{Imu},
 @code{LaserScan}, @code{PointCloud2}, @code{CameraInfo}, @code{Joy},
-plus a small set of services like @code{SetCameraInfo}."))
+plus a small set of services like @code{SetCameraInfo}.")
+   (list license:asl2.0
+         license:bsd-3)))               ;C++ headers of Willow Garage
 
 (define-public ros-stereo-msgs-jazzy
   (common-interfaces-msg
@@ -2189,7 +2196,9 @@ transform graph.")
    "Core C++ transform library: maintains a buffer of coordinate-frame
 transforms and answers queries for the transform between two frames at
 a given time.")
-   license:bsd-3))
+   (list license:bsd-3
+         license:zlib                   ;LinearMath, from Bullet
+         license:asl2.0)))              ;utils.hpp
 
 (define-public ros-tf2-eigen-kdl-jazzy
   ;; package.xml declares: BSD
@@ -2923,6 +2932,9 @@ the upstream @code{yaml-cpp} library shipped by Guix."))
       #:description
       "Vendors a small header-only shared-queues C++ library used by
 @code{rosbag2_compression}."))
+    (license (list license:asl2.0
+                   license:bsd-2        ;readerwriterqueue
+                   license:zlib))       ;semaphore of its atomicops.h
     (native-inputs (list %readerwriterqueue-archive python))
     (arguments
      (list #:tests? #f
@@ -3166,6 +3178,8 @@ built.")
                              ros-zstd-vendor-jazzy
                              lz4
                              `(,zstd "lib"))
+   #:license (list license:asl2.0
+                   license:expat)       ;the MCAP library
    #:synopsis "MCAP C++ library for rosbag2"
    #:description
    "@code{mcap_vendor} builds the header-based MCAP C++ library from
