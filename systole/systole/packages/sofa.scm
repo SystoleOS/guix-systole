@@ -125,7 +125,8 @@
      "A C++ library for conservative Continuous Collision Detection (CCD)
 using tight inclusion.  Required by SOFA's collision detection
 intersection component.")
-    (license license:expat)))
+    (license (list license:expat
+                   license:mpl2.0))))   ;timer.hpp, from libigl
 
 ;;;
 ;;; Plugin sources — pre-fetched so SOFA's build doesn't need network.

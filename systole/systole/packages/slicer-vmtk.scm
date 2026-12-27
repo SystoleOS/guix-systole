@@ -188,7 +188,8 @@ analysis and surface data processing of vessels, and mesh generation.  This
 package is built against the VTK and ITK of Slicer 5.12, with the Python
 modules of its wrapped classes, the vmtk scripts and PypeS installed for
 Slicer, as the SlicerVMTK extension uses it.  It does not include TetGen.")
-      (license license:bsd-3))))
+      (license (list license:bsd-3
+                     license:expat))))) ;code from SimVascular
 
 (define-public slicer-vmtk-5.12
   (let ((commit "6623382de41ff3b04025c5764995c594298259f7")

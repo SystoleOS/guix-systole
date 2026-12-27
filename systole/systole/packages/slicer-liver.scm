@@ -97,4 +97,5 @@ resection planning with deformable resection surfaces, and volumetry.  Built
 from the preview branch, with the extensions it depends on: SlicerVMTK,
 SegmentEditorExtraEffects and ExtraMarkups."
      #:home-page "https://github.com/ALive-research/Slicer-Liver"
-     #:license license:bsd-3)))
+     #:license (list license:bsd-3
+                     license:expat))))  ;bundled PoissonRecon
