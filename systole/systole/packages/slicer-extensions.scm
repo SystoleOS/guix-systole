@@ -17,18 +17,26 @@
 
 ;;; Commentary:
 ;;;
-;;; 3D Slicer extensions of the Slicer extensions catalog, built unmodified
+;;; 3D Slicer extensions of the Slicer extensions catalog, built
 ;;; against the installed slicer-5.12 (see (systole packages slicer-project)),
-;;; at the commits the catalog's 5.12 branch tracks (its master or main).
+;;; at the commits the catalog's 5.12 branch tracks (its master or main).  Changes
+;;; to their sources are explained where they are made.
 ;;;
 ;;; Code:
 
 (define-module (systole packages slicer-extensions)
   #:use-module ((guix licenses) #:prefix license:)
+  #:use-module (gnu packages algebra)
+  #:use-module (gnu packages image-processing)
+  #:use-module (gnu packages version-control)
+  #:use-module (guix gexp)
   #:use-module (guix git-download)
   #:use-module (guix packages)
+  #:use-module (guix utils)
+  #:use-module (systole packages itk)
   #:use-module (systole packages slicer-5-12)
-  #:use-module (systole packages slicer-project))
+  #:use-module (systole packages slicer-project)
+  #:use-module (systole packages vtk))
 
 (define-public slicer-extramarkups-5.12
   (let ((commit "f5c833befbd67d8e58f0103c1efffa594c66dc93")
@@ -109,3 +117,86 @@ Segment Editor: Fast Marching, Flood Filling, Surface Cut, Watershed, Draw
 Tube, Split Volume, Local Threshold and Engrave."
      #:home-page "https://github.com/lassoan/SlicerSegmentEditorExtraEffects"
      #:license license:bsd-3)))
+
+;; The elastix SlicerElastix runs, at the version its superbuild pins
+;; (SuperBuild/External_elastix.cmake), built with the ITK of the Slicer 5.12
+;; stack instead of that of Guix.
+(define-public elastix-for-slicer-5.12
+  (package
+    (inherit elastix)
+    (name "elastix-for-slicer-5.12")
+    (version "5.3.1")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/SuperElastix/elastix")
+             (commit version)))
+       (file-name (git-file-name "elastix" version))
+       (sha256
+        (base32 "003hc71yh2nxbcnnsm9ikbybzq8h2mqsds42jxnwxv89lqif4par"))))
+    (arguments
+     (substitute-keyword-arguments (package-arguments elastix)
+       ((#:build-type _ #f) "Release")))
+    ;; ITK's CMake package loads all ITK modules, among them the VTK glue, and
+    ;; VTK's finds the dependencies of all its modules: elastix needs VTK's
+    ;; inputs to find ITK, as VMTK does.
+    (inputs (modify-inputs (package-inputs vtk-slicer-9.6)
+              (prepend vtk-slicer-9.6 itk-slicer-5.4.6 eigen)))))
+
+(define-public slicer-elastix-5.12
+  (let ((commit "9d868c4308da25266e4aae1f2130d0bbe2242945")
+        (revision "0"))
+    (make-slicer-extension
+     #:name "slicer-elastix-5.12"
+     #:version (git-version "0" revision commit)
+     #:source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/lassoan/SlicerElastix")
+             (commit commit)))
+       (file-name (git-file-name "slicer-elastix" commit))
+       (sha256
+        (base32 "07anlr6kr5afl9rkjrg090l383j9vy5kdvyk7pkr74s66xyj9wcs")))
+     #:slicer slicer-5.12
+     #:slicer-version "5.12"
+     ;; The superbuild only downloads and builds elastix, a package here.
+     #:configure-flags
+     #~(list "-DSlicerElastix_SUPERBUILD=OFF"
+             "-DSlicerElastix_BUILD_ELASTIX=OFF")
+     #:phases
+     #~(modify-phases %standard-phases
+         (add-after 'unpack 'use-packaged-elastix
+           ;; The module looks for the programs relative to its own directory
+           ;; and runs them with the neighbouring lib directory in
+           ;; LD_LIBRARY_PATH: in a profile, that would be the libraries of
+           ;; the whole profile.  Point it to the elastix package.
+           (lambda _
+             (substitute* "Elastix/Elastix.py"
+               (("os\\.path\\.join\\(self\\.scriptPath, '\\.\\.'\\),")
+                (string-append "'" #$elastix-for-slicer-5.12 "/bin',")))))
+         (add-after 'unpack 'import-subject-hierarchy-plugins
+           ;; This package puts the base class of the plugin on Python's path.
+           ;; In a full Slicer the SegmentStatistics module has imported it
+           ;; before; import it here so the plugin loads without that module.
+           (lambda _
+             (substitute* "Elastix/ElastixLib/ElastixPresetSubjectHierarchyPlugin.py"
+               (("^from AbstractScriptedSubjectHierarchyPlugin" all)
+                (string-append "import SubjectHierarchyPlugins\n" all))))))
+     #:native-inputs (list git-minimal) ;find_package(Git REQUIRED)
+     ;; Used at run time: volumes and transforms are exchanged with elastix as
+     ;; files, which these modules read and write; Texts has a widget of the
+     ;; preset manager.
+     #:propagated-inputs (list slicer-subjecthierarchy-5.12
+                               slicer-texts-5.12
+                               slicer-transforms-5.12
+                               slicer-volumes-5.12)
+     #:synopsis "3D Slicer extension registering images with elastix"
+     #:description
+     "SlicerElastix is a 3D Slicer extension registering volumes, rigidly or
+not, with the elastix toolbox.  Its Elastix module comes with registration
+presets for various modalities and body parts, and yields the registered volume
+and the transform."
+     #:home-page "https://github.com/lassoan/SlicerElastix"
+     #:license license:expat)))
