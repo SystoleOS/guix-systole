@@ -35,6 +35,7 @@
   #:use-module (guix git-download)
   #:use-module (guix packages)
   #:use-module (gnu packages version-control)
+  #:use-module (systole packages)
   #:use-module (systole packages itk)
   #:use-module (systole packages slicer-5-12)
   #:use-module (systole packages slicer-extensions)
@@ -100,7 +101,7 @@
                   (string-append "-DPython3_EXECUTABLE="
                                  #$(this-package-input "python") "/bin/python3")
                   (string-append "-DvtkAddon_CMAKE_DIR="
-                                 #$(this-package-input "vtkaddon-for-slicer-5.12")
+                                 #$(required-package-input "vtkaddon-for-slicer-5.12")
                                  "/lib/cmake")
                   ;; The libraries and their Python modules in the
                   ;; extension's module directories, as SlicerVMTK's
@@ -169,9 +170,9 @@ set(VMTK_LIBRARY_DIRS \"${_vmtk_prefix}/~a\")
 include(\"${CMAKE_CURRENT_LIST_DIR}/VMTK-Targets.cmake\")
 unset(_vmtk_prefix)
 "
-                            (car (find-files #$(this-package-input "itk-for-slicer-5.12")
+                            (car (find-files #$(required-package-input "itk-for-slicer-5.12")
                                              "^ITKConfig\\.cmake$"))
-                            (car (find-files #$(this-package-input "vtk-for-slicer-5.12")
+                            (car (find-files #$(required-package-input "vtk-for-slicer-5.12")
                                              "^vtk-config\\.cmake$"))
                             #$%slicer-5.12-qt-loadable-modules))))))))
       ;; VTK's CMake package finds the dependencies of all its modules
