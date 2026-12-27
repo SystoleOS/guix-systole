@@ -1,0 +1,46 @@
+From cbfdbd3b5a79b6cd0e607d42ac33fc58410ed7fc Mon Sep 17 00:00:00 2001
+From: Rafael Palomar <rafael.palomar@ous-research.no>
+Date: Sun, 27 Dec 2026 16:12:21 +0000
+Subject: [PATCH] BUG: Open the artery modules without the extensions manager
+
+GuidedArterySegmentation and QuickArterySegmentation install the
+SegmentEditorExtraEffects extension when they are opened.  A Slicer built
+without the extensions manager has no slicer.app.extensionsManagerModel, so
+setting up their GUI failed.  Skip the installation there; the extension then
+has to be installed by other means.
+---
+ GuidedArterySegmentation/GuidedArterySegmentation.py | 3 +++
+ QuickArterySegmentation/QuickArterySegmentation.py   | 3 +++
+ 2 files changed, 6 insertions(+)
+
+diff --git a/GuidedArterySegmentation/GuidedArterySegmentation.py b/GuidedArterySegmentation/GuidedArterySegmentation.py
+index 2ef7603..3bdbb5f 100644
+--- a/GuidedArterySegmentation/GuidedArterySegmentation.py
++++ b/GuidedArterySegmentation/GuidedArterySegmentation.py
+@@ -123,6 +123,9 @@ class GuidedArterySegmentationWidget(ScriptedLoadableModuleWidget, VTKObservatio
+     shortcut.setKey(qt.QKeySequence('Meta+d'))
+     shortcut.connect( 'activated()', lambda: self.removeOutputNodes())
+ 
++    # A Slicer built without the extensions manager cannot install extensions.
++    if not hasattr(slicer.app, "extensionsManagerModel"):
++      return
+     extensionName = "SegmentEditorExtraEffects"
+     em = slicer.app.extensionsManagerModel()
+     em.interactive = True
+diff --git a/QuickArterySegmentation/QuickArterySegmentation.py b/QuickArterySegmentation/QuickArterySegmentation.py
+index 3b850db..eccb400 100644
+--- a/QuickArterySegmentation/QuickArterySegmentation.py
++++ b/QuickArterySegmentation/QuickArterySegmentation.py
+@@ -121,6 +121,9 @@ class QuickArterySegmentationWidget(ScriptedLoadableModuleWidget, VTKObservation
+     shortcut.setKey(qt.QKeySequence('Meta+d'))
+     shortcut.connect( 'activated()', lambda: self.removeOutputNodes())
+ 
++    # A Slicer built without the extensions manager cannot install extensions.
++    if not hasattr(slicer.app, "extensionsManagerModel"):
++      return
+     extensionName = "SegmentEditorExtraEffects"
+     em = slicer.app.extensionsManagerModel()
+     em.interactive = True
+-- 
+2.55.0
+

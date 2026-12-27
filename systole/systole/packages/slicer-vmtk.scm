@@ -206,7 +206,12 @@ Slicer, as the SlicerVMTK extension uses it.  It does not include TetGen.")
              (commit commit)))
        (file-name (git-file-name "slicer-vmtk" commit))
        (sha256
-        (base32 "1m1nqnca6bawyixfgklp2vxidj28dwdaffv08lmwny6z1ppslb4p")))
+        (base32 "1m1nqnca6bawyixfgklp2vxidj28dwdaffv08lmwny6z1ppslb4p"))
+       ;; Two modules install SegmentEditorExtraEffects when opened, which this
+       ;; Slicer cannot do; it is an input instead.
+       (patches
+        (search-patches
+         "0001-BUG-Open-the-artery-modules-without-the-extensions-m.patch")))
      #:slicer slicer-5.12
      #:slicer-version "5.12"
      #:configure-flags
@@ -214,10 +219,15 @@ Slicer, as the SlicerVMTK extension uses it.  It does not include TetGen.")
              "-DSlicerVMTK_USE_TetGen=OFF"
              "-DSlicerVMTK_USE_ExtraMarkups=ON")
      #:native-inputs (list git-minimal)
+     ;; Used at run time without being linked to: VolumeRendering at startup,
+     ;; Segment Editor and its extra effects by the artery modules.
      #:propagated-inputs (list vmtk-for-slicer-5.12
                                slicer-extramarkups-5.12
                                slicer-markups-5.12
-                               slicer-segmentations-5.12)
+                               slicer-segmentations-5.12
+                               slicer-segmenteditor-5.12
+                               slicer-segmenteditorextraeffects-5.12
+                               slicer-volumerendering-5.12)
      #:synopsis "Vascular Modeling Toolkit extension for 3D Slicer"
      #:description
      "SlicerVMTK is a 3D Slicer extension for vessel tree segmentation,
