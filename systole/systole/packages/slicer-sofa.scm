@@ -66,7 +66,11 @@
      #:slicer-version "5.12"
      ;; SOFA is the sofa-framework package, not built by the extension.
      #:configure-flags #~(list "-DSlicerSOFA_SUPERBUILD=OFF")
-     #:propagated-inputs (list sofa-framework)
+     ;; Its modules do not load without Sequences, and take their sample data
+     ;; from SampleData.
+     #:propagated-inputs (list sofa-framework
+                               slicer-sampledata-5.12
+                               slicer-sequences-5.12)
      #:synopsis "3D Slicer extension for SOFA biomechanical simulation"
      #:description
      "SlicerSOFA integrates the SOFA Framework (Simulation Open Framework
