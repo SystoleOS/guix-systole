@@ -119,14 +119,14 @@
           qttools-5
           qtsvg-5
           dcmtk
-          vtk-slicer
-          itk-slicer
+          vtk-for-slicer-5.12
+          itk-for-slicer-5.12
                                         ; --- Libraries for Visualization VTK widgets and ITK core ---
            hdf5-1.10
            python
            glew
            libtheora
-           netcdf-slicer
+           netcdf-for-slicer
            proj        ; LibPROJ
            jsoncpp
            libxml2
@@ -201,8 +201,8 @@ as 3D Slicer.")
 ;; and Slicer's qSlicerCorePythonManager unconditionally references this symbol.
 (define* (make-ctk
           #:key
-          (vtk-pkg vtk-slicer-9.6)
-          (itk-pkg itk-slicer-5.4.6)
+          (vtk-pkg vtk-for-slicer-5.12)
+          (itk-pkg itk-for-slicer-5.12)
           ;; The "X.Y" path fragment is derived from python-pkg so include/
           ;; library paths can never disagree with the interpreter.
           (python-pkg python-3.12)
@@ -275,7 +275,7 @@ as 3D Slicer.")
            python-pkg
            glew
            libtheora
-           netcdf-slicer
+           netcdf-for-slicer
            proj
            jsoncpp
            libxml2
@@ -333,15 +333,15 @@ as 3D Slicer.")
 ;;     (ctkVTKVolumeProperty currentComponent API) are upstream at this
 ;;     commit.
 (define-public ctk-for-slicer-5.12
-  (let ((base (make-ctk #:vtk-pkg vtk-slicer-9.6
-                        #:itk-pkg itk-slicer-5.4.6
+  (let ((base (make-ctk #:vtk-pkg vtk-for-slicer-5.12
+                        #:itk-pkg itk-for-slicer-5.12
                         #:python-pkg python-3.12
                         #:pythonqt-pkg pythonqt-commontk-for-slicer-5.12
                         #:dcmtk-pkg dcmtk-for-slicer)))
     (package
       (inherit base)
       (name "ctk-for-slicer-5.12")
-      ;; Match VTK's MPI (Open MPI); see itk-slicer-5.4.6.
+      ;; Match VTK's MPI (Open MPI); see itk-for-slicer-5.12.
       (inputs (modify-inputs (package-inputs base)
                 (delete "mpich")
                 (prepend openmpi)))

@@ -26,7 +26,7 @@
                 #:prefix license:)
   #:use-module (systole packages))
 
-(define-public teem-slicer
+(define-public teem-for-slicer
   ;; Slicer's fork pin "slicer-2025-05-18-r7265", required by Slicer >= 5.10.
   ;; It brings a decade of NRRD-parser fixes over the previous 2015 snapshot
   ;; and installs a proper CMake package (TeemConfig.cmake + exported 'teem'
@@ -34,7 +34,7 @@
   (let ((commit "43395a690351cd98235de84775a8747d0bdae106")
         (revision "0"))
     (package
-      (name "teem-slicer")
+      (name "teem-for-slicer")
       (version (git-version "1.12.0" revision commit))
       (source
        (origin
@@ -74,3 +74,7 @@ used by the @code{vtkTeem} layer of 3D Slicer.")
       ;; Simple Library Usage License static-linking exception
       ;; (LICENSE.txt).
       (license (list license:slul license:lgpl2.1+)))))
+
+;; Deprecated names; see doc/adr/0002-package-names.md.
+(define-public teem-slicer
+  (deprecated-package "teem-slicer" teem-for-slicer))

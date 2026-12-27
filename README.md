@@ -73,7 +73,8 @@ guix weather -m manifest.scm                  # substitute coverage
   - **Retired: 5.8 and 5.10** — their package names (`slicer-5.8`,
     `slicer-all-5.10`, ...) are deprecated aliases of the 5.12 packages,
     to be removed in a later release. Move to the 5.12 names.
-- **VTK / ITK** (`vtk-slicer`, `vtkaddon`, `itk-slicer`) — visualization
+- **VTK / ITK** (`vtk-for-slicer-5.12`, `vtkaddon-for-slicer-5.12`,
+  `itk-for-slicer-5.12`) — visualization
   and image processing, Slicer variants
 - **CTK** (`ctk`, `ctkapplauncher`) — Common Toolkit for biomedical
   computing
@@ -87,12 +88,12 @@ guix weather -m manifest.scm                  # substitute coverage
 ### Image-Guided Therapy
 - **OpenIGTLink / OpenIGTLinkIO** — network protocol for IGT
 - **PlusToolkit** (`pluslib`, `plusapp`) — data acquisition for IGT
-- **SlicerIGT** (`slicer-igt`) — image-guided therapy extension
+- **SlicerIGT** (`slicer-igt-5.12`) — image-guided therapy extension
 - **IGSIO** (`igsio`) — IO library for IGT
 
 ### Supporting Libraries
-- `libarchive-slicer` (Slicer's 3.8.1 security-fix fork),
-  `teem-slicer` (Slicer's r7265 fork), `qrestapi`, `pythonqt-commontk`
+- `libarchive-for-slicer` (Slicer's 3.8.1 security-fix fork),
+  `teem-for-slicer` (Slicer's r7265 fork), `qrestapi`, `pythonqt-commontk`
 
 ## Substitutes
 

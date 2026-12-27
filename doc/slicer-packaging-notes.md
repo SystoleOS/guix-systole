@@ -364,7 +364,7 @@ development tools, code search, and documentation generation.")
                           ;; is added to Slicer<sub>Libs</sub><sub>INCLUDE</sub><sub>DIRS</sub> in patch 0061.
                           (lambda\* (#:key inputs outputs #:allow-other-keys)
                             (let\* ((out (assoc-ref outputs "out"))
-                                   ;; Mirror vtk-slicer's include subdirectory name.
+                                   ;; Mirror vtk-for-slicer-5.12's include subdirectory name.
                                    (dest (string-append out "/include/vtk-9.2")))
                               (mkdir-p dest)
                               (copy-file
@@ -398,7 +398,7 @@ qtwebchannel-5
 qttools-5
 
 ;; VTK
-vtk-slicer
+vtk-for-slicer-5.12
 double-conversion
 freetype
 gl2ps
@@ -415,9 +415,9 @@ proj
            ;; Other Slicer modules
            ctk
            ctkapplauncher
-           itk-slicer
-           libarchive-slicer
-           teem-slicer
+           itk-for-slicer-5.12
+           libarchive-for-slicer
+           teem-for-slicer
            vtkaddon
            slicerexecutionmodel
            qrestapi))
@@ -496,7 +496,7 @@ visualization and medical image computing. It provides capabilities for:
         ;; are actually installed.
         "-DTCLAP_INSTALL_NO_DEVELOPMENT:BOOL=OFF"
         (string-append "-DITK_DIR="
-                       #$(this-package-input "itk-slicer")
+                       #$(this-package-input "itk-for-slicer-5.12")
                        "*lib/cmake/ITK-5.4"))
      #:phases
      #~(modify-phases %standard-phases
@@ -521,7 +521,7 @@ visualization and medical image computing. It provides capabilities for:
                 (list (string-append out "/bin/GenerateCLP")
                       (string-append out "/bin/GenerateCLPLauncher")))
                #t))))))
-   (inputs (list itk-slicer
+   (inputs (list itk-for-slicer-5.12
                  expat       ; ITKExpat / ITKIOXML dependency
                  hdf5-1.10)) ; ITKHDF5 pulled in transitively via ITKConfig
    (native-inputs (list pkg-config patchelf))
@@ -609,7 +609,7 @@ Line Interface) modules.  It bundles @code{tclap} and
                    (string-append "-DTCLAP<sub>DIR</sub>="
                                   #$slicerexecutionmodel "/lib/tclap")
                    (string-append "-DITK<sub>DIR</sub>="
-                                  #$itk-slicer "/lib/cmake/ITK-5.4"))
+                                  #$itk-for-slicer-5.12 "/lib/cmake/ITK-5.4"))
              #$extra-configure-flags)
           #:phases
           #~(modify-phases %standard-phases
@@ -637,17 +637,17 @@ Line Interface) modules.  It bundles @code{tclap} and
                            configure-flags)
                     (chdir "build")
                     #t))))))
-   ;; slicerexecutionmodel and itk-slicer are the primary build deps.
+   ;; slicerexecutionmodel and itk-for-slicer-5.12 are the primary build deps.
    ;; expat and hdf5-1.10 are explicit because ITKConfig.cmake references them
-   ;; but they are not propagated-inputs of itk-slicer.
+   ;; but they are not propagated-inputs of itk-for-slicer-5.12.
    ;; zlib is a direct NEEDED entry in CLI binaries (via ITKMetaIO) but is not
-   ;; in the itk-slicer propagated-inputs, so it must be listed here to get a
+   ;; in the itk-for-slicer-5.12 propagated-inputs, so it must be listed here to get a
    ;; correct RUNPATH entry in the installed binary.
    ;; No installed Slicer package is needed: itkPluginUtilities.h is read
    ;; directly from the Slicer source tree during the configure phase.
    (inputs (fold (lambda (pkg acc)
                    (modify-inputs acc (prepend pkg)))
-                 (list slicerexecutionmodel itk-slicer expat hdf5-1.10 zlib)
+                 (list slicerexecutionmodel itk-for-slicer-5.12 expat hdf5-1.10 zlib)
                  extra-inputs))
    (native-inputs (list pkg-config))
    (home-page (package-home-page slicer-5.8))
@@ -661,7 +661,7 @@ Line Interface) modules.  It bundles @code{tclap} and
 
 ;; slicer-5.8 is the canonical public Slicer package.  Python support is a
 ;; hard requirement: PythonQt (via CTK), VTK Python wrappers, and Qt-scripted
-;; modules are all enabled.  vtk-slicer, ctk, vtkaddon, and itk-slicer are
+;; modules are all enabled.  vtk-for-slicer-5.12, ctk, vtkaddon, and itk-for-slicer-5.12 are
 ;; already Python-enabled (their canonical names = Python variants after the
 ;; vtk/ctk/itk rename).
 ;;
@@ -766,7 +766,7 @@ Line Interface) modules.  It bundles @code{tclap} and
                   (lambda (port)
                     (display "from slicer.logic import **\n" port)))))))))
     (inputs
-     ;; vtk-slicer, ctk, vtkaddon, and itk-slicer are already Python-enabled
+     ;; vtk-for-slicer-5.12, ctk, vtkaddon, and itk-for-slicer-5.12 are already Python-enabled
      ;; (canonical names = Python variants after vtk/ctk/itk rename).
      ;; Only python and pythonqt-commontk need to be added explicitly.
      (modify-inputs (package-inputs %slicer-5.8)
@@ -779,9 +779,9 @@ Line Interface) modules.  It bundles @code{tclap} and
     ;; duplicate derivations.  Placing the runtime deps only in the meta-package
     ;; breaks the cascade cleanly.
     ;;
-    ;; vtk-slicer, ctk, and vtkaddon ARE propagated so that their Python
+    ;; vtk-for-slicer-5.12, ctk, and vtkaddon ARE propagated so that their Python
     ;; directories land in the Guix profile symlink farm:
-    ;;   vtk-slicer/lib/python3.11/site-packages  → \`import vtk\`
+    ;;   vtk-for-slicer-5.12/lib/python3.11/site-packages  → \`import vtk\`
     ;;   ctk/bin/Python                            → \`import ctk\`, \`import qt\`
     ;;   vtkaddon/lib/python3.11/site-packages     → vtkAddon Python wrappers
     ;; SLICER<sub>PYTHONPATH</sub> (native-search-path) then collects all three via its
@@ -799,8 +799,8 @@ Line Interface) modules.  It bundles @code{tclap} and
     ;; directly without needing those packages in the profile.
     ;; hdf5-1.10 IS propagated: cmake 4.x FindHDF5.cmake validates C/CXX/HL
     ;; components via find<sub>library</sub>(), so HDF5 must be discoverable in PATH.
-    (propagated-inputs (list vtk-slicer ctk vtkaddon hdf5-1.10 libtheora
-                             netcdf-slicer proj jsoncpp libharu gl2ps eigen
+    (propagated-inputs (list vtk-for-slicer-5.12 ctk vtkaddon hdf5-1.10 libtheora
+                             netcdf-for-slicer proj jsoncpp libharu gl2ps eigen
                              openmpi double-conversion lz4
                              qtbase-5 qttools-5 qtxmlpatterns-5 qtsvg-5
                              qtmultimedia-5 qtx11extras qtdeclarative-5))
@@ -2469,7 +2469,7 @@ source tree."))
      ;; Python runtime packages live here (not in slicer-5.8) so that
      ;; &#x2013;without-tests transforms on any of them do not cascade into every
      ;; loadable module derivation and cause duplicate builds.
-     ;; vtk-slicer, ctk, vtkaddon are already transitively present via
+     ;; vtk-for-slicer-5.12, ctk, vtkaddon are already transitively present via
      ;; slicer-5.8's own propagated-inputs.
      (append (list slicer-5.8
                    python-numpy python-requests python-pydicom python-scipy

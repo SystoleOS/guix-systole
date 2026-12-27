@@ -139,13 +139,13 @@ data by the PlusLib test suite.
              ;; leave the Python C API to the embedding program (Slicer).
              ;; The tools embed no Python, so link them to libpython.
              ;; ITK's I/O factory registration in the calibration tools also
-             ;; names the Scanco reader of itk-slicer, which their link line
+             ;; names the Scanco reader of itk-for-slicer-5.12, which their link line
              ;; lacks.
              (string-append "-DCMAKE_EXE_LINKER_FLAGS="
                             #$python "/lib/libpython"
                             #$(version-major+minor (package-version python))
                             ".so "
-                            #$(this-package-input "itk-slicer")
+                            #$(this-package-input "itk-for-slicer-5.12")
                             "/lib/libitkIOScanco-5.4.so")
              ;; Enable Qt widget library (required by fCal and PlusServerLauncher
              ;; in PlusApp, which include QPlusConfigFileSaverDialog.h etc.)
@@ -170,10 +170,10 @@ data by the PlusLib test suite.
                             #$(this-package-input "zlib") "/include")
              ;; Dependency cmake config paths
              (string-append "-DVTK_DIR="
-                            #$(this-package-input "vtk-slicer-9.6")
+                            #$(this-package-input "vtk-for-slicer-5.12")
                             "/lib/cmake/vtk-9.6")
              (string-append "-DITK_DIR="
-                            #$(this-package-input "itk-slicer")
+                            #$(this-package-input "itk-for-slicer-5.12")
                             "/lib/cmake/ITK-5.4")
              (string-append "-DIGSIO_DIR="
                             #$(this-package-input "igsio")
@@ -198,8 +198,8 @@ data by the PlusLib test suite.
                             #$(this-package-input "pluslibdata")
                             "/share/PlusLib-2.9"))))
    (inputs
-    (list vtk-slicer-9.6
-          itk-slicer-5.4.6
+    (list vtk-for-slicer-5.12
+          itk-for-slicer-5.12
           vtkaddon-for-slicer-5.12
           igsio
           openigtlink
@@ -222,7 +222,7 @@ data by the PlusLib test suite.
           libtheora
           libxml2
           lz4
-          netcdf-slicer
+          netcdf-for-slicer
           openmpi
           proj
           qtbase-5
@@ -236,7 +236,7 @@ data by the PlusLib test suite.
     ;; (DeviceSetConfigurationDirectory, ImageDirectory, ModelDirectory) remains
     ;; valid as long as pluslib is in the profile — GC will not collect pluslibdata
     ;; independently.
-    (list igsio itk-slicer-5.4.6 openigtlink openigtlinkio pluslibdata vtk-slicer-9.6))
+    (list igsio itk-for-slicer-5.12 openigtlink openigtlinkio pluslibdata vtk-for-slicer-5.12))
    (home-page "https://plustoolkit.github.io/")
    (synopsis "Platform for Ultrasound-guided Intervention Software — core library")
    (description
@@ -301,7 +301,7 @@ require proprietary vendor SDKs.  The virtual and network data sources
              ;; which is a build-time variable and is not defined in the install tree.
              ;; Provide the path explicitly so find_package(ITK) succeeds.
              (string-append "-DITK_DIR="
-                            #$(this-package-input "itk-slicer")
+                            #$(this-package-input "itk-for-slicer-5.12")
                             "/lib/cmake/ITK-5.4")
              ;; Our patch calls find_package(vtkAddon) to add vtkAddon include
              ;; dirs (needed transitively via igsioVideoFrame.h). vtkAddon uses
@@ -336,7 +336,7 @@ require proprietary vendor SDKs.  The virtual and network data sources
    (inputs
     (list pluslib
           pluslibdata
-          itk-slicer-5.4.6
+          itk-for-slicer-5.12
           vtkaddon-for-slicer-5.12
           python
           ;; Qt5 components used by fCal and PlusServerLauncher
@@ -358,7 +358,7 @@ require proprietary vendor SDKs.  The virtual and network data sources
           libtheora
           libxml2
           lz4
-          netcdf-slicer
+          netcdf-for-slicer
           openmpi
           proj
           tbb

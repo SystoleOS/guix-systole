@@ -84,21 +84,21 @@ test_installer() {
 LINT_PACKAGES=(
     # The current Slicer stack (5.12) and the packages it builds on.  The
     # 5.8 stack is frozen; lint follows the stack under active work.
-    "vtk-slicer-9.6"
+    "vtk-for-slicer-5.12"
     "vtkaddon-for-slicer-5.12"
-    "itk-slicer@5.4.6"
+    "itk-for-slicer-5.12"
     "pythonqt-commontk-for-slicer-5.12"
     "ctk-for-slicer-5.12"
     "slicer-5.12"
     "slicer-volumes-5.12"
     "ctkapplauncher"
-    "teem-slicer"
-    "netcdf-slicer"
-    "libarchive-slicer"
+    "teem-for-slicer"
+    "netcdf-for-slicer"
+    "libarchive-for-slicer"
     "qrestapi"
     # Still built against slicer-5.8 (no 5.12 variant yet).
     "openigtlink"
-    "slicer-openigtlink"
+    "slicer-openigtlink-5.12"
 )
 
 LINT_ALLOWLIST="$REPO_ROOT/tests/lint-allowlist.regex"
@@ -154,9 +154,9 @@ test_build() {
     log_warn "Build tests can take a long time."
 
     local packages=(
-        "vtk-slicer"
-        "itk-slicer"
-        "ctk"
+        "vtk-for-slicer-5.12"
+        "itk-for-slicer-5.12"
+        "ctk-for-slicer-5.12"
     )
 
     for package in "${packages[@]}"; do
@@ -262,7 +262,7 @@ EXAMPLES:
     $0                  # Run all tests except builds
     $0 lint             # Run only lint tests
     $0 packages         # Run only package tests
-    $0 build            # Actually compile vtk-slicer/itk-slicer/ctk
+    $0 build            # Actually compile the VTK, ITK and CTK of Slicer
 
 VM TESTS:
     For comprehensive VM-based system tests (boots full VMs):

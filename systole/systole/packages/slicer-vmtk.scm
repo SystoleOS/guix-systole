@@ -169,15 +169,15 @@ set(VMTK_LIBRARY_DIRS \"${_vmtk_prefix}/~a\")
 include(\"${CMAKE_CURRENT_LIST_DIR}/VMTK-Targets.cmake\")
 unset(_vmtk_prefix)
 "
-                            (car (find-files #$(this-package-input "itk-slicer")
+                            (car (find-files #$(this-package-input "itk-for-slicer-5.12")
                                              "^ITKConfig\\.cmake$"))
-                            (car (find-files #$(this-package-input "vtk-slicer-9.6")
+                            (car (find-files #$(this-package-input "vtk-for-slicer-5.12")
                                              "^vtk-config\\.cmake$"))
                             #$%slicer-5.12-qt-loadable-modules))))))))
       ;; VTK's CMake package finds the dependencies of all its modules
       ;; (Qt, HDF5, Python...): VMTK needs VTK's inputs to find VTK.
-      (inputs (modify-inputs (package-inputs vtk-slicer-9.6)
-                (prepend vtk-slicer-9.6 itk-slicer-5.4.6
+      (inputs (modify-inputs (package-inputs vtk-for-slicer-5.12)
+                (prepend vtk-for-slicer-5.12 itk-for-slicer-5.12
                          vtkaddon-for-slicer-5.12)))
       (home-page "http://www.vmtk.org")
       (synopsis "Vascular Modeling Toolkit, for 3D Slicer 5.12")

@@ -141,8 +141,8 @@ Tube, Split Volume, Local Threshold and Engrave."
     ;; ITK's CMake package loads all ITK modules, among them the VTK glue, and
     ;; VTK's finds the dependencies of all its modules: elastix needs VTK's
     ;; inputs to find ITK, as VMTK does.
-    (inputs (modify-inputs (package-inputs vtk-slicer-9.6)
-              (prepend vtk-slicer-9.6 itk-slicer-5.4.6 eigen)))))
+    (inputs (modify-inputs (package-inputs vtk-for-slicer-5.12)
+              (prepend vtk-for-slicer-5.12 itk-for-slicer-5.12 eigen)))))
 
 (define-public slicer-elastix-5.12
   (let ((commit "9d868c4308da25266e4aae1f2130d0bbe2242945")

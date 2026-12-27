@@ -71,7 +71,7 @@ plain diffs with a free-text description (CTK `0004`/`0005`, vtkAddon
 | [SlicerIGT](https://github.com/SystoleOS/SlicerIGT) | SlicerIGT/SlicerIGT | `Systole-patches` |
 | [PythonQt](https://github.com/SystoleOS/PythonQt), [teem](https://github.com/SystoleOS/teem), [OpenIGTLink](https://github.com/SystoleOS/OpenIGTLink) | commontk/PythonQt, Slicer/teem, openigtlink/OpenIGTLink | none: packaged without patches |
 
-Patched packages without a fork: `vtk-slicer` (one patch on Slicer/VTK),
-`slicer-sofa`, `sofa`, `slicer-layerdm`, `slicer-ros2` and `ros2`.  Their
+Patched packages without a fork: `vtk-for-slicer-5.12` (one patch on Slicer/VTK),
+`slicer-sofa-5.12`, `sofa-framework`, `slicer-layerdm-5.12`, `slicer-ros2-jazzy-5.12` and `ros2`.  Their
 patches are small and live only in this channel; create a fork following
 the conventions above when a series grows or is to go upstream.

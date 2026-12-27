@@ -113,11 +113,11 @@ fee; hence OpenIGTLink is suitable for both industrial and academic
 developers.")
    (license license:bsd-3))))
 
-(define-public slicer-openigtlink
+(define-public slicer-openigtlink-5.12
   (let ((commit "6fbdadf16d6ccee8e840d9d408422bec4c95e867")
         (revision "0"))
   (package
-   (name "slicer-openigtlink")
+   (name "slicer-openigtlink-5.12")
    (version (git-version "0.0.0" revision commit))
    (source
     (origin
@@ -145,7 +145,7 @@ developers.")
              ;; the generated osm_*.h PythonQt wrapper header; without it
              ;; the *PythonQt.so link fails on missing vtables.
              "-DCMAKE_POLICY_DEFAULT_CMP0071=NEW"
-             ;; vtk-slicer-9.6's cmake config calls find_package(Python3)
+             ;; vtk-for-slicer-5.12's cmake config calls find_package(Python3)
              (string-append "-DPython3_EXECUTABLE="
                             #$python
                             "/bin/python3")
@@ -241,8 +241,8 @@ developers.")
           qtwebchannel-5
           qttools-5
           ;;VTK
-          vtk-slicer-9.6
-          itk-slicer-5.4.6
+          vtk-for-slicer-5.12
+          itk-for-slicer-5.12
           double-conversion
           freetype
           gl2ps
@@ -270,8 +270,8 @@ developers.")
           pythonqt-commontk-for-slicer-5.12
           ctk-for-slicer-5.12
           ctkapplauncher
-          libarchive-slicer
-          teem-slicer
+          libarchive-for-slicer
+          teem-for-slicer
           vtkaddon-for-slicer-5.12
           qrestapi
           openigtlink
@@ -288,6 +288,10 @@ communication between 3D Slicer and other platforms via the OpenIGTLink
 protocol.")
    (license slicer-license)
    (home-page "https://github.com/openigtlink/SlicerOpenIGTLink"))))
+
+;; Deprecated names; see doc/adr/0002-package-names.md.
+(define-public slicer-openigtlink
+  (deprecated-package "slicer-openigtlink" slicer-openigtlink-5.12))
 
 (define-public openigtlinkio
   (let ((commit "a262c1f5e63c00831cbf67d5284f4734f8a7b143")
@@ -313,7 +317,7 @@ protocol.")
           #:validate-runpath? #f
           #:configure-flags
           #~(list
-             ;; vtk-slicer-9.6 VTK cmake config calls find_package(Python3)
+             ;; vtk-for-slicer-5.12 VTK cmake config calls find_package(Python3)
              ;; unconditionally; provide paths so it finds Guix Python.
              (string-append "-DPython3_EXECUTABLE="
                             #$python
@@ -346,7 +350,7 @@ protocol.")
          qtwebchannel-5
          qttools-5
          ;;VTK
-         vtk-slicer-9.6
+         vtk-for-slicer-5.12
          double-conversion
          freetype
          gl2ps

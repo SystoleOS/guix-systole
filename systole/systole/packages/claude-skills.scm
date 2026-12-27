@@ -302,8 +302,8 @@ for code search."))))
 
 ;; The sources of the Slicer 5.12 stack.
 (define %slicer-skill-slicer-source (source-tree slicer-5.12))
-(define %slicer-skill-vtk-source (source-tree vtk-slicer-9.6))
-(define %slicer-skill-itk-source (source-tree itk-slicer-5.4.6))
+(define %slicer-skill-vtk-source (source-tree vtk-for-slicer-5.12))
+(define %slicer-skill-itk-source (source-tree itk-for-slicer-5.12))
 (define %slicer-skill-ctk-source (source-tree ctk-for-slicer-5.12))
 
 ;; Block body for slicer-skill.  All data-source store paths are baked in via

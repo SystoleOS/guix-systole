@@ -205,7 +205,7 @@ module against `slicer-preview`.
 
 ```scheme
 (make-slicer-extension
- #:name "slicer-liver"
+ #:name "slicer-liver-5.12"
  #:version (git-version "0" revision commit)
  #:source (origin ...)
  #:slicer slicer-5.12
@@ -219,7 +219,7 @@ It also takes `#:inputs`, `#:native-inputs`, `#:configure-flags` (a gexp) and
 `#:phases`.  An extension with a superbuild of its own dependencies is
 configured with it disabled (e.g. `-DSlicerSOFA_SUPERBUILD=OFF`), its
 dependencies being packages.  Examples: `slicer-liver.scm`, `slicer-sofa.scm`,
-`slicer-igt.scm`, `igsio.scm` (`slicer-igsio`).
+`slicer-igt.scm`, `igsio.scm` (`slicer-igsio-5.12`).
 
 ### Patches and the Forks
 

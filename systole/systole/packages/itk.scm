@@ -41,10 +41,10 @@
   #:use-module (systole packages slicer-dependencies)
   #:use-module (systole packages vtk))
 
-(define %itk-slicer
+(define %itk-for-slicer
   (package
     (inherit insight-toolkit)
-    (name "itk-slicer")
+    (name "itk-for-slicer")
     (version "5.4.0")
     (source
      (origin
@@ -134,10 +134,10 @@
                       libxml++
                       lz4
                       mpich
-                      netcdf-slicer
+                      netcdf-for-slicer
                       proj
                       qtbase-5
-                      vtk-slicer
+                      vtk-for-slicer-5.12
 
                       ;; GrowCut
                       itk-growcut
@@ -149,9 +149,9 @@
 
     (home-page "https://github.com/Slicer/ITK/")))
 
-;; NOTE: %itk-slicer uses vtk-slicer (Python-enabled) after the vtk.scm rename.
+;; NOTE: %itk-for-slicer uses vtk-for-slicer-5.12 (Python-enabled) after the vtk.scm rename.
 ;; ITK Python wrapping (ITK_WRAP_PYTHON) remains OFF because python-pygccxml
-;; is not packaged in Guix.  Once available, extend %itk-slicer with:
+;; is not packaged in Guix.  Once available, extend %itk-for-slicer with:
 ;;   #:configure-flags: cons* "-DITK_WRAPPING:BOOL=ON" "-DITK_WRAP_PYTHON:BOOL=ON"
 ;;   #:native-inputs: prepend castxml python-pygccxml
 ;;   #:inputs: prepend python
@@ -311,14 +311,14 @@ library.")
 ;;
 
 ;; ITK 5.4.6 for use by the Slicer 5.12 stack.
-;; Inherits all configure flags and remote modules from %itk-slicer (5.4.0);
+;; Inherits all configure flags and remote modules from %itk-for-slicer (5.4.0);
 ;; only the source commit and vtk dependency are updated.
 ;; Pin from Slicer v5.12.2 SuperBuild/External_ITK.cmake
 ;; (slicer-v5.4.6-2026-04-20-f7ff6ad).
-(define-public itk-slicer-5.4.6
+(define-public itk-for-slicer-5.12
   (package
-    (inherit %itk-slicer)
-    (name "itk-slicer")
+    (inherit %itk-for-slicer)
+    (name "itk-for-slicer-5.12")
     (version "5.4.6")
     (source
      (origin
@@ -329,11 +329,11 @@ library.")
        (file-name (git-file-name name version))
        (sha256
         (base32 "0axahcv40wfw3bc8xn65zgmm412wmd2kl0vqzchhbz503dimyzcm"))))
-    (inputs (modify-inputs (package-inputs %itk-slicer)
-              (delete "vtk-slicer")
-              (prepend vtk-slicer-9.6)
+    (inputs (modify-inputs (package-inputs %itk-for-slicer)
+              (delete "vtk-for-slicer-5.12")
+              (prepend vtk-for-slicer-5.12)
               (prepend python-3.12)
-              ;; vtk-slicer-9.6 is built with Open MPI; use the same MPI
+              ;; vtk-for-slicer-5.12 is built with Open MPI; use the same MPI
               ;; so the 5.12 stack never loads both libmpi ABIs.
               (delete "mpich")
               (prepend openmpi)
@@ -347,9 +347,13 @@ library.")
               (prepend dcmtk-for-slicer)))
     (home-page "https://github.com/Slicer/ITK/")))
 
+;; Deprecated names; see doc/adr/0002-package-names.md.
+(define-public itk-slicer-5.4.6
+  (deprecated-package "itk-slicer-5.4.6" itk-for-slicer-5.12))
+
 ;; Packages of the retired Slicer 5.8 and 5.10 stacks.
 (define-public itk-slicer
-  (deprecated-package "itk-slicer" itk-slicer-5.4.6))
+  (deprecated-package "itk-slicer" itk-for-slicer-5.12))
 
 (define-public itk-slicer-5.4.4
-  (deprecated-package "itk-slicer-5.4.4" itk-slicer-5.4.6))
+  (deprecated-package "itk-slicer-5.4.4" itk-for-slicer-5.12))

@@ -23,7 +23,7 @@
   #:use-module ((guix licenses)
                 #:prefix license:))
 
-(define-public libarchive-slicer
+(define-public libarchive-for-slicer
   ;; Slicer/libarchive branch slicer-v3.8.1-2025-06-01, required by
   ;; Slicer >= 5.10.  Slicer feeds libarchive remote content (sample data,
   ;; extension archives), and 3.8.1 carries the security fixes accumulated
@@ -32,7 +32,7 @@
   (let ((commit "30a9657b6c12f675fd5057cea017b2c9bd924dda")
         (revision "0"))
     (package
-      (name "libarchive-slicer")
+      (name "libarchive-for-slicer")
       (version (git-version "3.8.1" revision commit))
       (source
        (origin
@@ -85,3 +85,7 @@ inherently stream-oriented; readers serially iterate through the archive,
 writers serially add things to the archive.  This package builds Slicer's
 fork, configured as 3D Slicer requires it.")
       (license license:bsd-2))))
+
+;; Deprecated names; see doc/adr/0002-package-names.md.
+(define-public libarchive-slicer
+  (deprecated-package "libarchive-slicer" libarchive-for-slicer))
