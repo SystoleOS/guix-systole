@@ -230,7 +230,14 @@ redistributed (e.g. anything linking the OpenHaptics SDK)."
                                     (string-append "-DCMAKE_INSTALL_PREFIX="
                                                    #$output)
                                     configure-flags)
-                             (chdir "build"))))
+                             (chdir "build")))
+                         (replace 'install-license-files
+                           (lambda args
+                             ;; The build directory is inside the source tree here, where the
+                             ;; standard phase does not find the licence files.
+                             (with-directory-excursion ".."
+                               (apply (assoc-ref %standard-phases 'install-license-files)
+                                      (append args '(#:out-of-source? #f)))))))
                       #~())))))
     ;; Python is needed at configure time by virtually every ament_cmake
     ;; package (cmake/core/python.cmake calls find_package(Python3)).
