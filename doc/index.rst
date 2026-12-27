@@ -23,6 +23,7 @@ A GNU Guix channel providing packages for medical image computing:
    forks
    slicer-packaging-notes
    slicer-preview
+   slicer-import
    testing
    vm-testing
    contributing
