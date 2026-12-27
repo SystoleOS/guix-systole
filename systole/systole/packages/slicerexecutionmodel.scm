@@ -37,6 +37,7 @@
   #:use-module (guix gexp)
   #:use-module (guix packages)
   #:use-module (guix utils)
+  #:use-module ((systole licenses) #:select (slicer-license))
   #:use-module (systole packages itk)
   #:use-module (systole packages)
   #:use-module (srfi srfi-1))
@@ -114,7 +115,9 @@
 the @code{GenerateCLP} code generator used to build 3D Slicer CLI (Command
 Line Interface) modules.  It bundles @code{tclap} and
 @code{ModuleDescriptionParser}; the only external dependency is ITK.")
-   (license license:bsd-3)))
+   (license (list slicer-license
+                  license:expat         ;tclap
+                  license:asl2.0))))    ;itkSEM* of ModuleDescriptionParser
 
 ;; SlicerExecutionModel built against the 5.12 stack's ITK.  The base
 ;; package above is built against the ITK 5.4.0 of the retired Slicer 5.8

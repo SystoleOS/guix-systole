@@ -41,6 +41,7 @@
   #:use-module (gnu packages python-science)
   #:use-module (gnu packages python-web)
   #:use-module (gnu packages python-xyz)
+  #:use-module ((systole licenses) #:select (slicer-license))
   #:use-module (systole packages python-xyz)
   #:use-module (gnu packages qt)
   #:use-module (gnu packages serialization)
@@ -294,7 +295,7 @@
      "3D Slicer is a multi-platform, free and open source software package for
 visualization and medical image computing.")
     (home-page "https://slicer.org/")
-    (license license:bsd-3)))
+    (license slicer-license)))
 
 ;; slicer-5.12 is the canonical public Slicer 5.12 package.  Python support is
 ;; enabled via python-3.12.  VTK 9.6, ITK 5.4.6, and vtkAddon (2ed3e222) are used.

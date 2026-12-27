@@ -49,6 +49,7 @@
   #:use-module (gnu packages serialization)
   #:use-module (gnu packages tbb)
   #:use-module (gnu packages xiph)
+  #:use-module ((systole licenses) #:select (slicer-license))
   #:use-module (systole packages maths)
   #:use-module (systole packages))
 
@@ -190,7 +191,7 @@
      "vtkAddon provides general-purpose classes developed by the 3D Slicer
 project that extend VTK and may be integrated into the VTK library in the
 future.")
-    (license license:bsd-3))))
+    (license slicer-license))))
 
 ;;
 ;; Slicer 5.12 variants — VTK 9.6.2 + matching vtkAddon
