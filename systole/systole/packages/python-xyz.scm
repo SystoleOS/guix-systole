@@ -213,7 +213,8 @@ from-source build against Guix's ITK, use @code{simpleitk}.")
      "Pydicom is a pure Python package for working with DICOM files.  It can
 read, modify and write DICOM files.  This is the version 3 of the API, used by
 3D Slicer 5.12 and highdicom.")
-    (license license:expat)))
+    (license (list license:expat
+                   license:bsd-3))))    ;private dictionary, from GDCM
 
 ;; dicomweb-client of Slicer 5.12 (SuperBuild/External_python-dicom-
 ;; requirements.cmake), which requires pydicom 3.

@@ -40,6 +40,7 @@
   #:use-module (gnu packages tbb)
   #:use-module (gnu packages xml)
   #:use-module (gnu packages xiph)
+  #:use-module ((systole licenses) #:select (plus-license))
   #:use-module (systole packages itk)
   #:use-module (systole packages igsio)
   #:use-module (systole packages maths)
@@ -253,7 +254,8 @@ including virtual sources (saved data replay, synthetic ultrasound simulator).
 This build enables OpenIGTLink support and disables all device drivers that
 require proprietary vendor SDKs.  The virtual and network data sources
 (SavedDataSource, UltraSoundSimulator, OpenIGTLinkTracker) are always included.")
-   (license license:bsd-3)))
+   (license (list plus-license
+                  license:bsd-3))))     ;src/Utilities/Ransac
 
 ;;;
 ;;; PlusApp — Platform for Ultrasound-guided Intervention Software applications

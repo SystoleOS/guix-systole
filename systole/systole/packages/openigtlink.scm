@@ -54,6 +54,7 @@
   #:use-module (guix gexp)
   #:use-module (guix packages)
   #:use-module (guix utils)
+  #:use-module ((systole licenses) #:select (slicer-license))
   #:use-module (systole packages pythonqt)
   #:use-module (systole packages slicer)
   #:use-module (systole packages ctk)
@@ -285,7 +286,7 @@ developers.")
     "SlicerOpenIGTLink is a 3D Slicer extension designed to facilitate the
 communication between 3D Slicer and other platforms via the OpenIGTLink
 protocol.")
-   (license license:bsd-2)
+   (license slicer-license)
    (home-page "https://github.com/openigtlink/SlicerOpenIGTLink"))))
 
 (define-public openigtlinkio
