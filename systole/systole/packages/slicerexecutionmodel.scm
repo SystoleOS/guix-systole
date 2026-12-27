@@ -81,7 +81,7 @@
         ;; are actually installed.
         "-DTCLAP_INSTALL_NO_DEVELOPMENT:BOOL=OFF"
         (string-append "-DITK_DIR="
-                       #$(this-package-input "itk-for-slicer-5.12")
+                       #$(required-package-input "itk-for-slicer-5.12")
                        "/lib/cmake/ITK-5.4"))
      #:phases
      #~(modify-phases %standard-phases
@@ -149,7 +149,7 @@ Line Interface) modules.  It bundles @code{tclap} and
           "0004-COMP-Set-the-SEMMacroBuildCLI-defaults-in-the-instal.patch")))))
     (arguments
      ;; ARGUMENTS is the inherited value, evaluated for this package, so that
-     ;; its (this-package-input "itk-for-slicer-5.12") is the ITK of this package;
+     ;; its (required-package-input "itk-for-slicer-5.12") is the ITK of this package;
      ;; (package-arguments %slicerexecutionmodel) would capture the ITK of
      ;; %slicerexecutionmodel.
      (substitute-keyword-arguments arguments

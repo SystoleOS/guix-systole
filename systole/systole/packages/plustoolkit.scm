@@ -145,7 +145,7 @@ data by the PlusLib test suite.
                             #$python "/lib/libpython"
                             #$(version-major+minor (package-version python))
                             ".so "
-                            #$(this-package-input "itk-for-slicer-5.12")
+                            #$(required-package-input "itk-for-slicer-5.12")
                             "/lib/libitkIOScanco-5.4.so")
              ;; Enable Qt widget library (required by fCal and PlusServerLauncher
              ;; in PlusApp, which include QPlusConfigFileSaverDialog.h etc.)
@@ -170,16 +170,16 @@ data by the PlusLib test suite.
                             #$(this-package-input "zlib") "/include")
              ;; Dependency cmake config paths
              (string-append "-DVTK_DIR="
-                            #$(this-package-input "vtk-for-slicer-5.12")
+                            #$(required-package-input "vtk-for-slicer-5.12")
                             "/lib/cmake/vtk-9.6")
              (string-append "-DITK_DIR="
-                            #$(this-package-input "itk-for-slicer-5.12")
+                            #$(required-package-input "itk-for-slicer-5.12")
                             "/lib/cmake/ITK-5.4")
              (string-append "-DIGSIO_DIR="
                             #$(this-package-input "igsio")
                             "/lib/cmake/IGSIO")
              (string-append "-DvtkAddon_DIR="
-                            #$(this-package-input "vtkaddon-for-slicer-5.12")
+                            #$(required-package-input "vtkaddon-for-slicer-5.12")
                             "/lib/cmake")
              (string-append "-DOpenIGTLink_DIR="
                             #$(this-package-input "openigtlink")
@@ -301,13 +301,13 @@ require proprietary vendor SDKs.  The virtual and network data sources
              ;; which is a build-time variable and is not defined in the install tree.
              ;; Provide the path explicitly so find_package(ITK) succeeds.
              (string-append "-DITK_DIR="
-                            #$(this-package-input "itk-for-slicer-5.12")
+                            #$(required-package-input "itk-for-slicer-5.12")
                             "/lib/cmake/ITK-5.4")
              ;; Our patch calls find_package(vtkAddon) to add vtkAddon include
              ;; dirs (needed transitively via igsioVideoFrame.h). vtkAddon uses
              ;; a flat cmake directory, so we must provide the path explicitly.
              (string-append "-DvtkAddon_DIR="
-                            #$(this-package-input "vtkaddon-for-slicer-5.12")
+                            #$(required-package-input "vtkaddon-for-slicer-5.12")
                             "/lib/cmake")
              ;; PlusLibConfig.cmake calls find_package(VTK) which in turn
              ;; calls find_package(Python3); provide explicit paths.

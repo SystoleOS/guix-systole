@@ -23,7 +23,7 @@
   #:use-module (guix i18n)
   #:use-module (ice-9 match)
   #:replace (%patch-path search-patch search-patches)
-  #:export (systole-patches slicer-patch))
+  #:export (systole-patches slicer-patch required-package-input))
 
 (define %systole-root-directory
   ;; This is like %distro-root-directory from (gnu packages), with adjusted
@@ -46,6 +46,14 @@
          ("systole/services/dicomd-service.scm" systole/)
          ("systole/licenses.scm" systole/)
          )))
+
+;; Like 'this-package-input', for an input the package cannot do without: a name
+;; that matches no input, say after a rename, is an error instead of #f.
+(define-syntax-rule (required-package-input name)
+  (or (this-package-input name)
+      (raise-exception
+       (formatted-message (G_ "package '~a' has no input '~a'")
+                          (package-name this-package) name))))
 
 ;; Define custom patch directory
 (define systole-patches

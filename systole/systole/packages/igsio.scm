@@ -90,13 +90,13 @@
                   "-DIGSIO_USE_SYSTEM_ZLIB:BOOL=ON"
                   "-DIGSIO_USE_3DSlicer:BOOL=OFF"
                   (string-append "-DVTK_DIR="
-                                 #$(this-package-input "vtk-for-slicer-5.12")
+                                 #$(required-package-input "vtk-for-slicer-5.12")
                                  "/lib/cmake/vtk-9.6")
                   (string-append "-DITK_DIR="
-                                 #$(this-package-input "itk-for-slicer-5.12")
+                                 #$(required-package-input "itk-for-slicer-5.12")
                                  "/lib/cmake/ITK-5.4")
                   (string-append "-DvtkAddon_DIR="
-                                 #$(this-package-input "vtkaddon-for-slicer-5.12")
+                                 #$(required-package-input "vtkaddon-for-slicer-5.12")
                                  "/lib/cmake")
                   (string-append "-DQt5_DIR="
                                  #$(this-package-input "qtbase")

@@ -131,17 +131,21 @@
   '(((systole packages slicer)
      slicer-5.8 slicer-all-5.8 slicer-5.10 slicer-all-5.10
      slicer-5.12 slicer-all-5.12 slicer-bundle-5.12 slicer-preview)
-    ((systole packages vtk) vtk-slicer vtkaddon)
-    ((systole packages itk) itk-slicer)
+    ((systole packages vtk) vtk-for-slicer-5.12 vtk-slicer-9.6 vtk-slicer vtkaddon)
+    ((systole packages itk) itk-for-slicer-5.12 itk-slicer-5.4.6 itk-slicer)
     ((systole packages ctk) ctk ctkapplauncher)
-    ((systole packages teem) teem-slicer)
-    ((systole packages maths) netcdf-slicer)
-    ((systole packages libarchive) libarchive-slicer)
+    ((systole packages teem) teem-for-slicer teem-slicer)
+    ((systole packages maths) netcdf-for-slicer netcdf-slicer)
+    ((systole packages libarchive) libarchive-for-slicer libarchive-slicer)
     ((systole packages qrestapi) qrestapi)
-    ((systole packages openigtlink) openigtlink slicer-openigtlink openigtlinkio)
-    ((systole packages igsio) igsio slicer-igsio)
+    ((systole packages openigtlink) openigtlink openigtlinkio
+     slicer-openigtlink-5.12 slicer-openigtlink)
+    ((systole packages igsio) igsio slicer-igsio-5.12 slicer-igsio)
     ((systole packages plustoolkit) pluslib plusapp)
-    ((systole packages slicer-igt) slicer-igt)
+    ((systole packages slicer-igt) slicer-igt-5.12 slicer-igt)
+    ((systole packages slicer-liver) slicer-liver-5.12 slicer-liver)
+    ((systole packages slicer-sofa) slicer-sofa-5.12 slicer-sofa)
+    ((systole packages slicer-ros2) slicer-ros2-jazzy-5.12 slicer-ros2-module-jazzy)
     ((systole packages sofa) sofa-framework)
     ((systole packages grub-themes) systole-grub-theme)
     ((systole packages ros2-helpers)
@@ -163,6 +167,39 @@
           syms)
          (fail! "required module ~s did not load" mod))))
  %required-exports)
+
+(format #t "~%Checking deprecated names...~%")
+
+;; A deprecated name points directly to the current package: users get one
+;; warning, and removing an old name cannot break another one.
+(for-each
+ (lambda (mod+iface)
+   (module-for-each
+    (lambda (sym var)
+      (let* ((val (and (variable-bound? var) (variable-ref var)))
+             (new (and (package? val) (package-superseded val))))
+        (when (and new (package-superseded new))
+          (fail! "deprecated name ~a points to the deprecated name ~a"
+                 sym (package-name new)))))
+    (cdr mod+iface)))
+ interfaces)
+
+(format #t "~%Checking the dependencies of slicer-preview...~%")
+
+;; with-preview-dependencies replaces packages by name; a name that matches
+;; nothing would leave the preview on the library of Slicer 5.12.
+(let* ((iface (assoc-ref interfaces '(systole packages slicer-preview)))
+       (names (map package-name
+                   (package-closure
+                    (list (module-ref iface 'slicer-preview))))))
+  (for-each
+   (lambda (library)
+     (when (member (string-append library "-5.12") names)
+       (fail! "slicer-preview depends on ~a-5.12" library))
+     (unless (member (string-append library "-preview") names)
+       (fail! "slicer-preview does not depend on ~a-preview" library)))
+   '("vtk-for-slicer" "itk-for-slicer" "ctk-for-slicer"
+     "pythonqt-commontk-for-slicer")))
 
 (format #t "~%~a~%"
         (if (zero? failures)
