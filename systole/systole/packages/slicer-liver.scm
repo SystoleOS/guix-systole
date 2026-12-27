@@ -84,6 +84,7 @@ Slicer 5.13 provides it as a core module; this package provides it for Slicer
      #:slicer slicer-5.12
      #:slicer-version "5.12"
      #:propagated-inputs (list slicer-markups-5.12
+                               slicer-sampledata-5.12 ;registered at startup
                                slicer-segmentations-5.12
                                slicer-layerdm-5.12
                                slicer-vmtk-5.12
