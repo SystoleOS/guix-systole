@@ -88,7 +88,7 @@
     (description
      "PythonQt is a dynamic Python binding for Qt.  It offers an easy way to
 embed the Python scripting language into your Qt applications.")
-    (license license:lgpl2.1)))
+    (license license:lgpl2.1+)))
 
 ;;;
 ;;; Public instances
