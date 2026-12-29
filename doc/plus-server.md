@@ -31,6 +31,10 @@ device set:
 | `log-level` | `3` | 1 errors, 2 warnings, 3 info, 4 debug, 5 trace |
 | `auto-start?` | `#t` | Start at boot |
 
+`pluslib` holds a part that may be used on non-commercial terms only, so
+it is never offered prebuilt: Guix builds it on the machine that installs
+or deploys the service.
+
 The OpenIGTLink port is part of the device set
 (`<PlusOpenIGTLinkServer ListeningPort="18944">`); give each instance its
 own.

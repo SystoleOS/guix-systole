@@ -36,10 +36,10 @@
 ;;; system named nonsubstitutable-* (which sets it on the derivation).
 ;;;
 ;;; Non-free licences recognised: (systole licenses) EULAs (names ending in
-;;; "EULA") and nonguix's `nonfree' / `undistributable' (names starting
-;;; with "Nonfree").  Walk: inputs, native-inputs and propagated-inputs,
-;;; recursively (memoized); the implicit build-system inputs (toolchain)
-;;; are free.
+;;; "EULA"), and names starting with "Nonfree": those of (systole licenses)
+;;; and nonguix's `nonfree' / `undistributable'.  Walk: inputs, native-inputs
+;;; and propagated-inputs, recursively (memoized); the implicit build-system
+;;; inputs (toolchain) are free.
 ;;;
 ;;; Code:
 

@@ -87,7 +87,8 @@ guix weather -m manifest.scm                  # substitute coverage
 
 ### Image-Guided Therapy
 - **OpenIGTLink / OpenIGTLinkIO** — network protocol for IGT
-- **PlusToolkit** (`pluslib`, `plusapp`) — data acquisition for IGT
+- **PlusToolkit** (`pluslib`, `plusapp`) — data acquisition for IGT;
+  non-free (one part is for non-commercial use only), so built locally
 - **SlicerIGT** (`slicer-igt-5.12`) — image-guided therapy extension
 - **IGSIO** (`igsio`) — IO library for IGT
 

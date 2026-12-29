@@ -40,7 +40,7 @@
   #:use-module (gnu packages tbb)
   #:use-module (gnu packages xml)
   #:use-module (gnu packages xiph)
-  #:use-module ((systole licenses) #:select (plus-license))
+  #:use-module ((systole licenses) #:select (plus-license jensen-noncommercial))
   #:use-module (systole packages itk)
   #:use-module (systole packages igsio)
   #:use-module (systole packages maths)
@@ -201,6 +201,9 @@ DrawScanLines|EditSequenceFile).*\\.png$")))
    (build-system cmake-build-system)
    (arguments
     (list #:tests? #f
+          ;; libvtkPlusImageProcessing holds code allowed on non-commercial
+          ;; terms only; see `jensen-noncommercial' in (systole licenses).
+          #:substitutable? #f
           #:configure-flags
           #~(list
              "-DBUILD_TESTING:BOOL=OFF"
@@ -328,9 +331,14 @@ including virtual sources (saved data replay, synthetic ultrasound simulator).
 
 This build enables OpenIGTLink support and disables all device drivers that
 require proprietary vendor SDKs.  The virtual and network data sources
-(SavedDataSource, UltraSoundSimulator, OpenIGTLinkTracker) are always included.")
+(SavedDataSource, UltraSoundSimulator, OpenIGTLinkTracker) are always included.
+
+This package is non-free: its scan conversion for curved probes derives from
+code that may be used on non-commercial terms only.  It is therefore built on
+your machine, never downloaded prebuilt.")
    (license (list plus-license
-                  license:bsd-3))))     ;src/Utilities/Ransac
+                  license:bsd-3         ;src/Utilities/Ransac
+                  jensen-noncommercial)))) ;vtkPlusUsScanConvertCurvilinear.cxx
 
 ;;;
 ;;; PlusApp — Platform for Ultrasound-guided Intervention Software applications
@@ -361,6 +369,7 @@ require proprietary vendor SDKs.  The virtual and network data sources
    (build-system cmake-build-system)
    (arguments
     (list #:tests? #f
+          #:substitutable? #f           ;links pluslib, which is non-free
           #:configure-flags
           #~(list
              "-DBUILD_TESTING:BOOL=OFF"
@@ -457,5 +466,11 @@ command-line utilities for post-processing.
 @end itemize
 
 This build enables OpenIGTLink support and the fCal calibration GUI.
-All device drivers that require proprietary vendor SDKs are disabled.")
-   (license license:bsd-3)))
+All device drivers that require proprietary vendor SDKs are disabled.
+
+It depends on @code{pluslib}, which is non-free, so it is built on your
+machine, never downloaded prebuilt.")
+   ;; The repository holds no licence file.  Its source files say "See
+   ;; License.txt for details", and CPackConfig.cmake takes that file from
+   ;; PlusLib.
+   (license plus-license)))
