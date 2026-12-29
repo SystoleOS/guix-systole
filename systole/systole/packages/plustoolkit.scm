@@ -56,6 +56,44 @@
 ;; Base version matches the PlusLib 2.9 series this data set accompanies.
 (define %pluslibdata-version (git-version "2.9.0" "0" %pluslibdata-commit))
 
+;; Recordings removed from the source: only those that are clearly of a
+;; phantom, a water tank or a calibration, or simulated or synthetic, are kept.
+;; Regular expressions on file names under TestImages/; the reference results
+;; made from a removed recording go with it.
+(define %pluslibdata-removed-images
+  '(;; People, or what looks like living tissue.
+    "^BoneUltrasound_L14\\."
+    "^NrrdSample"
+    "^SpineUltrasound-Lumbar-C5\\."
+    "TransverseProcessEnhancerTest"
+    "^UltrasonixFrame5Baseline\\."
+    "^UltrasonixVolume\\."
+    ;; Nothing states what was recorded.
+    "^BkCurvilinear"
+    "^ColorNrrdSample"
+    "^FacetInPlaneInsertion\\."
+    "^ImportanceMask"
+    "^Prostate10_"
+    "^ShortTrackedUltrasoundCapture\\."
+    "^Ultrasonix(Curvil|L)inear"
+    "^ie33_biplane_"
+    "^vtkVolumeReconstructorTestIM"
+    ;; Phantoms, but recorded from the screen of the scanner with its text.
+    "^SegmentationTest_"
+    "^USTC_FrameGrabber_"
+    "^UsTemplateCalibration_FrameGrabber\\."))
+
+;; Configuration files that need one of these recordings.
+(define %pluslibdata-removed-configs
+  '("^BoneUltrasound_L14_config\\.xml$"
+    "^PlusDeviceSet_DataCollectionOnly_SavedDatasetRf\\.xml$"
+    "^PlusDeviceSet_Server_SavedBiPlane\\.xml$"
+    "^PlusDeviceSet_Server_Sim_LiveUltrasoundDemo\\.xml$"
+    "^PlusDeviceSet_Server_TrackedFrame\\.xml$"
+    "^PlusDeviceSet_VolumeReconstructionOnly_ImportanceMask"
+    "^PlusDeviceSet_(Server_)?VirtualTextRecognizer(Test)?\\.xml$"
+    "^SpineUltrasound-Lumbar-C5_config\\.xml$"))
+
 (define-public pluslibdata
   (package
    (name "pluslibdata")
@@ -68,7 +106,20 @@
            (commit %pluslibdata-commit)))
      (file-name (git-file-name name version))
      (sha256
-      (base32 "0j0ffnqpgm9455qfn8425fa0d5dbyw29kni2zgfh3lx4d0vpjm0w"))))
+      (base32 "0j0ffnqpgm9455qfn8425fa0d5dbyw29kni2zgfh3lx4d0vpjm0w"))
+     (modules '((guix build utils)))
+     (snippet
+      #~(let ((remove
+               (lambda (directory patterns)
+                 (for-each
+                  (lambda (pattern)
+                    (let ((files (find-files directory pattern)))
+                      (when (null? files)
+                        (error "no file matches" directory pattern))
+                      (for-each delete-file files)))
+                  patterns))))
+          (remove "TestImages" '#$%pluslibdata-removed-images)
+          (remove "ConfigFiles" '#$%pluslibdata-removed-configs)))))
    (build-system copy-build-system)
    (arguments
     ;; Install the checkout so ConfigFiles/, TestImages/, and CADModels/
@@ -88,11 +139,14 @@ The data is organized as follows under @file{share/PlusLib-2.9/}:
 Device configuration XML files and scene files for a wide range of supported
 ultrasound imagers and tracking systems.
 @item TestImages/
-Medical ultrasound image sequences (@file{.mha} format) used as reference
-data by the PlusLib test suite.
+Ultrasound image sequences (@file{.mha} format) of phantoms, water tanks and
+calibrations, and simulated ones.
 @item CADModels/
 3-D model files for visualization of phantoms and calibration tools.
-@end table")
+@end table
+
+Recordings that may show a person, or whose origin is not stated, are removed
+from the source, with the configuration files that need them.")
    (license license:bsd-3)))
 
 ;;;
