@@ -176,7 +176,28 @@ from the source, with the configuration files that need them.")
      (file-name (git-file-name name version))
      (sha256
       (base32 "0y55dmdkbl9m8cs3jnr1wr4d347wxcz43b5w0jnxn2p82jzpdds9"))
-     (patches %pluslib-patches)))
+     (patches %pluslib-patches)
+     (modules '((guix build utils)))
+     (snippet
+      #~(begin
+          ;; Files of device vendors, most without a licence that allows
+          ;; passing them on.  They serve drivers this package leaves out.
+          (for-each delete-file-recursively
+                    '("Tools"           ;SDKs of Ascension, NVIDIA, ...
+                      "src/PlusDataCollection/Telemed/x64"
+                      "src/PlusDataCollection/Telemed/x86"
+                      "src/SEIDrv/x64"  ;USDigital.dll, USDSEI.dll
+                      "src/SEIDrv/x86"
+                      "src/Utilities/MicronTrackerInterface")) ;Claron
+          ;; Pictures made from recordings that pluslibdata leaves out.
+          (for-each
+           (lambda (directory)
+             (for-each delete-file
+                       (find-files directory "^SpineUs.*\\.png$"))
+             (for-each delete-file
+                       (find-files directory "^Application(DrawClipRegion|\
+DrawScanLines|EditSequenceFile).*\\.png$")))
+           '("docs/images" "src/Documentation/UserManual"))))))
    (build-system cmake-build-system)
    (arguments
     (list #:tests? #f
