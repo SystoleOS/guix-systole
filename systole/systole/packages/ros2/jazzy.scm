@@ -28,6 +28,7 @@
 
 (define-module (systole packages ros2 jazzy)
   #:use-module ((guix licenses) #:prefix license:)
+  #:use-module (guix build-system pyproject)
   #:use-module (guix build-system trivial)
   #:use-module (systole build-system nonfree)
   #:use-module (guix download)
@@ -3805,6 +3806,33 @@ xUnit result files."))
 style conventions with a bundled copy of cpplint and writes xUnit result
 files.")
    (list license:asl2.0 license:bsd-3)))
+
+;; Guix removed this package in a2dbd24cdd (2026-12-15): its upstream is
+;; unmaintained.  ament_flake8 still depends on it, so its last definition
+;; lives here, for this module only.
+(define python-flake8-docstrings
+  (package
+    (name "python-flake8-docstrings")
+    (version "1.7.0")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/pycqa/flake8-docstrings")
+             (commit version)))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "0a9cx11rz9asb4xkz7dg65kx8mpa74xqh5qp3lsiy74y4idwp9qi"))))
+    (build-system pyproject-build-system)
+    (arguments (list #:tests? #f))      ;there are no tests
+    (propagated-inputs (list python-flake8 python-pydocstyle))
+    (native-inputs (list python-setuptools))
+    (home-page "https://github.com/pycqa/flake8-docstrings")
+    (synopsis "Extension for flake8 which uses pydocstyle to check docstrings")
+    (description
+     "This package provides an extension for flake8 which uses pydocstyle to
+check docstrings.")
+    (license license:expat)))
 
 (define-public ros-ament-flake8-jazzy
   (ament-lint-subpkg
