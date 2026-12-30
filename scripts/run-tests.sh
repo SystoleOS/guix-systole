@@ -99,6 +99,12 @@ LINT_PACKAGES=(
     # Still built against slicer-5.8 (no 5.12 variant yet).
     "openigtlink"
     "slicer-openigtlink"
+    # Web packages.
+    "node-lit"
+    "openbridge-webcomponents-2.0"
+    "openbridge-webcomponents-2.1"
+    "openbridge-webcomponents-vue-2.0"
+    "openbridge-webcomponents-vue-2.1"
 )
 
 LINT_ALLOWLIST="$REPO_ROOT/tests/lint-allowlist.regex"
@@ -149,6 +155,16 @@ test_lint() {
     done
 }
 
+# The web packages do something, not just build: bundles are made and run in
+# Node.js.  They build the packages under test, so they are not part of "all".
+test_web() {
+    log_info "=== Running Web Tests ==="
+
+    for test_script in tests/web/test-*.sh; do
+        run_test "$(basename "$test_script")" "$test_script" || true
+    done
+}
+
 test_build() {
     log_info "=== Running Build Tests ==="
     log_warn "Build tests can take a long time."
@@ -190,6 +206,8 @@ DERIVATION_TARGETS=(
     "slicer-all-5.10"
     "slicer-bundle-5.12"
     "slicer-preview"
+    "openbridge-webcomponents-vue-2.0"
+    "openbridge-webcomponents-vue-2.1"
 )
 
 # Print a report (Markdown) of every network-checker diagnostic located in
@@ -252,6 +270,7 @@ CATEGORIES:
     lint        Run lint tests (offline checkers only: the merge gate)
     lint-network  Report network-checker findings (weekly job; never fails)
     derivations Compute (dry-run) the derivations of the Slicer stacks
+    web         Build and try the web packages in Node.js
     build       Run build tests (slow!)
 
 OPTIONS:
@@ -302,6 +321,9 @@ main() {
             ;;
         derivations)
             test_derivations
+            ;;
+        web)
+            test_web
             ;;
         build)
             test_build

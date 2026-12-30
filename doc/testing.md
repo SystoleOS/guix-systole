@@ -7,6 +7,7 @@
 ./scripts/run-tests.sh packages        # module discovery + package sweep + API contract
 ./scripts/run-tests.sh installer       # installer/OS module checks
 ./scripts/run-tests.sh lint            # guix lint gated by the allowlist
+./scripts/run-tests.sh web             # try the web packages in Node.js
 ./scripts/run-tests.sh build           # actually compile key packages (very slow)
 ./scripts/run-vm-tests.sh              # VM integration tests (slow, needs KVM)
 ```
@@ -84,6 +85,15 @@ not match `tests/lint-allowlist.regex` (the allowlist of documented
 technical debt).  Output from time-machine itself (channel
 authentication notes, substitute progress) is ignored.  To accept a
 new warning, add a pattern to the allowlist in the same commit that introduces it.
+
+### Web tests (`web`, manual)
+
+The scripts `tests/web/test-*.sh` build the web packages and use them in
+Node.js, in containers without network or browser.
+`test-openbridge.sh` bundles a small page with each version of the
+OpenBridge components, checks that they register and render, and that the
+bundle has one copy of each library.  Not part of `all` and not run in CI,
+which builds nothing.
 
 ### Build tests (`build`, manual)
 
