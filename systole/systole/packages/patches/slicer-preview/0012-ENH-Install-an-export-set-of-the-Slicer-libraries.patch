@@ -52,10 +52,10 @@ index 0f9712b6f..32a047d9b 100644
 +  set_property(GLOBAL APPEND PROPERTY Slicer_INSTALL_EXPORTED_TARGETS ${lib_name})
  endif()
 diff --git a/Base/Logic/CMakeLists.txt b/Base/Logic/CMakeLists.txt
-index 9a6a8eda7..cf17cd5c6 100644
+index 4bb87422f..4213cd53a 100644
 --- a/Base/Logic/CMakeLists.txt
 +++ b/Base/Logic/CMakeLists.txt
-@@ -179,10 +179,13 @@ set_property(GLOBAL APPEND PROPERTY Slicer_TARGETS ${lib_name})
+@@ -188,10 +188,13 @@ set_property(GLOBAL APPEND PROPERTY Slicer_TARGETS ${lib_name})
  # Install library
  # --------------------------------------------------------------------------
  install(TARGETS ${lib_name}

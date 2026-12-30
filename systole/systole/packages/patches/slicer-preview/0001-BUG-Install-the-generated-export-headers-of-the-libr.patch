@@ -47,12 +47,12 @@ index 0bf3963c6..0f9712b6f 100644
  endif()
  
 diff --git a/Base/Logic/CMakeLists.txt b/Base/Logic/CMakeLists.txt
-index dc557dd2c..9a6a8eda7 100644
+index e83811281..4bb87422f 100644
 --- a/Base/Logic/CMakeLists.txt
 +++ b/Base/Logic/CMakeLists.txt
-@@ -91,7 +91,7 @@ endif()
- if(NOT ${PROJECT_NAME}_INSTALL_NO_DEVELOPMENT)
-   file(GLOB headers "${CMAKE_CURRENT_SOURCE_DIR}/*.h")
+@@ -95,7 +95,7 @@ if(NOT ${PROJECT_NAME}_INSTALL_NO_DEVELOPMENT)
+     "${CMAKE_CURRENT_SOURCE_DIR}/vtkSlicerCLIExecution.h"
+     )
    install(
 -    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/${configure_header_file}
 +    FILES ${headers} ${CMAKE_CURRENT_BINARY_DIR}/vtkSlicerBaseLogicExport.h
