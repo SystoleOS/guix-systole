@@ -144,7 +144,7 @@ Read this when upstream documentation gives conflicting or confusing results.
 The changes are a patch series on Slicer v5.12.4, meant to go upstream:
 branch `Systole-patches-5.12.4` (patches 0001–0028, the SDK: an installed Slicer
 usable as a development tree) and `Systole-patches-5.12.4-runtime` on top of it
-(0029–0040: running without the CTK launcher), in
+(0029–0042: running without the CTK launcher), in
 <https://github.com/SystoleOS/Slicer>.  `slicer-preview` carries the same series
 rebased onto Slicer `main`.
 
@@ -193,6 +193,9 @@ unless `PYTHONNOUSERSITE` is set (`0035`).
 the application's library paths, so the designer plugins of Slicer and CTK are
 found and `.ui` files of scripted modules load their custom widgets (`0039`);
 the designer plugins are installed in Slicer's Qt plugins directory (`0025`).
+Modules built separately install theirs next to their libraries, in
+`qt-loadable-modules/designer` (`0041`), and the application finds them through
+the module paths (`0042`).
 
 **Startup file.**  Upstream's `SLICERRC` mechanism is unchanged: Slicer runs
 `.slicerrc.py` from its home, else the file named by `SLICERRC`, else
@@ -261,6 +264,7 @@ branches above with an upstream-style message.  Key patches:
 | `0034` | Add Python paths of modules listed in `SLICER_ADDITIONAL_MODULE_PATHS` |
 | `0035`, `0036` | User site packages; per-user `pip_install` when Slicer is not writable |
 | `0039` | Load Qt plugins from the paths of the environment settings |
+| `0041`, `0042` | Designer plugins of separately built modules: build and install them; load them from the module paths |
 
 The rest install files an installed Slicer lacked (export headers, templates,
 `.hxx` files, `itkTestMain.h`) or fix module builds outside the Slicer tree.
@@ -279,8 +283,11 @@ grep -rn "slicerMacroBuildLoadableModule" $SLICER_SOURCE/Modules/Loadable/
 # Find all MRML node headers
 find $SLICER_SOURCE/Libs/MRML/Core -name "vtkMRML*Node.h"
 
-# Find VTK class
-grep -rn "class VTK_EXPORT vtkMRMLVolumeNode" $VTK_SOURCE/
+# Find an MRML node class (in Slicer, not in VTK)
+grep -rn "class VTK_MRML_EXPORT vtkMRMLVolumeNode" $SLICER_SOURCE/Libs/MRML/Core/
+
+# Find a VTK class
+grep -rnE "^class .*_EXPORT .*vtkPolyData " $VTK_SOURCE/Common/
 
 # Search patch for a specific file
 grep -rn "UseSlicer.cmake" $SLICER_PATCHES/
