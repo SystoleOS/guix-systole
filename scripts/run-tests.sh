@@ -100,6 +100,9 @@ LINT_PACKAGES=(
     "openigtlink"
     "slicer-openigtlink"
     # Web packages.
+    "emscripten"
+    "pyodide-prebuilt"
+    "pyodide-xbuildenv-prebuilt"
     "node-lit"
     "openbridge-webcomponents-2.0"
     "openbridge-webcomponents-2.1"

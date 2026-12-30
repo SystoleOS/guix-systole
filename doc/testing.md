@@ -92,7 +92,10 @@ The scripts `tests/web/test-*.sh` build the web packages and use them in
 Node.js, in containers without network or browser.
 `test-openbridge.sh` bundles a small page with each version of the
 OpenBridge components, checks that they register and render, and that the
-bundle has one copy of each library.  Not part of `all` and not run in CI,
+bundle has one copy of each library.
+`test-emscripten.sh` compiles for WebAssembly, step by step: a C program,
+C++ exceptions, a side module, and a Python extension that Pyodide loads
+from a wheel.  Not part of `all` and not run in CI,
 which builds nothing.
 
 ### Build tests (`build`, manual)
