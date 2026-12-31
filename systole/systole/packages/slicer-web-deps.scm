@@ -36,7 +36,8 @@
   #:use-module (systole packages pyodide)
   #:use-module (systole packages slicerexecutionmodel)
   #:use-module (systole packages teem)
-  #:use-module (systole packages vtk-web))
+  #:use-module (systole packages vtk-web)
+  #:export (web-arguments))
 
 ;;; Commentary:
 ;;;
