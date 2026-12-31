@@ -1,0 +1,32 @@
+Subject: [PATCH] BUG: Start anew after a shader program did not link
+
+When a program did not link, the next attempt deleted its shaders and then
+detached the deleted ones.  In WebAssembly that is a JavaScript exception, which
+ends the program, or Python in Pyodide.  Delete the program and its shaders at
+once, so that the next attempt creates them again.
+---
+--- a/Rendering/OpenGL2/vtkShaderProgram.cxx
++++ b/Rendering/OpenGL2/vtkShaderProgram.cxx
+@@ -501,6 +501,22 @@
+       this->Error = logMessage;
+       delete[] logMessage;
+     }
++    // Start anew next time. Otherwise the shaders are deleted first and then detached
++    // from this program, which is an exception in WebAssembly.
++    this->VertexShader->Cleanup();
++    this->FragmentShader->Cleanup();
++    this->GeometryShader->Cleanup();
++    this->ComputeShader->Cleanup();
++    this->TessControlShader->Cleanup();
++    this->TessEvaluationShader->Cleanup();
++    glDeleteProgram(static_cast<GLuint>(this->Handle));
++    this->Handle = 0;
++    this->VertexShaderHandle = 0;
++    this->FragmentShaderHandle = 0;
++    this->GeometryShaderHandle = 0;
++    this->ComputeShaderHandle = 0;
++    this->TessControlShaderHandle = 0;
++    this->TessEvaluationShaderHandle = 0;
+     return false;
+   }
+   this->Linked = true;

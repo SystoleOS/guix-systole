@@ -147,7 +147,12 @@
     ((systole packages ros2-helpers)
      python-catkin-pkg python-osrf-pycommon eclipse-cyclonedds
      console-bridge urdfdom-headers urdfdom)
-    ((systole packages ros2 jazzy) ros-jazzy)))
+    ((systole packages ros2 jazzy) ros-jazzy)
+    ((systole packages openbridge)
+     openbridge-webcomponents-2.0 openbridge-webcomponents-vue-2.0
+     openbridge-webcomponents-2.1 openbridge-webcomponents-vue-2.1)
+    ((systole packages emscripten) emscripten)
+    ((systole packages pyodide) pyodide-prebuilt pyodide-xbuildenv-prebuilt)))
 
 (for-each
  (lambda (spec)

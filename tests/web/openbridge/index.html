@@ -1,0 +1,16 @@
+<!doctype html>
+<!-- A page with a few OpenBridge components, plain and wrapped for Vue.
+     tests/web/test-openbridge.sh bundles main.js for it. -->
+<html lang="en" data-obc-theme="day">
+  <head>
+    <meta charset="utf-8" />
+    <title>OpenBridge test page</title>
+    <link rel="stylesheet" href="main.css" />
+  </head>
+  <body>
+    <obc-top-bar apptitle="Test"></obc-top-bar>
+    <obc-compass heading="45"></obc-compass>
+    <div id="app"></div>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

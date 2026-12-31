@@ -7,6 +7,7 @@
 ./scripts/run-tests.sh packages        # module discovery + package sweep + API contract
 ./scripts/run-tests.sh installer       # installer/OS module checks
 ./scripts/run-tests.sh lint            # guix lint gated by the allowlist
+./scripts/run-tests.sh web             # try the web packages in Node.js
 ./scripts/run-tests.sh build           # actually compile key packages (very slow)
 ./scripts/run-vm-tests.sh              # VM integration tests (slow, needs KVM)
 ```
@@ -84,6 +85,36 @@ not match `tests/lint-allowlist.regex` (the allowlist of documented
 technical debt).  Output from time-machine itself (channel
 authentication notes, substitute progress) is ignored.  To accept a
 new warning, add a pattern to the allowlist in the same commit that introduces it.
+
+### Web tests (`web`, manual)
+
+The scripts `tests/web/test-*.sh` build the web packages and use them in
+Node.js, in containers without network or browser.
+`test-openbridge.sh` bundles a small page with each version of the
+OpenBridge components, checks that they register and render, and that the
+bundle has one copy of each library.
+`test-emscripten.sh` compiles for WebAssembly, step by step: a C program,
+C++ exceptions, a side module, and a Python extension that Pyodide loads
+from a wheel.
+`test-vtk.sh` installs the wheel of `vtk-web` in Pyodide and checks volumes
+and areas that VTK computes, and that the demo page below says what is wrong
+when WebGL fails.  A stand-in for WebGL checks that the shaders of many kinds of
+drawing fit in the limits of Firefox with protection against fingerprinting;
+nothing is drawn.
+`test-itk.sh` compiles a Python extension against `itk-web` that reads an
+artificial image and filters it, runs it in Pyodide, and compares its numbers
+with those of the same code and the `insight-toolkit` of Guix.
+`test-slicer-deps.sh` compiles a Python extension that uses the smaller
+libraries of Slicer (teem, LibArchive, JsonCpp, RapidJSON, SlicerExecutionModel
+and vtkAddon), and runs it in Pyodide with and without the faster loader.
+Not part of `all` and not run in CI, which builds nothing.
+
+What VTK draws takes a browser with WebGL 2.
+`tests/web/vtk-demo/start.sh` serves a page for that on
+<http://localhost:8765/>: a hollow ball with one corner cut out, coloured from
+bottom to top, that turns when dragged.  The page lists its steps and shows
+every error.  `tests/web/itk-demo/start.sh` serves the same page with an image
+that ITK filters in the browser and VTK shows as a surface.
 
 ### Build tests (`build`, manual)
 
