@@ -84,9 +84,10 @@
     "1d8aa47ca9e023d4f0c4c2930628e1da22a90c9d"
     "0ppbc0ws4gnh2zv7v515148vc6cl6hvpcjkh14zvs5vhl3rqn1za")))
 
-;; ITK configures a project of its own to test the linker, to which CMake
-;; passes the toolchain file but not EMSCRIPTEN_ROOT_PATH.
-(define %toolchain-file
+;; web-assets' toolchain file with EMSCRIPTEN_ROOT_PATH.  ITK configures a
+;; project of its own to test the linker, to which CMake passes the toolchain
+;; file but not that variable.
+(define-public web-toolchain-file
   (mixed-text-file "itk-web-toolchain.cmake"
                    "set(EMSCRIPTEN_ROOT_PATH \"" emscripten
                    "/lib/emscripten\")\n"
@@ -128,7 +129,7 @@
            ;; Guix sets this to ON, which would win over wasm.cmake.
            "-DBUILD_TESTING=OFF"
            "-DITK_FORBID_DOWNLOADS=ON"
-           (string-append "-DCMAKE_TOOLCHAIN_FILE=" #$%toolchain-file)
+           (string-append "-DCMAKE_TOOLCHAIN_FILE=" #$web-toolchain-file)
            (string-append "-DCMAKE_MODULE_PATH=" #$web-assets "/cmake")
            (string-append "-DCMAKE_C_FLAGS=-fPIC " abi)
            (string-append "-DCMAKE_CXX_FLAGS=-fPIC " abi)
