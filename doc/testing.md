@@ -95,8 +95,15 @@ OpenBridge components, checks that they register and render, and that the
 bundle has one copy of each library.
 `test-emscripten.sh` compiles for WebAssembly, step by step: a C program,
 C++ exceptions, a side module, and a Python extension that Pyodide loads
-from a wheel.  Not part of `all` and not run in CI,
-which builds nothing.
+from a wheel.
+`test-vtk.sh` installs the wheel of `vtk-web` in Pyodide and checks volumes
+and areas that VTK computes; it draws nothing.
+Not part of `all` and not run in CI, which builds nothing.
+
+What VTK draws takes a browser with WebGL 2.
+`tests/web/vtk-demo/start.sh` serves a page for that on
+<http://localhost:8765/>: a hollow ball with one corner cut out, coloured from
+bottom to top, that turns when dragged.
 
 ### Build tests (`build`, manual)
 
