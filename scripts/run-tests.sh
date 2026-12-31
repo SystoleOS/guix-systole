@@ -108,6 +108,8 @@ LINT_PACKAGES=(
     "openbridge-webcomponents-2.1"
     "openbridge-webcomponents-vue-2.0"
     "openbridge-webcomponents-vue-2.1"
+    "vtk-web-compile-tools"
+    "vtk-web"
 )
 
 LINT_ALLOWLIST="$REPO_ROOT/tests/lint-allowlist.regex"
@@ -211,6 +213,7 @@ DERIVATION_TARGETS=(
     "slicer-preview"
     "openbridge-webcomponents-vue-2.0"
     "openbridge-webcomponents-vue-2.1"
+    "vtk-web"
 )
 
 # Print a report (Markdown) of every network-checker diagnostic located in
