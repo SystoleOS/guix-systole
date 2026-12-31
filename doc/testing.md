@@ -98,7 +98,9 @@ C++ exceptions, a side module, and a Python extension that Pyodide loads
 from a wheel.
 `test-vtk.sh` installs the wheel of `vtk-web` in Pyodide and checks volumes
 and areas that VTK computes, and that the demo page below says what is wrong
-when WebGL fails; it draws nothing.
+when WebGL fails.  A stand-in for WebGL checks that the shaders of many kinds of
+drawing fit in the limits of Firefox with protection against fingerprinting;
+nothing is drawn.
 Not part of `all` and not run in CI, which builds nothing.
 
 What VTK draws takes a browser with WebGL 2.

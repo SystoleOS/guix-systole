@@ -4,8 +4,13 @@
 const LIMIT = 60; // seconds until a step that does not freeze counts as stuck
 const page = (id) => document.getElementById(id);
 
+const problems = []; // what VTK and WebGL complained about
+let browser = navigator.userAgent;
+
 function log(text) {
   page("log").textContent += `${String(text).slice(0, 2000)}\n`;
+  const error = /ERR\|\s*(.*)/.exec(text);
+  if (error) problems.push(`VTK: ${error[1]}`);
 }
 
 function finish(kind, text) {
@@ -30,6 +35,29 @@ function report(error) {
 addEventListener("error", (event) => report(event.error ?? event.message));
 addEventListener("unhandledrejection", (event) => report(event.reason));
 
+// VTK only prints a message when the browser refuses a shader, and draws
+// nothing.  Note the reason that the browser gives.
+const refused = []; // reasons
+function watchShaders(gl) {
+  const { compileShader, linkProgram } = gl;
+  const note = (kind, text) => {
+    refused.push(`${kind}: ${(text || "no reason given").trim()}`);
+    problems.push(`refused ${refused.at(-1)}`);
+  };
+  gl.compileShader = function (shader) {
+    compileShader.call(this, shader);
+    if (!this.getShaderParameter(shader, 0x8b81)) { // COMPILE_STATUS
+      note("shader", this.getShaderInfoLog(shader));
+    }
+  };
+  gl.linkProgram = function (program) {
+    linkProgram.call(this, program);
+    if (!this.getProgramParameter(program, 0x8b82)) { // LINK_STATUS
+      note("shader program", this.getProgramInfoLog(program));
+    }
+  };
+}
+
 // Let the browser show the page.  A hidden page gets no animation frames.
 const paint = () => Promise.race([
   new Promise((done) => requestAnimationFrame(() => setTimeout(done))),
@@ -37,6 +65,7 @@ const paint = () => Promise.race([
 
 async function step(name, action) {
   current = name;
+  log(`— ${name}`);
   const line = document.createElement("li");
   line.textContent = `${name}: running…`;
   page("steps").append(line);
@@ -53,6 +82,11 @@ async function step(name, action) {
   } catch (error) {
     line.className = "error";
     line.textContent = `${name}: FAILED after ${seconds()} s`;
+    // All that is needed to find the cause, to copy in one go.
+    const details = document.createElement("pre");
+    details.textContent = [error?.message?.trim().split("\n").pop() ?? String(error),
+      ...new Set(problems), browser].join("\n").slice(0, 1500);
+    line.append(details);
     throw error;
   } finally {
     clearTimeout(timer);
@@ -68,18 +102,25 @@ function checkWebGL() {
   }
   const info = gl.getExtension("WEBGL_debug_renderer_info");
   const renderer = gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
+  const limits = `renderer: ${renderer}, ${gl.getParameter(gl.MAX_VARYING_VECTORS)} ` +
+    `varying vectors, textures up to ${gl.getParameter(gl.MAX_TEXTURE_SIZE)}`;
   gl.getExtension("WEBGL_lose_context")?.loseContext();
-  return `renderer: ${renderer}`;
+  browser += `\n${limits}`;
+  return limits;
 }
 
-// Part of the canvas that differs from its corner.  To be read right after
-// drawing: later the browser may have cleared it.
-function drawnPart() {
+// Part of the picture that differs from its corner, in percent.
+function differing(source) {
   const copy = document.createElement("canvas");
   copy.width = 80;
   copy.height = 60;
   const context = copy.getContext("2d");
-  context.drawImage(page("view"), 0, 0, copy.width, copy.height);
+  if (typeof source === "string") {
+    context.fillStyle = source;
+    context.fillRect(0, 0, copy.width, copy.height);
+  } else {
+    context.drawImage(source, 0, 0, copy.width, copy.height);
+  }
   const { data } = context.getImageData(0, 0, copy.width, copy.height);
   let count = 0;
   for (let i = 0; i < data.length; i += 4) {
@@ -88,14 +129,39 @@ function drawnPart() {
   return Math.round(100 * count / (data.length / 4));
 }
 
+// Look at what VTK drew.  To be done right after drawing: later the browser
+// may have cleared it.
+let drawn; // percent, or undefined if the browser does not let us see it
+function checkDrawing(refusedBefore) {
+  const error = page("view").getContext("webgl2").getError();
+  if (error) problems.push(`WebGL error 0x${error.toString(16)}`);
+  if (refused.length > refusedBefore) {
+    throw new Error(`the browser refused a shader of VTK: ${refused.at(-1)}`);
+  }
+  // Protection against fingerprinting gives a page noise instead of a picture.
+  // Then a plain picture is not plain either.
+  const plain = document.createElement("canvas").getContext("2d");
+  plain.fillStyle = "#804020";
+  plain.fillRect(0, 0, 1, 1);
+  const [red, green, blue] = plain.getImageData(0, 0, 1, 1).data;
+  const honest = red === 0x80 && green === 0x40 && blue === 0x20;
+  drawn = honest && differing("#804020") === 0 ? differing(page("view")) : undefined;
+  const note = error ? `, WebGL error 0x${error.toString(16)}` : "";
+  return (drawn === undefined
+    ? "this browser hides the picture from the page, so look yourself"
+    : `${drawn} % of the picture is not background`) + note;
+}
+
 async function run() {
   log(navigator.userAgent);
   page("view").addEventListener("contextmenu", (event) => event.preventDefault());
   page("view").addEventListener("webglcontextlost",
     () => report(new Error("the browser took the WebGL context away")));
 
-  let pyodide, drawn;
   await step("Check WebGL 2", checkWebGL);
+  watchShaders(WebGL2RenderingContext.prototype);
+
+  let pyodide;
   await step("Load Python", async () => {
     const { loadPyodide } = await import("./pyodide/pyodide.mjs");
     pyodide = await loadPyodide({ indexURL: "./pyodide/", stdout: log, stderr: log });
@@ -110,11 +176,13 @@ async function run() {
   });
   for (const [name, action] of pyodide.runPython("steps").toJs()) {
     await step(name, () => {
+      const before = refused.length;
       const result = action();
-      if (!name.startsWith("Draw")) return result;
-      drawn = drawnPart();
-      return `${drawn} % of the picture is not background`;
+      return name.startsWith("Draw") ? checkDrawing(before) : result;
     });
+    if (name === "Draw the ball" && drawn === 0) {
+      throw new Error("VTK drew the ball without an error, but the picture is empty");
+    }
   }
 
   // Give VTK the mouse events, once per frame.
@@ -122,11 +190,10 @@ async function run() {
   const frame = () => { processEvents(); requestAnimationFrame(frame); };
   current = "Mouse events";
   requestAnimationFrame(frame);
-  if (drawn > 5) {
-    finish("ok", `Ready: ${pyodide.runPython("summary()")}`);
-  } else {
-    finish("error", "All steps ran without an error, but the picture is empty");
-  }
+  const summary = pyodide.runPython("summary()");
+  finish("ok", drawn === undefined
+    ? `All steps ran (${summary}). Do you see the ball and the text?`
+    : `Ready: ${summary}`);
 }
 
 run().catch(report);
