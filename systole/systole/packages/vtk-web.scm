@@ -44,7 +44,7 @@
 ;;; Code:
 
 ;; There are no numbered releases.
-(define slicerweb-source
+(define-public slicerweb-source
   (let ((commit "3cc6f724f399ae65a37dbe306e4a8b5765c5861d"))
     (origin
       (method git-fetch)
@@ -105,7 +105,7 @@
                %own-vtk-patches)))))
 
 ;; CMake files for Pyodide, and the script that packs a wheel.
-(define web-assets
+(define-public web-assets
   (local-file "assets/web" "web-assets" #:recursive? #t))
 
 (define-public vtk-web-compile-tools
