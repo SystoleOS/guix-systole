@@ -1,0 +1,215 @@
+Subject: [PATCH] BUG: Pass fewer values to the fragment shader of polydata
+
+Firefox and LibreWolf with protection against fingerprinting allow 8 varying
+vectors, the least that WebGL 1 promises, and count gl_FragCoord,
+gl_FrontFacing and gl_PointCoord among them.  The shaders of
+vtkOpenGLLowMemoryPolyDataMapper needed more, so the browser refused to link
+them and nothing of the actor was drawn.
+
+Pass the corners of a triangle and compute the equations of its edges in the
+fragment shader, with the same formulas.  Let tubes, which are lines, share
+these varyings with edges, which are of triangles.  Pass the distances to the
+clipping planes in a vec4 and a vec2 instead of an array of six vectors.
+
+Colours of points or cells, a texture and clipping planes together are still
+more than fits.
+---
+--- a/Rendering/OpenGL2/vtkOpenGLLowMemoryPolyDataMapper.cxx
++++ b/Rendering/OpenGL2/vtkOpenGLLowMemoryPolyDataMapper.cxx
+@@ -1149,13 +1149,20 @@
+ void vtkOpenGLLowMemoryPolyDataMapper::ReplaceShaderNormal(
+   vtkRenderer*, vtkActor*, std::string& vsSource, std::string& fsSource)
+ {
++  // WebGL 2 promises 15 varying vectors, but browsers that protect against
++  // fingerprinting allow only 8, and count gl_FragCoord, gl_FrontFacing and gl_PointCoord.
++  // Lines have no edges and triangles are no tubes, so these share their varyings, see
++  // ReplaceShaderWideLines and ReplaceShaderEdges.
+   vtkShaderProgram::Substitute(fsSource, "//VTK::Normal::Dec",
+     "//VTK::Normal::Dec\n"
+     "uniform float ZCalcS;\n"
+     "uniform float ZCalcR;\n"
+-    "in vec3 tubeBasis1VS;\n"
+-    "in vec3 tubeBasis2VS;\n"
+-    "flat in int hasTubeBasisVS;\n");
++    "flat in vec4 edgePoints1VS;\n"
++    "flat in vec2 edgePoints2VS;\n"
++    "in float tubeSideOrEdgesVS;\n"
++    "#define tubeBasis1VS vec3(tubeSideOrEdgesVS * edgePoints2VS, 0.0)\n"
++    "#define tubeBasis2VS edgePoints1VS.xyz\n"
++    "#define hasTubeBasisVS (cellType == 3 ? int(edgePoints1VS.w) : 0)\n");
+   // Assign normal vector outputs.
+   switch (this->ShaderNormalSource)
+   {
+@@ -1760,18 +1767,18 @@
+ {
+   vtkShaderProgram::Substitute(vsSource, "//VTK::Normal::Dec",
+     "//VTK::Normal::Dec\n"
+-    "out vec3 tubeBasis1VS;\n"
+-    "out vec3 tubeBasis2VS;\n"
+-    "flat out int hasTubeBasisVS;\n");
++    "flat out vec4 edgePoints1VS;\n"
++    "flat out vec2 edgePoints2VS;\n"
++    "out float tubeSideOrEdgesVS;\n");
+   // Wide lines only when primitiveSize == 2
+   vtkShaderProgram::Substitute(vsSource, "//VTK::LineWidthGLES30::Dec",
+     "uniform vec4 viewportDimensions;\n"
+     "uniform float lineWidth;");
+   vtkShaderProgram::Substitute(vsSource, "//VTK::LineWidthGLES30::Impl",
+     R"(
+-tubeBasis1VS = vec3(0.0);
+-tubeBasis2VS = vec3(0.0);
+-hasTubeBasisVS = 0;
++edgePoints1VS = vec4(0.0);
++edgePoints2VS = vec2(0.0);
++tubeSideOrEdgesVS = 0.0;
+ if (cellType == 3 && primitiveSize == 3) // VTK_LINE rendered as 2 triangle primitives
+ {
+   if (lineWidth > 1.0)
+@@ -1845,9 +1852,10 @@
+     {
+       tubeBasis2Tmp = -tubeBasis2Tmp;
+     }
+-    tubeBasis1VS = vec3(2.0 * pCoord.y * normal2D, 0.0);
+-    tubeBasis2VS = tubeBasis2Tmp;
+-    hasTubeBasisVS = 1;
++    // The same for all vertices of the line segment, except the side.
++    edgePoints1VS = vec4(tubeBasis2Tmp, 1.0);
++    edgePoints2VS = normal2D;
++    tubeSideOrEdgesVS = 2.0 * pCoord.y;
+   }
+ }
+ )");
+@@ -1859,13 +1867,12 @@
+ {
+   // Edges and wireframe.
+   vtkShaderProgram::Substitute(vsSource, "//VTK::EdgesGLES30::Dec",
+-    R"(flat out mat4 edgeEqn;
+-uniform highp int wireframe;
++    R"(uniform highp int wireframe;
+ uniform float edgeWidth;
+ uniform highp int edgeVisibility;)");
+   std::ostringstream vsImpl;
+   vsImpl
+-    << R"(// only compute edge equation for provoking vertex i.e p3 in a triangle made of p1, p2, p3
++    << R"(// only pass the triangle for the provoking vertex i.e p3 in a triangle made of p1, p2, p3
+   if ((((edgeVisibility == 1) || (wireframe == 1)) && (cellType == 5)) && (vertexId % 3 == 2))
+   {
+     int p0 = texelFetchBuffer(vertexIdBuffer, gl_VertexID - 2).x + pointIdOffset;
+@@ -1874,7 +1881,7 @@
+     vec4 p1MC = vec4(texelFetchBuffer(positions, p1).xyz, 1.0);
+     vec4 p0DC = MCDCMatrix * p0MC;
+     vec4 p1DC = MCDCMatrix * p1MC;
+-    vec2 pos[4];
++    vec2 pos[3];
+     pos[0] = p0DC.xy/p0DC.w;
+     pos[1] = p1DC.xy/p1DC.w;
+     pos[2] = gl_Position.xy/gl_Position.w;
+@@ -1882,19 +1889,48 @@
+     {
+       pos[i] = viewportDimensions.xy + viewportDimensions.zw * (pos[i]*vec2(0.5) + vec2(0.5));
+     }
++    edgePoints1VS = vec4(pos[0], pos[1]);
++    edgePoints2VS = pos[2];
++  }
++  if (usesEdgeValues == 1 && cellType == 5)
++  {
++    // the same for all vertices of the triangle
++    tubeSideOrEdgesVS = float(texelFetchBuffer(edgeValueBuffer, primitiveId + edgeValueBufferOffset).x);
++  })";
++  vtkShaderProgram::Substitute(vsSource, "//VTK::EdgesGLES30::Impl", vsImpl.str());
++
++  vtkShaderProgram::Substitute(fsSource, "//VTK::Edges::Dec",
++    R"(uniform vec3 edgeColor;
++uniform float edgeOpacity;
++uniform highp int wireframe;
++uniform highp int edgeVisibility;
++uniform float edgeWidth;
++)");
++
++  std::ostringstream fsImpl;
++  fsImpl << R"(
++  if (((edgeVisibility == 1) || (wireframe == 1)) && (cellType == 5)) // VTK_TRIANGLE
++  {
++    // compute the edge equations
++    vec2 pos[4];
++    pos[0] = edgePoints1VS.xy;
++    pos[1] = edgePoints1VS.zw;
++    pos[2] = edgePoints2VS;
+     pos[3] = pos[0];
+     float ccw = sign(cross(vec3(pos[1] - pos[0], 0.0), vec3(pos[2] - pos[0], 0.0)).z);
++    vec4 edgeEqn[3];
+     for (int i = 0; i < 3; i++)
+     {
+-      vec2 tmp = normalize(pos[i+1] - pos[i]);
++      // all zero without a triangle, i.e. when its corners are drawn as points
++      vec2 tmp = ccw == 0.0 ? vec2(0.0) : normalize(pos[i+1] - pos[i]);
+       tmp = ccw*vec2(-tmp.y, tmp.x);
+       float d = dot(pos[i], tmp);
+       edgeEqn[i] = vec4(tmp.x, tmp.y, 0.0, -d);
+     }
+-    if (usesEdgeValues == 1)
++    if (usesEdgeValues == 1 && ccw != 0.0)
+     {
+       float nudge = edgeWidth + 0.5;
+-      int edgeValue = int(texelFetchBuffer(edgeValueBuffer, primitiveId + edgeValueBufferOffset).x);
++      int edgeValue = int(tubeSideOrEdgesVS + 0.5);
+       // all but last triangle in a polygon's implicit triangulation
+       if (edgeValue < 4) edgeEqn[2].z = nudge;
+       // these are triangles which have edge flag array.
+@@ -1902,22 +1938,6 @@
+       // all but first triangle in a polygon's implicit triangulation
+       if ((edgeValue % 2) < 1) edgeEqn[0].z = nudge;
+     }
+-  })";
+-  vtkShaderProgram::Substitute(vsSource, "//VTK::EdgesGLES30::Impl", vsImpl.str());
+-
+-  vtkShaderProgram::Substitute(fsSource, "//VTK::Edges::Dec",
+-    R"(flat in mat4 edgeEqn;
+-uniform vec3 edgeColor;
+-uniform float edgeOpacity;
+-uniform highp int wireframe;
+-uniform highp int edgeVisibility;
+-uniform float edgeWidth;
+-)");
+-
+-  std::ostringstream fsImpl;
+-  fsImpl << R"(
+-  if (((edgeVisibility == 1) || (wireframe == 1)) && (cellType == 5)) // VTK_TRIANGLE
+-  {
+     // distance gets larger as you go inside the polygon
+     float edist[3];
+     edist[0] = dot(edgeEqn[0].xy, gl_FragCoord.xy) + edgeEqn[0].w;
+@@ -2429,19 +2449,28 @@
+     vtkShaderProgram::Substitute(vsSource, "//VTK::Clip::Dec",
+       "uniform highp int numClipPlanes;\n"
+       "uniform vec4 clipPlanes[6];\n"
+-      "out float clipDistancesVSOutput[6];");
++      "out vec4 clipDistances1VSOutput;\n"
++      "out vec2 clipDistances2VSOutput;");
+     vtkShaderProgram::Substitute(vsSource, "//VTK::Clip::Impl",
++      "float clipDistances[6] = float[6](0.0, 0.0, 0.0, 0.0, 0.0, 0.0);\n"
+       "for (int planeNum = 0; planeNum < numClipPlanes; planeNum++)\n"
+       "{\n"
+-      "  clipDistancesVSOutput[planeNum] = dot(clipPlanes[planeNum], vertexMC);\n"
+-      "}\n");
++      "  clipDistances[planeNum] = dot(clipPlanes[planeNum], vertexMC);\n"
++      "}\n"
++      "clipDistances1VSOutput = vec4(clipDistances[0], clipDistances[1], clipDistances[2], "
++      "clipDistances[3]);\n"
++      "clipDistances2VSOutput = vec2(clipDistances[4], clipDistances[5]);\n");
+     vtkShaderProgram::Substitute(fsSource, "//VTK::Clip::Dec",
+       "uniform highp int numClipPlanes;\n"
+-      "in float clipDistancesVSOutput[6];");
++      "in vec4 clipDistances1VSOutput;\n"
++      "in vec2 clipDistances2VSOutput;");
+     vtkShaderProgram::Substitute(fsSource, "//VTK::Clip::Impl",
++      "float clipDistances[6] = float[6](clipDistances1VSOutput.x, clipDistances1VSOutput.y, "
++      "clipDistances1VSOutput.z, clipDistances1VSOutput.w, clipDistances2VSOutput.x, "
++      "clipDistances2VSOutput.y);\n"
+       "for (int planeNum = 0; planeNum < numClipPlanes; planeNum++)\n"
+       "{\n"
+-      "  if (clipDistancesVSOutput[planeNum] < 0.0) discard;\n"
++      "  if (clipDistances[planeNum] < 0.0) discard;\n"
+       "}\n");
+   }
+ }
