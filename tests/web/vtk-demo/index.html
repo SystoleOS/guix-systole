@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>VTK in the browser</title>
+<style>
+  body { font-family: sans-serif; margin: 2rem; }
+  canvas { display: block; width: 800px; height: 600px; background: #ddd; }
+  #status { margin: 1rem 0; }
+  #status.error { color: #b00020; white-space: pre-wrap; }
+</style>
+<h1>VTK in the browser</h1>
+<p id="status" role="status">Starting…</p>
+<canvas id="view" width="800" height="600" tabindex="0"
+        aria-label="Hollow ball with one corner cut out"></canvas>
+<p>Drag to turn, wheel to zoom, Shift and drag to move.</p>
+<script type="module" src="main.js"></script>
+</html>
