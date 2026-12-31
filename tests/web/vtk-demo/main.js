@@ -166,11 +166,14 @@ async function run() {
     const { loadPyodide } = await import("./pyodide/pyodide.mjs");
     pyodide = await loadPyodide({ indexURL: "./pyodide/", stdout: log, stderr: log });
   });
-  await step("Load the VTK wheel", async () => {
-    const wheel = (await (await fetch("wheel.txt", { cache: "no-cache" })).text()).trim();
-    await pyodide.loadPackage(new URL(wheel, location.href).href, {
-      checkIntegrity: false, messageCallback: log, errorCallback: log });
-  });
+  // One by one: a wheel may need libraries of those before it.
+  const names = await (await fetch("wheel.txt", { cache: "no-cache" })).text();
+  for (const name of names.trim().split(/\s+/)) {
+    await step(`Load ${name.split("-", 2).join(" ")}`, async () => {
+      await pyodide.loadPackage(new URL(name, location.href).href, {
+        checkIntegrity: false, messageCallback: log, errorCallback: log });
+    });
+  }
   await step("Read the scene", async () => {
     pyodide.runPython(await (await fetch("scene.py", { cache: "no-cache" })).text());
   });
@@ -180,8 +183,8 @@ async function run() {
       const result = action();
       return name.startsWith("Draw") ? checkDrawing(before) : result;
     });
-    if (name === "Draw the ball" && drawn === 0) {
-      throw new Error("VTK drew the ball without an error, but the picture is empty");
+    if (name.startsWith("Draw the ball") && drawn === 0) {
+      throw new Error("VTK drew without an error, but the picture is empty");
     }
   }
 
@@ -192,7 +195,7 @@ async function run() {
   requestAnimationFrame(frame);
   const summary = pyodide.runPython("summary()");
   finish("ok", drawn === undefined
-    ? `All steps ran (${summary}). Do you see the ball and the text?`
+    ? `All steps ran (${summary}). Do you see the picture and the text?`
     : `Ready: ${summary}`);
 }
 

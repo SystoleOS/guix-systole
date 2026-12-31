@@ -239,7 +239,7 @@ const expected = {
   "gl-error": /^Failed in step “Draw the ball”: .*simulated error in linkProgram/,
   "no-link": /^Failed in step “Draw the ball”: .*do not fit within packing limits/,
   "empty": /^Failed in step “Draw the ball”: .*the picture is empty$/,
-  "hidden": /^All steps ran .*Do you see the ball/,
+  "hidden": /^All steps ran .*Do you see the picture/,
   "again": /^All steps ran \(2 attempts\)/,
   "simulated": /^Ready: \d+ triangles/,
   "many": /^Ready: \d+ drawings/,

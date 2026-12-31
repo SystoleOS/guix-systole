@@ -17,6 +17,7 @@ GUIX=${GUIX:-guix}
 # shellcheck disable=SC2016
 $GUIX shell -L "$REPO_ROOT/systole" --container \
     --expose="$REPO_ROOT/tests/web/vtk=/src" \
+    --expose="$REPO_ROOT/tests/web/load-wheels.mjs=/load-wheels.mjs" \
     --expose="$REPO_ROOT/tests/web/vtk-demo=/demo" \
     vtk-web:wheel pyodide-prebuilt node bash-minimal coreutils \
     -- bash -euc '
@@ -31,7 +32,7 @@ cp -r /tmp/page /tmp/again
 cp /src/draw-again.py /tmp/again/scene.py
 
 # The checks are independent, so run them at the same time.
-node /src/load-vtk.mjs "$GUIX_ENVIRONMENT/lib/pyodide" "$wheel" /src/use-vtk.py &
+node /load-wheels.mjs "$GUIX_ENVIRONMENT/lib/pyodide" /src/use-vtk.py "$wheel" &
 pids=$!
 for case in no-webgl no-context gl-error no-link empty hidden simulated; do
     node /src/check-page.mjs /tmp/page $case &
