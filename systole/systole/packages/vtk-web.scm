@@ -77,6 +77,14 @@
     "0019-BUG-Do-not-initialize-a-global-of-the-volume-shader-.patch"
     "0020-BUG-Write-all-faces-of-a-mesh-that-has-material-name.patch"))
 
+;; Our own, for browsers with protection against fingerprinting.
+(define %own-vtk-patches
+  (list
+   (local-file
+    "patches/vtk-web/0001-BUG-Pass-fewer-values-to-the-fragment-shader-of-poly.patch")
+   (local-file
+    "patches/vtk-web/0002-BUG-Start-anew-after-a-shader-program-did-not-link.patch")))
+
 (define %vtk-version "9.6.2")
 
 ;; Slicer's branch slicer-v9.6.2-2026-05-15-f49a1dbaf.
@@ -91,9 +99,10 @@
       (sha256
        (base32 "127jd7nmyaqs1m53q7jzgb6ywsq8qhixswr0ar2gfmb6ayxmsrxb"))
       (patches
-       (map (lambda (name)
-              (file-append slicerweb-source "/patches/VTK/" name))
-            %vtk-patch-names)))))
+       (append (map (lambda (name)
+                      (file-append slicerweb-source "/patches/VTK/" name))
+                    %vtk-patch-names)
+               %own-vtk-patches)))))
 
 ;; CMake files for Pyodide, and the script that packs a wheel.
 (define web-assets
