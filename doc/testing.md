@@ -104,6 +104,9 @@ nothing is drawn.
 `test-itk.sh` compiles a Python extension against `itk-web` that reads an
 artificial image and filters it, runs it in Pyodide, and compares its numbers
 with those of the same code and the `insight-toolkit` of Guix.
+`test-slicer-deps.sh` compiles a Python extension that uses the smaller
+libraries of Slicer (teem, LibArchive, JsonCpp, RapidJSON, SlicerExecutionModel
+and vtkAddon), and runs it in Pyodide with and without the faster loader.
 Not part of `all` and not run in CI, which builds nothing.
 
 What VTK draws takes a browser with WebGL 2.

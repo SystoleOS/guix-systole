@@ -111,6 +111,15 @@ LINT_PACKAGES=(
     "vtk-web-compile-tools"
     "vtk-web"
     "itk-web"
+    "zlib-web"
+    "teem-web"
+    "libarchive-web"
+    "jsoncpp-web"
+    "slicerexecutionmodel-web-compile-tools"
+    "slicerexecutionmodel-web"
+    "vtkaddon-web"
+    "pyodide-for-slicer-prebuilt"
+    "pyodide-numpy-prebuilt"
 )
 
 LINT_ALLOWLIST="$REPO_ROOT/tests/lint-allowlist.regex"
@@ -216,6 +225,8 @@ DERIVATION_TARGETS=(
     "openbridge-webcomponents-vue-2.1"
     "vtk-web"
     "itk-web"
+    "slicerexecutionmodel-web"
+    "vtkaddon-web"
 )
 
 # Print a report (Markdown) of every network-checker diagnostic located in

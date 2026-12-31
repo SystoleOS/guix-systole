@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<executable>
+  <category>Testing</category>
+  <title>Scale</title>
+  <description>Multiply numbers.</description>
+  <version>1.0</version>
+  <parameters>
+    <label>Parameters</label>
+    <description>What to multiply</description>
+    <double>
+      <name>factor</name>
+      <longflag>--factor</longflag>
+      <description>The factor</description>
+      <label>Factor</label>
+      <default>2.0</default>
+    </double>
+    <double-vector>
+      <name>values</name>
+      <longflag>--values</longflag>
+      <description>The numbers</description>
+      <label>Values</label>
+      <default>1,2,3</default>
+    </double-vector>
+  </parameters>
+</executable>

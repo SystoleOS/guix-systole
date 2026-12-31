@@ -31,7 +31,10 @@ Facts that shaped the decision:
 3. What is not built from source says so.  Pyodide is taken from its official
    release, and is called `pyodide-prebuilt`.  JavaScript libraries are the
    archives of the npm registry, and their descriptions say it.  All have
-   fixed hashes.
+   fixed hashes.  `pyodide-prebuilt` stays as it was released.  Slicer's many
+   libraries need changes to its loader, those of SlicerWeb, and these are in
+   a package of their own, `pyodide-for-slicer-prebuilt`.  NumPy is a package
+   too, so that a page needs no other server while it runs.
 4. The release files of SlicerWeb are not packaged.  VTK, ITK and Slicer for
    the web are built from source, at the revisions that SlicerWeb pins.
 5. OpenBridge is packaged in both versions, `-2.0` (Apache 2.0) and `-2.1`
