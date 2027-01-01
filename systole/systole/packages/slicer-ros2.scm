@@ -48,10 +48,10 @@
 ;;; SlicerROS2 loadable module (jazzy).
 ;;;
 
-(define-public slicer-ros2-module-jazzy
+(define-public slicer-ros2-jazzy-5.12
   (let ((commit "e7bf7febb484aed329fc9ddacb59a3feca86f44d"))
     (package
-      (name "slicer-ros2-module-jazzy")
+      (name "slicer-ros2-jazzy-5.12")
       (version (git-version "0.0.0" "0" commit))
       (source
        (origin
@@ -203,7 +203,7 @@
               qttools
               ;; Python 3 for the build-time code generator
               python)))
-      ;; Propagate slicer-5.12 so `guix install slicer-ros2-module-jazzy'
+      ;; Propagate slicer-5.12 so `guix install slicer-ros2-jazzy-5.12'
       ;; brings a usable Slicer alongside it; also propagate ros-jazzy
       ;; components whose .so files are dlopen'd by the module at
       ;; runtime for message (de)serialization.
@@ -228,3 +228,7 @@ Jazzy distribution provided by the @code{systole} channel.
 Set @env{RMW_IMPLEMENTATION=rmw_cyclonedds_cpp} in the profile that
 installs this package to match the bundled RMW.")
       (license license:expat))))
+
+;; Deprecated names; see doc/adr/0002-package-names.md.
+(define-public slicer-ros2-module-jazzy
+  (deprecated-package "slicer-ros2-module-jazzy" slicer-ros2-jazzy-5.12))

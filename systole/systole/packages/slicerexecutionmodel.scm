@@ -20,7 +20,7 @@
 ;;; SlicerIGT, the 3D Slicer extension for image-guided therapy, built
 ;;; as one extension against the installed slicer-5.12 (see
 ;;; (systole packages slicer-project)).  The slicer-igt-<module> packages of
-;;; the earlier per-module packaging are deprecated aliases of slicer-igt.
+;;; the earlier per-module packaging are deprecated aliases of slicer-igt-5.12.
 ;;;
 ;;; Code:
 
@@ -81,7 +81,7 @@
         ;; are actually installed.
         "-DTCLAP_INSTALL_NO_DEVELOPMENT:BOOL=OFF"
         (string-append "-DITK_DIR="
-                       #$(this-package-input "itk-slicer")
+                       #$(required-package-input "itk-for-slicer-5.12")
                        "/lib/cmake/ITK-5.4"))
      #:phases
      #~(modify-phases %standard-phases
@@ -104,7 +104,7 @@
                               bin))))
                 (list (string-append #$output "/bin/GenerateCLP")
                       (string-append #$output "/bin/GenerateCLPLauncher")))))))))
-   (inputs (list itk-slicer
+   (inputs (list itk-for-slicer-5.12
                  expat       ; ITKExpat / ITKIOXML dependency
                  hdf5-1.10)) ; ITKHDF5 pulled in transitively via ITKConfig
    (native-inputs (list pkg-config patchelf))
@@ -149,7 +149,7 @@ Line Interface) modules.  It bundles @code{tclap} and
           "0004-COMP-Set-the-SEMMacroBuildCLI-defaults-in-the-instal.patch")))))
     (arguments
      ;; ARGUMENTS is the inherited value, evaluated for this package, so that
-     ;; its (this-package-input "itk-slicer") is the ITK of this package;
+     ;; its (required-package-input "itk-for-slicer-5.12") is the ITK of this package;
      ;; (package-arguments %slicerexecutionmodel) would capture the ITK of
      ;; %slicerexecutionmodel.
      (substitute-keyword-arguments arguments
@@ -167,7 +167,7 @@ Line Interface) modules.  It bundles @code{tclap} and
                          "-DSlicerExecutionModel_DEFAULT_CLI_INSTALL_"
                          "ARCHIVE_DESTINATION:STRING=lib/Slicer-5.12/cli-modules"))))))
     (inputs (modify-inputs (package-inputs %slicerexecutionmodel)
-              (replace "itk-slicer" itk-slicer-5.4.6)))))
+              (replace "itk-for-slicer-5.12" itk-for-slicer-5.12)))))
 
 ;; The package of the retired Slicer 5.8 and 5.10 stacks.
 (define-public slicerexecutionmodel

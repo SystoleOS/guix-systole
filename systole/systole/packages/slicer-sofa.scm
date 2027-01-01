@@ -42,11 +42,11 @@
   #:use-module (systole packages slicer-project)
   #:use-module (systole packages sofa))
 
-(define-public slicer-sofa
+(define-public slicer-sofa-5.12
   (let ((commit "7f086b160704a62298f731f11a3ebcce8a023f19")
         (revision "0"))
     (make-slicer-extension
-     #:name "slicer-sofa"
+     #:name "slicer-sofa-5.12"
      #:version (git-version "26.06.00" revision commit)
      #:source
      (origin
@@ -66,7 +66,11 @@
      #:slicer-version "5.12"
      ;; SOFA is the sofa-framework package, not built by the extension.
      #:configure-flags #~(list "-DSlicerSOFA_SUPERBUILD=OFF")
-     #:propagated-inputs (list sofa-framework)
+     ;; Its modules do not load without Sequences, and take their sample data
+     ;; from SampleData.
+     #:propagated-inputs (list sofa-framework
+                               slicer-sampledata-5.12
+                               slicer-sequences-5.12)
      #:synopsis "3D Slicer extension for SOFA biomechanical simulation"
      #:description
      "SlicerSOFA integrates the SOFA Framework (Simulation Open Framework
@@ -78,3 +82,7 @@ This package builds four scripted modules from the preview branch:
 @code{SparseGridSimulation}, and @code{SOFASceneLoader}."
      #:home-page "https://github.com/Slicer/SlicerSOFA"
      #:license license:expat)))
+
+;; Deprecated names; see doc/adr/0002-package-names.md.
+(define-public slicer-sofa
+  (deprecated-package "slicer-sofa" slicer-sofa-5.12))

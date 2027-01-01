@@ -118,7 +118,7 @@ that ITK filters in the browser and VTK shows as a surface.
 
 ### Build tests (`build`, manual)
 
-Actually compiles `vtk-slicer`, `itk-slicer`, and `ctk` (2h timeout
+Actually compiles `vtk-for-slicer-5.12`, `itk-for-slicer-5.12`, and `ctk` (2h timeout
 each). Not part of `all` and not run in CI. For broader coverage,
 `manifest.scm` enumerates every public package:
 

@@ -35,6 +35,7 @@
   #:use-module (guix git-download)
   #:use-module (guix packages)
   #:use-module (gnu packages version-control)
+  #:use-module (systole packages)
   #:use-module (systole packages itk)
   #:use-module (systole packages slicer-5-12)
   #:use-module (systole packages slicer-extensions)
@@ -100,7 +101,7 @@
                   (string-append "-DPython3_EXECUTABLE="
                                  #$(this-package-input "python") "/bin/python3")
                   (string-append "-DvtkAddon_CMAKE_DIR="
-                                 #$(this-package-input "vtkaddon-for-slicer-5.12")
+                                 #$(required-package-input "vtkaddon-for-slicer-5.12")
                                  "/lib/cmake")
                   ;; The libraries and their Python modules in the
                   ;; extension's module directories, as SlicerVMTK's
@@ -169,15 +170,15 @@ set(VMTK_LIBRARY_DIRS \"${_vmtk_prefix}/~a\")
 include(\"${CMAKE_CURRENT_LIST_DIR}/VMTK-Targets.cmake\")
 unset(_vmtk_prefix)
 "
-                            (car (find-files #$(this-package-input "itk-slicer")
+                            (car (find-files #$(required-package-input "itk-for-slicer-5.12")
                                              "^ITKConfig\\.cmake$"))
-                            (car (find-files #$(this-package-input "vtk-slicer-9.6")
+                            (car (find-files #$(required-package-input "vtk-for-slicer-5.12")
                                              "^vtk-config\\.cmake$"))
                             #$%slicer-5.12-qt-loadable-modules))))))))
       ;; VTK's CMake package finds the dependencies of all its modules
       ;; (Qt, HDF5, Python...): VMTK needs VTK's inputs to find VTK.
-      (inputs (modify-inputs (package-inputs vtk-slicer-9.6)
-                (prepend vtk-slicer-9.6 itk-slicer-5.4.6
+      (inputs (modify-inputs (package-inputs vtk-for-slicer-5.12)
+                (prepend vtk-for-slicer-5.12 itk-for-slicer-5.12
                          vtkaddon-for-slicer-5.12)))
       (home-page "http://www.vmtk.org")
       (synopsis "Vascular Modeling Toolkit, for 3D Slicer 5.12")
@@ -205,7 +206,12 @@ Slicer, as the SlicerVMTK extension uses it.  It does not include TetGen.")
              (commit commit)))
        (file-name (git-file-name "slicer-vmtk" commit))
        (sha256
-        (base32 "1m1nqnca6bawyixfgklp2vxidj28dwdaffv08lmwny6z1ppslb4p")))
+        (base32 "1m1nqnca6bawyixfgklp2vxidj28dwdaffv08lmwny6z1ppslb4p"))
+       ;; Two modules install SegmentEditorExtraEffects when opened, which this
+       ;; Slicer cannot do; it is an input instead.
+       (patches
+        (search-patches
+         "0001-BUG-Open-the-artery-modules-without-the-extensions-m.patch")))
      #:slicer slicer-5.12
      #:slicer-version "5.12"
      #:configure-flags
@@ -213,10 +219,15 @@ Slicer, as the SlicerVMTK extension uses it.  It does not include TetGen.")
              "-DSlicerVMTK_USE_TetGen=OFF"
              "-DSlicerVMTK_USE_ExtraMarkups=ON")
      #:native-inputs (list git-minimal)
+     ;; Used at run time without being linked to: VolumeRendering at startup,
+     ;; Segment Editor and its extra effects by the artery modules.
      #:propagated-inputs (list vmtk-for-slicer-5.12
                                slicer-extramarkups-5.12
                                slicer-markups-5.12
-                               slicer-segmentations-5.12)
+                               slicer-segmentations-5.12
+                               slicer-segmenteditor-5.12
+                               slicer-segmenteditorextraeffects-5.12
+                               slicer-volumerendering-5.12)
      #:synopsis "Vascular Modeling Toolkit extension for 3D Slicer"
      #:description
      "SlicerVMTK is a 3D Slicer extension for vessel tree segmentation,

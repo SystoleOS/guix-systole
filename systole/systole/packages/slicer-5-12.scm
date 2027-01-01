@@ -260,7 +260,7 @@
            qttools-5
 
            ;; VTK 9.6
-           vtk-slicer-9.6
+           vtk-for-slicer-5.12
            double-conversion
            freetype
            gl2ps
@@ -270,7 +270,7 @@
            libtheora
            libxml++
            lz4
-           ;; The MPI vtk-slicer-9.6 links (and that slicer-5.12 propagates).
+           ;; The MPI vtk-for-slicer-5.12 links (and that slicer-5.12 propagates).
            openmpi
            netcdf
            proj
@@ -278,9 +278,9 @@
            ;; Other Slicer modules
            ctk-for-slicer-5.12
            ctkapplauncherlib-for-slicer
-           itk-slicer-5.4.6
-           libarchive-slicer
-           teem-slicer
+           itk-for-slicer-5.12
+           libarchive-for-slicer
+           teem-for-slicer
            vtkaddon-for-slicer-5.12
            slicerexecutionmodel-for-slicer-5.12))
     (native-inputs (list pkg-config))
@@ -352,9 +352,10 @@ visualization and medical image computing.")
     ;; Slicer load through SlicerConfig.cmake, find again the libraries VTK
     ;; and ITK were built with (VTK-vtk-module-find-packages.cmake): they must
     ;; be in the environment of every such project.
-    (propagated-inputs (list vtk-slicer-9.6 ctk-for-slicer-5.12 vtkaddon-for-slicer-5.12
+    (propagated-inputs (list vtk-for-slicer-5.12 ctk-for-slicer-5.12
+                             vtkaddon-for-slicer-5.12
                              hdf5-1.10 libtheora libogg
-                             netcdf-slicer proj jsoncpp libharu gl2ps eigen
+                             netcdf-for-slicer proj jsoncpp libharu gl2ps eigen
                              openmpi double-conversion lz4 libxml2
                              expat freetype libjpeg-turbo libpng libtiff
                              sqlite tbb libx11 zlib

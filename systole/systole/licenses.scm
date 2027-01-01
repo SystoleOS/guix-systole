@@ -20,6 +20,7 @@
             cisst-license
             slicer-license
             plus-license
+            jensen-noncommercial
             openhaptics-eula
             3ds-touch-driver-eula))
 
@@ -55,6 +56,17 @@
   (license "Plus Contribution and Software License Agreement 1.0"
            "https://github.com/PlusToolkit/PlusLib/blob/0c75fc06b030540ff304cefe584e58cc4c0e5c2d/License.txt"
            "BSD-like licence of the Plus toolkit, with terms of its own."))
+
+;; The terms of one file of PlusLib, vtkPlusUsScanConvertCurvilinear.cxx: it
+;; derives from fast_int_uint32.c by Joergen Arendt Jensen, who allowed its
+;; inclusion and distribution "on non-commercial terms" only (the permission is
+;; quoted at the top of the file).  tests/packages/check-nonfree.scm recognizes
+;; the "Nonfree" at the start of the name: a package with this licence, and
+;; every package that depends on one, must be non-substitutable.
+(define jensen-noncommercial
+  (license "Nonfree: ultrasound scan conversion by J. A. Jensen, non-commercial terms"
+           "https://github.com/PlusToolkit/PlusLib/blob/0c75fc06b030540ff304cefe584e58cc4c0e5c2d/src/PlusImageProcessing/vtkPlusUsScanConvertCurvilinear.cxx"
+           "May be included and distributed on non-commercial terms only."))
 
 ;; 3D Systems proprietary EULA that ships with OpenHaptics 3.4 Developer
 ;; Edition and the Touch device driver.  The SDK and driver are freely

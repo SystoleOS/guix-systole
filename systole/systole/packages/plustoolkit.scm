@@ -40,7 +40,7 @@
   #:use-module (gnu packages tbb)
   #:use-module (gnu packages xml)
   #:use-module (gnu packages xiph)
-  #:use-module ((systole licenses) #:select (plus-license))
+  #:use-module ((systole licenses) #:select (plus-license jensen-noncommercial))
   #:use-module (systole packages itk)
   #:use-module (systole packages igsio)
   #:use-module (systole packages maths)
@@ -56,6 +56,44 @@
 ;; Base version matches the PlusLib 2.9 series this data set accompanies.
 (define %pluslibdata-version (git-version "2.9.0" "0" %pluslibdata-commit))
 
+;; Recordings removed from the source: only those that are clearly of a
+;; phantom, a water tank or a calibration, or simulated or synthetic, are kept.
+;; Regular expressions on file names under TestImages/; the reference results
+;; made from a removed recording go with it.
+(define %pluslibdata-removed-images
+  '(;; People, or what looks like living tissue.
+    "^BoneUltrasound_L14\\."
+    "^NrrdSample"
+    "^SpineUltrasound-Lumbar-C5\\."
+    "TransverseProcessEnhancerTest"
+    "^UltrasonixFrame5Baseline\\."
+    "^UltrasonixVolume\\."
+    ;; Nothing states what was recorded.
+    "^BkCurvilinear"
+    "^ColorNrrdSample"
+    "^FacetInPlaneInsertion\\."
+    "^ImportanceMask"
+    "^Prostate10_"
+    "^ShortTrackedUltrasoundCapture\\."
+    "^Ultrasonix(Curvil|L)inear"
+    "^ie33_biplane_"
+    "^vtkVolumeReconstructorTestIM"
+    ;; Phantoms, but recorded from the screen of the scanner with its text.
+    "^SegmentationTest_"
+    "^USTC_FrameGrabber_"
+    "^UsTemplateCalibration_FrameGrabber\\."))
+
+;; Configuration files that need one of these recordings.
+(define %pluslibdata-removed-configs
+  '("^BoneUltrasound_L14_config\\.xml$"
+    "^PlusDeviceSet_DataCollectionOnly_SavedDatasetRf\\.xml$"
+    "^PlusDeviceSet_Server_SavedBiPlane\\.xml$"
+    "^PlusDeviceSet_Server_Sim_LiveUltrasoundDemo\\.xml$"
+    "^PlusDeviceSet_Server_TrackedFrame\\.xml$"
+    "^PlusDeviceSet_VolumeReconstructionOnly_ImportanceMask"
+    "^PlusDeviceSet_(Server_)?VirtualTextRecognizer(Test)?\\.xml$"
+    "^SpineUltrasound-Lumbar-C5_config\\.xml$"))
+
 (define-public pluslibdata
   (package
    (name "pluslibdata")
@@ -68,7 +106,20 @@
            (commit %pluslibdata-commit)))
      (file-name (git-file-name name version))
      (sha256
-      (base32 "0j0ffnqpgm9455qfn8425fa0d5dbyw29kni2zgfh3lx4d0vpjm0w"))))
+      (base32 "0j0ffnqpgm9455qfn8425fa0d5dbyw29kni2zgfh3lx4d0vpjm0w"))
+     (modules '((guix build utils)))
+     (snippet
+      #~(let ((remove
+               (lambda (directory patterns)
+                 (for-each
+                  (lambda (pattern)
+                    (let ((files (find-files directory pattern)))
+                      (when (null? files)
+                        (error "no file matches" directory pattern))
+                      (for-each delete-file files)))
+                  patterns))))
+          (remove "TestImages" '#$%pluslibdata-removed-images)
+          (remove "ConfigFiles" '#$%pluslibdata-removed-configs)))))
    (build-system copy-build-system)
    (arguments
     ;; Install the checkout so ConfigFiles/, TestImages/, and CADModels/
@@ -88,11 +139,14 @@ The data is organized as follows under @file{share/PlusLib-2.9/}:
 Device configuration XML files and scene files for a wide range of supported
 ultrasound imagers and tracking systems.
 @item TestImages/
-Medical ultrasound image sequences (@file{.mha} format) used as reference
-data by the PlusLib test suite.
+Ultrasound image sequences (@file{.mha} format) of phantoms, water tanks and
+calibrations, and simulated ones.
 @item CADModels/
 3-D model files for visualization of phantoms and calibration tools.
-@end table")
+@end table
+
+Recordings that may show a person, or whose origin is not stated, are removed
+from the source, with the configuration files that need them.")
    (license license:bsd-3)))
 
 ;;;
@@ -122,10 +176,34 @@ data by the PlusLib test suite.
      (file-name (git-file-name name version))
      (sha256
       (base32 "0y55dmdkbl9m8cs3jnr1wr4d347wxcz43b5w0jnxn2p82jzpdds9"))
-     (patches %pluslib-patches)))
+     (patches %pluslib-patches)
+     (modules '((guix build utils)))
+     (snippet
+      #~(begin
+          ;; Files of device vendors, most without a licence that allows
+          ;; passing them on.  They serve drivers this package leaves out.
+          (for-each delete-file-recursively
+                    '("Tools"           ;SDKs of Ascension, NVIDIA, ...
+                      "src/PlusDataCollection/Telemed/x64"
+                      "src/PlusDataCollection/Telemed/x86"
+                      "src/SEIDrv/x64"  ;USDigital.dll, USDSEI.dll
+                      "src/SEIDrv/x86"
+                      "src/Utilities/MicronTrackerInterface")) ;Claron
+          ;; Pictures made from recordings that pluslibdata leaves out.
+          (for-each
+           (lambda (directory)
+             (for-each delete-file
+                       (find-files directory "^SpineUs.*\\.png$"))
+             (for-each delete-file
+                       (find-files directory "^Application(DrawClipRegion|\
+DrawScanLines|EditSequenceFile).*\\.png$")))
+           '("docs/images" "src/Documentation/UserManual"))))))
    (build-system cmake-build-system)
    (arguments
     (list #:tests? #f
+          ;; libvtkPlusImageProcessing holds code allowed on non-commercial
+          ;; terms only; see `jensen-noncommercial' in (systole licenses).
+          #:substitutable? #f
           #:configure-flags
           #~(list
              "-DBUILD_TESTING:BOOL=OFF"
@@ -139,13 +217,13 @@ data by the PlusLib test suite.
              ;; leave the Python C API to the embedding program (Slicer).
              ;; The tools embed no Python, so link them to libpython.
              ;; ITK's I/O factory registration in the calibration tools also
-             ;; names the Scanco reader of itk-slicer, which their link line
+             ;; names the Scanco reader of itk-for-slicer-5.12, which their link line
              ;; lacks.
              (string-append "-DCMAKE_EXE_LINKER_FLAGS="
                             #$python "/lib/libpython"
                             #$(version-major+minor (package-version python))
                             ".so "
-                            #$(this-package-input "itk-slicer")
+                            #$(required-package-input "itk-for-slicer-5.12")
                             "/lib/libitkIOScanco-5.4.so")
              ;; Enable Qt widget library (required by fCal and PlusServerLauncher
              ;; in PlusApp, which include QPlusConfigFileSaverDialog.h etc.)
@@ -170,16 +248,16 @@ data by the PlusLib test suite.
                             #$(this-package-input "zlib") "/include")
              ;; Dependency cmake config paths
              (string-append "-DVTK_DIR="
-                            #$(this-package-input "vtk-slicer-9.6")
+                            #$(required-package-input "vtk-for-slicer-5.12")
                             "/lib/cmake/vtk-9.6")
              (string-append "-DITK_DIR="
-                            #$(this-package-input "itk-slicer")
+                            #$(required-package-input "itk-for-slicer-5.12")
                             "/lib/cmake/ITK-5.4")
              (string-append "-DIGSIO_DIR="
                             #$(this-package-input "igsio")
                             "/lib/cmake/IGSIO")
              (string-append "-DvtkAddon_DIR="
-                            #$(this-package-input "vtkaddon-for-slicer-5.12")
+                            #$(required-package-input "vtkaddon-for-slicer-5.12")
                             "/lib/cmake")
              (string-append "-DOpenIGTLink_DIR="
                             #$(this-package-input "openigtlink")
@@ -198,8 +276,8 @@ data by the PlusLib test suite.
                             #$(this-package-input "pluslibdata")
                             "/share/PlusLib-2.9"))))
    (inputs
-    (list vtk-slicer-9.6
-          itk-slicer-5.4.6
+    (list vtk-for-slicer-5.12
+          itk-for-slicer-5.12
           vtkaddon-for-slicer-5.12
           igsio
           openigtlink
@@ -222,7 +300,7 @@ data by the PlusLib test suite.
           libtheora
           libxml2
           lz4
-          netcdf-slicer
+          netcdf-for-slicer
           openmpi
           proj
           qtbase-5
@@ -236,7 +314,7 @@ data by the PlusLib test suite.
     ;; (DeviceSetConfigurationDirectory, ImageDirectory, ModelDirectory) remains
     ;; valid as long as pluslib is in the profile — GC will not collect pluslibdata
     ;; independently.
-    (list igsio itk-slicer-5.4.6 openigtlink openigtlinkio pluslibdata vtk-slicer-9.6))
+    (list igsio itk-for-slicer-5.12 openigtlink openigtlinkio pluslibdata vtk-for-slicer-5.12))
    (home-page "https://plustoolkit.github.io/")
    (synopsis "Platform for Ultrasound-guided Intervention Software — core library")
    (description
@@ -253,9 +331,14 @@ including virtual sources (saved data replay, synthetic ultrasound simulator).
 
 This build enables OpenIGTLink support and disables all device drivers that
 require proprietary vendor SDKs.  The virtual and network data sources
-(SavedDataSource, UltraSoundSimulator, OpenIGTLinkTracker) are always included.")
+(SavedDataSource, UltraSoundSimulator, OpenIGTLinkTracker) are always included.
+
+This package is non-free: its scan conversion for curved probes derives from
+code that may be used on non-commercial terms only.  It is therefore built on
+your machine, never downloaded prebuilt.")
    (license (list plus-license
-                  license:bsd-3))))     ;src/Utilities/Ransac
+                  license:bsd-3         ;src/Utilities/Ransac
+                  jensen-noncommercial)))) ;vtkPlusUsScanConvertCurvilinear.cxx
 
 ;;;
 ;;; PlusApp — Platform for Ultrasound-guided Intervention Software applications
@@ -286,6 +369,7 @@ require proprietary vendor SDKs.  The virtual and network data sources
    (build-system cmake-build-system)
    (arguments
     (list #:tests? #f
+          #:substitutable? #f           ;links pluslib, which is non-free
           #:configure-flags
           #~(list
              "-DBUILD_TESTING:BOOL=OFF"
@@ -301,13 +385,13 @@ require proprietary vendor SDKs.  The virtual and network data sources
              ;; which is a build-time variable and is not defined in the install tree.
              ;; Provide the path explicitly so find_package(ITK) succeeds.
              (string-append "-DITK_DIR="
-                            #$(this-package-input "itk-slicer")
+                            #$(required-package-input "itk-for-slicer-5.12")
                             "/lib/cmake/ITK-5.4")
              ;; Our patch calls find_package(vtkAddon) to add vtkAddon include
              ;; dirs (needed transitively via igsioVideoFrame.h). vtkAddon uses
              ;; a flat cmake directory, so we must provide the path explicitly.
              (string-append "-DvtkAddon_DIR="
-                            #$(this-package-input "vtkaddon-for-slicer-5.12")
+                            #$(required-package-input "vtkaddon-for-slicer-5.12")
                             "/lib/cmake")
              ;; PlusLibConfig.cmake calls find_package(VTK) which in turn
              ;; calls find_package(Python3); provide explicit paths.
@@ -336,7 +420,7 @@ require proprietary vendor SDKs.  The virtual and network data sources
    (inputs
     (list pluslib
           pluslibdata
-          itk-slicer-5.4.6
+          itk-for-slicer-5.12
           vtkaddon-for-slicer-5.12
           python
           ;; Qt5 components used by fCal and PlusServerLauncher
@@ -358,7 +442,7 @@ require proprietary vendor SDKs.  The virtual and network data sources
           libtheora
           libxml2
           lz4
-          netcdf-slicer
+          netcdf-for-slicer
           openmpi
           proj
           tbb
@@ -382,5 +466,11 @@ command-line utilities for post-processing.
 @end itemize
 
 This build enables OpenIGTLink support and the fCal calibration GUI.
-All device drivers that require proprietary vendor SDKs are disabled.")
-   (license license:bsd-3)))
+All device drivers that require proprietary vendor SDKs are disabled.
+
+It depends on @code{pluslib}, which is non-free, so it is built on your
+machine, never downloaded prebuilt.")
+   ;; The repository holds no licence file.  Its source files say "See
+   ;; License.txt for details", and CPackConfig.cmake takes that file from
+   ;; PlusLib.
+   (license plus-license)))

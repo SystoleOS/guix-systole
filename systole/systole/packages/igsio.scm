@@ -90,13 +90,13 @@
                   "-DIGSIO_USE_SYSTEM_ZLIB:BOOL=ON"
                   "-DIGSIO_USE_3DSlicer:BOOL=OFF"
                   (string-append "-DVTK_DIR="
-                                 #$(this-package-input "vtk-slicer-9.6")
+                                 #$(required-package-input "vtk-for-slicer-5.12")
                                  "/lib/cmake/vtk-9.6")
                   (string-append "-DITK_DIR="
-                                 #$(this-package-input "itk-slicer")
+                                 #$(required-package-input "itk-for-slicer-5.12")
                                  "/lib/cmake/ITK-5.4")
                   (string-append "-DvtkAddon_DIR="
-                                 #$(this-package-input "vtkaddon-for-slicer-5.12")
+                                 #$(required-package-input "vtkaddon-for-slicer-5.12")
                                  "/lib/cmake")
                   (string-append "-DQt5_DIR="
                                  #$(this-package-input "qtbase")
@@ -114,13 +114,13 @@
                   (string-append "-DGLEW_LIBRARY="
                                  #$(this-package-input "glew") "/lib/libGLEW.so"))))
    (inputs (list
-            vtk-slicer-9.6
-            itk-slicer-5.4.6
+            vtk-for-slicer-5.12
+            itk-for-slicer-5.12
             vtkaddon-for-slicer-5.12
             zlib
             ;; VTK external deps — VTK's cmake config (and ITK's UseITK.cmake, which
             ;; calls find_package(VTK) internally) requires all packages that
-            ;; vtk-slicer-9.6
+            ;; vtk-for-slicer-5.12
             ;; was built with to be findable at configure time.
             double-conversion
             eigen
@@ -136,7 +136,7 @@
             libogg
             libxml2
             lz4
-            netcdf-slicer
+            netcdf-for-slicer
             openmpi
             proj
             qtbase-5
@@ -144,7 +144,7 @@
             python))
 
    ;; IGSIOCommon's public headers include VTK and vtkAddon headers.
-   (propagated-inputs (list vtk-slicer-9.6 vtkaddon-for-slicer-5.12))
+   (propagated-inputs (list vtk-for-slicer-5.12 vtkaddon-for-slicer-5.12))
 
    (home-page "https://github.com/IGSIO/IGSIO")
    (synopsis "Image Guided Surgery InterOperability library")
@@ -161,11 +161,11 @@ SlicerIGSIO 3D Slicer extensions.")
 ;;; SlicerIGSIO — the 3D Slicer extension bridging IGSIO to Slicer
 ;;;
 
-(define-public slicer-igsio
+(define-public slicer-igsio-5.12
   (let ((commit "1a89776c9f1c8bbbad62000561aa892afe1e7077")
         (revision "0"))
     (make-slicer-extension
-     #:name "slicer-igsio"
+     #:name "slicer-igsio-5.12"
      #:version (git-version "0.0.0" revision commit)
      #:source
      (origin
@@ -205,4 +205,8 @@ without the VP9 codec and GPU support."
      #:license license:bsd-3)))
 
 (define-public slicer-igsio-common
-  (deprecated-package "slicer-igsio-common" slicer-igsio))
+  (deprecated-package "slicer-igsio-common" slicer-igsio-5.12))
+
+;; Deprecated names; see doc/adr/0002-package-names.md.
+(define-public slicer-igsio
+  (deprecated-package "slicer-igsio" slicer-igsio-5.12))

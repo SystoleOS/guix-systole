@@ -21,11 +21,15 @@
 
 ;; As of 26th of May 2025, Netcdf in the GNU Savannah project uses HDF5 version 
 ;; 1.14
-(define-public netcdf-slicer
+(define-public netcdf-for-slicer
   (package
     (inherit netcdf)
-    (name "netcdf-slicer")
+    (name "netcdf-for-slicer")
     (inputs (modify-inputs (package-inputs netcdf)
             (replace "hdf5" hdf5-1.10)))
     ;; Inherited URL is a permanent redirect to this one.
     (home-page "https://www.unidata.ucar.edu/software/netcdf")))
+
+;; Deprecated names; see doc/adr/0002-package-names.md.
+(define-public netcdf-slicer
+  (deprecated-package "netcdf-slicer" netcdf-for-slicer))

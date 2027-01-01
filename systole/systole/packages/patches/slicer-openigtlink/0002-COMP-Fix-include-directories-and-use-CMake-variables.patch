@@ -4,8 +4,9 @@ Date: Fri, 27 Feb 2026 18:47:23 +0100
 Subject: [PATCH] COMP: Fix include directories and use CMake variables for
  link paths
 
+Write the PlusRemote designer plugin to the build tree of the extension
+instead of ${Slicer_DIR}/bin, which is read-only in an installed Slicer.
 ---
- CMakeLists.txt                           |  2 +-
  OpenIGTLinkIF/CMakeLists.txt             |  7 +++++++
  OpenIGTLinkIF/Logic/CMakeLists.txt       |  9 +++++++++
  OpenIGTLinkIF/MRML/CMakeLists.txt        | 16 +++++++++++++++-
@@ -17,22 +18,10 @@ Subject: [PATCH] COMP: Fix include directories and use CMake variables for
  PlusRemote/CMakeLists.txt                | 13 ++++++++++++-
  PlusRemote/Logic/CMakeLists.txt          | 11 +++++++++++
  PlusRemote/MRML/CMakeLists.txt           | 10 +++++++++-
- PlusRemote/Widgets/CMakeLists.txt        | 10 +++++++++-
- 13 files changed, 108 insertions(+), 8 deletions(-)
+ PlusRemote/Widgets/CMakeLists.txt        | 12 +++++++++++-
+ .../Widgets/DesignerPlugins/CMakeLists.txt         |  9 ++++++---
+ 13 files changed, 115 insertions(+), 10 deletions(-)
 
-diff --git a/CMakeLists.txt b/CMakeLists.txt
-index a9537af..08dcf7e 100644
---- a/CMakeLists.txt
-+++ b/CMakeLists.txt
-@@ -39,7 +39,7 @@ endif()
- # Extension modules
- add_subdirectory(OpenIGTLinkIF)
- add_subdirectory(OpenIGTLinkRemote)
--add_subdirectory(PlusRemote)
-+#add_subdirectory(PlusRemote)
- if(Slicer_USE_PYTHONQT)
-   add_subdirectory(UltrasoundRemoteControl)
-   add_subdirectory(GenericSerialDeviceRemoteControl)
 diff --git a/OpenIGTLinkIF/CMakeLists.txt b/OpenIGTLinkIF/CMakeLists.txt
 index 676132c..2bc9fb5 100644
 --- a/OpenIGTLinkIF/CMakeLists.txt
@@ -366,13 +355,34 @@ index 7511b76..3b7bc52 100644
  #-----------------------------------------------------------------------------
  SlicerMacroBuildModuleWidgets(
    NAME ${KIT}
-@@ -50,4 +58,4 @@ SlicerMacroBuildModuleWidgets(
+@@ -50,4 +58,6 @@ SlicerMacroBuildModuleWidgets(
    )
  
  #-----------------------------------------------------------------------------
 -add_subdirectory(DesignerPlugins)
 \ No newline at end of file
-+add_subdirectory(DesignerPlugins)
++if(Slicer_BUILD_QT_DESIGNER_PLUGINS)
++  add_subdirectory(DesignerPlugins)
++endif()
+diff --git a/PlusRemote/Widgets/DesignerPlugins/CMakeLists.txt b/PlusRemote/Widgets/DesignerPlugins/CMakeLists.txt
+--- a/PlusRemote/Widgets/DesignerPlugins/CMakeLists.txt
++++ b/PlusRemote/Widgets/DesignerPlugins/CMakeLists.txt
+@@ -24,9 +24,12 @@ set(${KIT}_TARGET_LIBRARIES
+   )
+ 
+ #-----------------------------------------------------------------------------
+-# Designer plugins have to be installed at the same location as other
+-# Slicer core designer plugins
+-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${Slicer_DIR}/bin)
++# ctkMacroBuildQtDesignerPlugin writes the plugin to
++# ${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/designer: in this project's build tree,
++# not in the Slicer it is built against.
++if(NOT CMAKE_LIBRARY_OUTPUT_DIRECTORY)
++  set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/${Slicer_QTLOADABLEMODULES_LIB_DIR})
++endif()
+ 
+ ctkMacroBuildQtDesignerPlugin(
+   NAME ${KIT}
 -- 
 2.52.0
 

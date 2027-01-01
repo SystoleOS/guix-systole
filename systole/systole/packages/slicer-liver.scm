@@ -66,11 +66,11 @@ Slicer 5.13 provides it as a core module; this package provides it for Slicer
      #:home-page "https://github.com/KitwareMedical/SlicerLayerDisplayableManager"
      #:license license:bsd-3)))
 
-(define-public slicer-liver
+(define-public slicer-liver-5.12
   (let ((commit "6b1049ded134062834014d8e445245cb0fd89f42")
         (revision "0"))
     (make-slicer-extension
-     #:name "slicer-liver"
+     #:name "slicer-liver-5.12"
      #:version (git-version "0" revision commit)
      #:source
      (origin
@@ -84,6 +84,7 @@ Slicer 5.13 provides it as a core module; this package provides it for Slicer
      #:slicer slicer-5.12
      #:slicer-version "5.12"
      #:propagated-inputs (list slicer-markups-5.12
+                               slicer-sampledata-5.12 ;registered at startup
                                slicer-segmentations-5.12
                                slicer-layerdm-5.12
                                slicer-vmtk-5.12
@@ -99,3 +100,7 @@ SegmentEditorExtraEffects and ExtraMarkups."
      #:home-page "https://github.com/ALive-research/Slicer-Liver"
      #:license (list license:bsd-3
                      license:expat))))  ;bundled PoissonRecon
+
+;; Deprecated names; see doc/adr/0002-package-names.md.
+(define-public slicer-liver
+  (deprecated-package "slicer-liver" slicer-liver-5.12))

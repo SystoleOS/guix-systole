@@ -93,14 +93,14 @@ rewriting does not descend into a replacement."
   (package-input-rewriting/spec
    `(;; Python wrapping imports the module of a class before falling back
      ;; to a base class (Slicer main calls vtkRenderWindow methods).
-     ("vtk-slicer-9.6"
+     ("vtk-for-slicer-5.12"
       . ,(preview-dependency
           "vtk-for-slicer-preview" "https://github.com/Slicer/VTK"
           "167845c5b6057c5be27ab200c82eca87d2e44c1c" ; slicer-v9.6.2-2026-05-15-f49a1dbaf
           "127jd7nmyaqs1m53q7jzgb6ywsq8qhixswr0ar2gfmb6ayxmsrxb"))
-     ("itk-slicer@5.4.6"
+     ("itk-for-slicer-5.12"
       . ,(preview-dependency
-          "itk-slicer" "https://github.com/Slicer/ITK"
+          "itk-for-slicer-preview" "https://github.com/Slicer/ITK"
           "1788875b1e3d4bcdb3db369e99ea206937890335" ; slicer-v5.4.8-2026-10-28-f347184
           "1pc3dxxi45hwjwh502dj5x4hjvvg380a1kh8wiq5pxklc0akdr69"
           #:version "5.4.8"))
