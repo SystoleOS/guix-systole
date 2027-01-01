@@ -16,10 +16,13 @@
 ;;
 
 (define-module (systole packages slicer-web)
+  #:use-module ((guix licenses) #:prefix license:)
   #:use-module ((systole licenses) #:select (slicer-license))
   #:use-module (gnu packages python)
+  #:use-module (gnu packages python-build)
   #:use-module (gnu packages version-control)
   #:use-module (guix build-system cmake)
+  #:use-module (guix build-system copy)
   #:use-module (guix gexp)
   #:use-module (guix git-download)
   #:use-module (guix packages)
@@ -39,8 +42,8 @@
 ;;; is that of SlicerWeb, see its files CMakeLists.txt and
 ;;; scripts/stages/50-slicer.sh, and ADR-0003.
 ;;;
-;;; The wheels for a page are not made here: to change how they are packed
-;;; must not take a build of Slicer.
+;;; The wheels for a page are a package of their own: to change how they are
+;;; packed must not take a build of Slicer.
 ;;;
 ;;; Code:
 
@@ -194,3 +197,175 @@ displayable managers, and the libraries of the loadable modules, such as
 Volumes, Segmentations and Markups.  With them are the slice and 3D views of
 SlicerWeb, which draw on a web page.  There is no user interface.")
     (license slicer-license)))
+
+;; Laid out as in scripts/make_wheels.py of SlicerWeb, whose Python code looks
+;; for the files there.  That script is not used: it puts the time in the
+;; wheels, and expects the build directories of SlicerWeb.
+(define-public slicer-web-wheels
+  (package
+    (name "slicer-web-wheels")
+    (version (package-version slicer-web))
+    (source slicerweb-source)
+    (build-system copy-build-system)
+    (arguments
+     (list
+      #:phases
+      #~(modify-phases %standard-phases
+          (replace 'install
+            (lambda _
+              (let* ((slicer #$(this-package-native-input "slicer-web"))
+                     (source #$slicer-web-slicer-source)
+                     (python (string-append source "/Base/Python/"))
+                     (modules (string-append source "/Modules/"))
+                     (lib "slicer_home/lib/Slicer-5.13")
+                     (share "slicer_home/share/Slicer-5.13")
+                     (scripted (string-append
+                                lib "/qt-scripted-modules"))
+                     (copy (lambda (from to)
+                             (if (directory-exists? from)
+                                 (copy-recursively from to)
+                                 (install-file from to))))
+                     (write-file (lambda (file text)
+                                   (call-with-output-file file
+                                     (lambda (port) (display text port)))))
+                     (wheel
+                      (lambda (name version license summary . contents)
+                        (apply invoke "python3"
+                               (string-append #$web-assets "/make-wheel.py")
+                               "--name" name "--version" version
+                               "--license" license "--summary" summary
+                               "--platform" "pyemscripten_2026_0_wasm32"
+                               "--output" (string-append
+                                           #$output "/share/pyodide-wheels")
+                               contents)))
+                     (slicer-terms "LicenseRef-3D-Slicer-1.0")
+                     (licenses
+                      (list (string-append source "/License.txt"
+                                           "=licenses/Slicer")
+                            (string-append #$slicerweb-source "/LICENSE"
+                                           "=licenses/SlicerWeb"))))
+                ;; The libraries, the slicer package and its kits.
+                (mkdir-p "../core")
+                (with-directory-excursion "../core"
+                  (copy (string-append slicer "/lib/Slicer-5.13") lib)
+                  (copy (string-append slicer "/share/Slicer-5.13") share)
+                  (for-each
+                   (lambda (file) (copy file lib))
+                   (list #$(file-append (this-package-native-input "teem-web")
+                                        "/lib/libteem.so")
+                         #$(file-append (this-package-native-input
+                                         "libarchive-web")
+                                        "/lib/libarchive.so")))
+                  ;; It looks for ITK in its own directory and in ../itk_libs,
+                  ;; and the libraries of Slicer look for it in itk_libs too.
+                  (copy #$(file-append (this-package-native-input
+                                        "slicerexecutionmodel-web")
+                                       "/lib/ModuleDescriptionParser"
+                                       "/libModuleDescriptionParser.so")
+                        "itk_libs")
+                  (copy (string-append python "slicer") "slicer")
+                  (delete-file-recursively "slicer/tests")
+                  (for-each delete-file (find-files "slicer" "\\.in$"))
+                  (for-each
+                   (lambda (name)
+                     (let ((file (string-append python name ".py")))
+                       (when (file-exists? file) (copy file "."))))
+                   '("mrml" "vtkAddon" "vtkITK" "vtkSegmentationCore"
+                     "vtkTeem" "sitkUtils"))
+                  (write-file "slicer/kits.py" "\
+available_kits = ['mrml', 'vtkAddon', 'vtkSegmentationCore', 'slicerwebcore',
+                  'logic']
+")
+                  (write-file "slicerwebcore.py" "\
+\"\"\"The classes of the library SlicerWebCore.\"\"\"
+import vtk  # noqa: F401
+from SlicerWebCorePython import *  # noqa: F401,F403
+del vtk
+")
+                  (write-file "slicerweb_build_info.py"
+                              (string-append
+                               "SLICER_VERSION_FULL = \""
+                               #$%slicer-web-version "\"\n"
+                               "SLICER_REVISION = \""
+                               #$%slicer-web-revision "\"\n"))
+                  (for-each delete-file (find-files lib "\\.a$")))
+                ;; The loadable modules, and the scripted ones in use.
+                (mkdir-p (string-append "../modules/" lib))
+                (mkdir-p (string-append "../modules/" share))
+                (for-each
+                 (lambda (directory)
+                   (rename-file
+                    (string-append "../core/" directory "/qt-loadable-modules")
+                    (string-append "../modules/" directory
+                                   "/qt-loadable-modules")))
+                 (list lib share))
+                (with-directory-excursion "../modules"
+                  (for-each
+                   (lambda (name)
+                     (let ((directory (string-append modules "Scripted/"
+                                                     name)))
+                       (copy (string-append directory "/" name ".py") scripted)
+                       (when (directory-exists?
+                              (string-append directory "/Resources"))
+                         (copy (string-append directory "/Resources")
+                               (string-append scripted "/Resources")))))
+                   '("SampleData" "SegmentStatistics"))
+                  (for-each
+                   (lambda (directory)
+                     (copy (string-append modules directory)
+                           (string-append scripted "/"
+                                          (basename directory))))
+                   '("Scripted/SegmentStatistics/SegmentStatisticsPlugins"
+                     "Loadable/SubjectHierarchy/Widgets/Python\
+/SubjectHierarchyPlugins"
+                     "Loadable/Segmentations/EditorEffects/Python\
+/SegmentEditorEffects"))
+                  ;; What a command-line module does and which parameters it
+                  ;; takes.
+                  (for-each
+                   (lambda (file)
+                     (when (string=? (basename file ".xml")
+                                     (basename (dirname file)))
+                       (copy file (string-append share "/cli-modules"))))
+                   (find-files (string-append modules "CLI") "\\.xml$"))
+                  (for-each delete-file
+                            (find-files "." "(^CMakeLists\\.txt|\\.in)$")))
+                (apply wheel "slicer-core" #$%slicer-web-version slicer-terms
+                       "Libraries of 3D Slicer for Pyodide"
+                       "../core=" licenses)
+                (apply wheel "slicer-modules-core" #$%slicer-web-version
+                       slicer-terms "Modules of 3D Slicer for Pyodide"
+                       "../modules=" licenses)
+                ;; The application, in Python: it starts Slicer in a page.
+                (write-file "python/slicerweb/_build.py"
+                            (string-append "BUILD_TIME = \""
+                                           #$%slicer-web-date "\"\n"))
+                (apply wheel "slicerweb" "0.1.0" slicer-terms
+                       "3D Slicer in a web page" "python=" licenses)
+                ;; slicer.packaging imports it.
+                (let ((packaging #$(this-package-native-input
+                                    "python-packaging")))
+                  (wheel "packaging"
+                         #$(package-version
+                            (this-package-native-input "python-packaging"))
+                         "Apache-2.0 OR BSD-2-Clause"
+                         "Core utilities for Python packages"
+                         (string-append
+                          (dirname (car (find-files packaging
+                                                    "^markers\\.py$")))
+                          "=packaging"))))))
+          ;; Compiled code for WebAssembly and Python for Pyodide: nothing for
+          ;; the build machine.
+          (delete 'patch-source-shebangs))))
+    (native-inputs
+     (list libarchive-web python python-packaging slicer-web
+           slicerexecutionmodel-web teem-web))
+    (home-page "https://github.com/Slicer/SlicerWeb")
+    (synopsis "3D Slicer as wheels for Pyodide")
+    (description
+     "The libraries of 3D Slicer for the web browser, its Python modules and
+those of SlicerWeb, as wheels in @file{share/pyodide-wheels} that
+@code{loadPackage} of Pyodide 314.0 installs, after NumPy and the wheels of
+@code{vtk-web} and @code{itk-web}.  @code{slicerweb.initialize} then starts
+Slicer in a page.  The icons of the modules are not included.")
+    (license (list slicer-license license:asl2.0 license:bsd-2))))

@@ -121,6 +121,7 @@ LINT_PACKAGES=(
     "pyodide-for-slicer-prebuilt"
     "pyodide-numpy-prebuilt"
     "slicer-web"
+    "slicer-web-wheels"
 )
 
 LINT_ALLOWLIST="$REPO_ROOT/tests/lint-allowlist.regex"
@@ -229,6 +230,7 @@ DERIVATION_TARGETS=(
     "slicerexecutionmodel-web"
     "vtkaddon-web"
     "slicer-web"
+    "slicer-web-wheels"
 )
 
 # Print a report (Markdown) of every network-checker diagnostic located in
