@@ -37,6 +37,9 @@ Facts that shaped the decision:
    too, so that a page needs no other server while it runs.
 4. The release files of SlicerWeb are not packaged.  VTK, ITK and Slicer for
    the web are built from source, at the revisions that SlicerWeb pins.
+   `slicer-web` has the libraries and `slicer-web-wheels` what a page loads, so
+   that a change of the wheels takes no build of Slicer.  `micropip` is left
+   out: a page installs nothing from other servers.
 5. OpenBridge is packaged in both versions, `-2.0` (Apache 2.0) and `-2.1`
    (AGPL).  The licence is in the synopsis and the description, and who builds
    an application chooses.
