@@ -33,6 +33,7 @@
 ;;; Code:
 
 (use-modules (guix packages)
+             (guix diagnostics)
              (guix gexp)
              (ice-9 ftw)
              (ice-9 format)
@@ -185,6 +186,15 @@
              (new (and (package? val) (package-superseded val))))
         (when (and new (package-superseded new))
           (fail! "deprecated name ~a points to the deprecated name ~a"
+                 sym (package-name new)))
+        ;; A package that inherits from a deprecated name is itself deprecated,
+        ;; and Guix installs the package it points to instead.  deprecated-package
+        ;; makes the real ones, so these have their location in Guix.
+        (when (and new
+                   (package-location val)
+                   (string-contains (location-file (package-location val))
+                                    "systole/packages/"))
+          (fail! "package ~a inherits from a deprecated name; use ~a"
                  sym (package-name new)))))
     (cdr mod+iface)))
  interfaces)

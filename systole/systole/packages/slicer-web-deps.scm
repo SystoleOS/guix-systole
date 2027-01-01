@@ -124,7 +124,7 @@ this package has the headers and an empty library.")
 
 (define-public teem-web
   (package
-    (inherit teem-slicer)
+    (inherit teem-for-slicer)
     (name "teem-web")
     (arguments
      (web-arguments
@@ -149,7 +149,7 @@ this package has the headers and an empty library.")
               ;; The programs would need a zlib to link to.
               (substitute* "CMakeLists.txt"
                 (("^add_subdirectory\\(src/bin\\)") "")
-                ;; As in teem-slicer: where the file is installed.
+                ;; As in teem-for-slicer: where the file is installed.
                 (("lib\\$\\{EXTRA_INSTALL_PATH\\}/TeemUse\\.cmake")
                  "lib${EXTRA_INSTALL_PATH}/cmake/teem/TeemUse.cmake")))))))
     (native-inputs (list emscripten node python))
@@ -161,7 +161,7 @@ fork, without the command-line programs.")))
 
 (define-public libarchive-web
   (package
-    (inherit libarchive-slicer)
+    (inherit libarchive-for-slicer)
     (name "libarchive-web")
     (arguments
      (web-arguments
