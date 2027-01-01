@@ -6,6 +6,59 @@
 (channel-news
  (version 0)
 
+ (entry (commit "79167cd2bf19d51ba9256026f74f96f693341281")
+        (title (en "Plus is built locally and comes with fewer recordings"))
+        (body
+         (en "@code{pluslib} and @code{plusapp} contain code that may be
+distributed on non-commercial terms only.  They are now marked as non-free and
+our substitute server no longer publishes them, so Guix builds them on your
+computer.
+
+@code{pluslibdata} keeps only recordings of phantoms, water tanks and
+calibrations, and simulated ones.  Recordings that show a person, or for which
+no file says what was recorded, are removed.")))
+
+ (entry (commit "7b836a72294cd167d07333d10ed2cc6a54da775c")
+        (title (en "SlicerElastix, and a command to package Slicer extensions"))
+        (body
+         (en "The registration extension SlicerElastix is available for Slicer
+5.12 as @code{slicer-elastix-5.12}.  It is not part of
+@code{slicer-bundle-5.12}; install it beside it.
+
+The new command @command{guix slicer-import} drafts the package of an extension
+of the Slicer ExtensionsIndex, for example:
+
+@example
+guix slicer-import SlicerElastix
+@end example
+
+The draft still has to be completed and tested by hand; see
+@file{doc/slicer-import.md} in the channel's repository.")))
+
+ (entry (commit "b5793cfd577513f44e4340ffb747e2000a231c44")
+        (title (en "Slicer packages are named by one rule"))
+        (body
+         (en "Slicer modules and extensions are now all named after the Slicer
+series they are built for, and libraries adapted for Slicer end in
+@code{-for-slicer}, or @code{-for-slicer-5.12} if they are tied to that
+series:
+
+@itemize
+@item @code{slicer-igt}, @code{slicer-igsio}, @code{slicer-liver},
+@code{slicer-openigtlink} and @code{slicer-sofa} are now
+@code{slicer-igt-5.12} and so on;
+@item @code{slicer-ros2-module-jazzy} is now @code{slicer-ros2-jazzy-5.12};
+@item @code{vtk-slicer-9.6} and @code{itk-slicer} are now
+@code{vtk-for-slicer-5.12} and @code{itk-for-slicer-5.12};
+@item @code{teem-slicer}, @code{libarchive-slicer} and @code{netcdf-slicer} are
+now @code{teem-for-slicer}, @code{libarchive-for-slicer} and
+@code{netcdf-for-slicer}.
+@end itemize
+
+The old names still work and print a warning.  If a package of your own
+inherits from one of them, change it to the new name: otherwise it is
+deprecated too, and Guix installs the channel's package in its place.")))
+
  (entry (commit "7444663e261a2fa5293fc37d28dc2ce3800e1065")
         (title (en "systole-wallpapers is removed"))
         (body
