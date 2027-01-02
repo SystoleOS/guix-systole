@@ -36,7 +36,8 @@
   #:use-module (systole packages pyodide)
   #:use-module (systole packages slicerexecutionmodel)
   #:use-module (systole packages teem)
-  #:use-module (systole packages vtk-web))
+  #:use-module (systole packages vtk-web)
+  #:export (web-arguments))
 
 ;;; Commentary:
 ;;;
@@ -288,6 +289,15 @@ runs on the build machine while modules are compiled to WebAssembly.")))
               "-DTCLAP_INSTALL_NO_DEVELOPMENT=OFF")
       #:phases
       #~(modify-phases %standard-phases
+          (add-after 'install 'add-include-directory
+            (lambda _
+              ;; The code that GenerateCLP writes includes <tclap/CmdLine.h>.
+              ;; Emscripten does not read CPLUS_INCLUDE_PATH, which has this
+              ;; directory in a build for the desktop.
+              (substitute* (string-append
+                            #$output "/lib/SlicerExecutionModelConfig.cmake")
+                (("^set\\(SlicerExecutionModel_INCLUDE_DIRS" all)
+                 (string-append all "\n  \"${_sem_dir}/../include\"")))))
           (add-after 'install 'use-native-generator
             (lambda _
               ;; The generator runs while a module is compiled, so on the

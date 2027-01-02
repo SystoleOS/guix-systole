@@ -107,6 +107,9 @@ with those of the same code and the `insight-toolkit` of Guix.
 `test-slicer-deps.sh` compiles a Python extension that uses the smaller
 libraries of Slicer (teem, LibArchive, JsonCpp, RapidJSON, SlicerExecutionModel
 and vtkAddon), and runs it in Pyodide with and without the faster loader.
+`test-slicer.sh` starts Slicer in Pyodide and uses its modules: it writes and
+reads a volume, a model, a line and a whole scene, segments the volume and makes
+a surface of the result.
 Not part of `all` and not run in CI, which builds nothing.
 
 What VTK draws takes a browser with WebGL 2.
@@ -115,6 +118,14 @@ What VTK draws takes a browser with WebGL 2.
 bottom to top, that turns when dragged.  The page lists its steps and shows
 every error.  `tests/web/itk-demo/start.sh` serves the same page with an image
 that ITK filters in the browser and VTK shows as a surface.
+`tests/web/slicer-demo/start.sh` serves it with Slicer: an artificial image in
+three slice views and a 3D view, its segmentation, and a point to drag, which the
+slices follow.
+
+`slicer-web` takes a quarter of an hour with six cores, and 877 of its 1495 steps
+compile C++.  After a change of its inputs or options, build a variant first whose
+compile commands only copy an empty object file: links, code generators and the
+installation still run, and that takes two minutes.
 
 ### Build tests (`build`, manual)
 
