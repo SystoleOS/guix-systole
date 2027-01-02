@@ -36,10 +36,10 @@ are relocatable and carry their include directories and link interface.
  16 files changed, 63 insertions(+)
 
 diff --git a/Base/CLI/CMakeLists.txt b/Base/CLI/CMakeLists.txt
-index 0f9712b6f..32a047d9b 100644
+index e9ae09855..5699deb07 100644
 --- a/Base/CLI/CMakeLists.txt
 +++ b/Base/CLI/CMakeLists.txt
-@@ -116,8 +116,11 @@ if(SlicerBaseCLI_SRCS)
+@@ -116,10 +116,13 @@ if(SlicerBaseCLI_SRCS)
    # Install library
    # --------------------------------------------------------------------------
    install(TARGETS ${lib_name}
@@ -51,6 +51,8 @@ index 0f9712b6f..32a047d9b 100644
      )
 +  set_property(GLOBAL APPEND PROPERTY Slicer_INSTALL_EXPORTED_TARGETS ${lib_name})
  endif()
+ 
+ # --------------------------------------------------------------------------
 diff --git a/Base/Logic/CMakeLists.txt b/Base/Logic/CMakeLists.txt
 index 4bb87422f..4213cd53a 100644
 --- a/Base/Logic/CMakeLists.txt
@@ -268,10 +270,10 @@ index 4cb27e7f9..11197ad33 100644
  # --------------------------------------------------------------------------
  # Testing
 diff --git a/Libs/RemoteIO/CMakeLists.txt b/Libs/RemoteIO/CMakeLists.txt
-index e755bd98a..b31a08353 100644
+index 7a47c4dec..a5dce4f04 100644
 --- a/Libs/RemoteIO/CMakeLists.txt
 +++ b/Libs/RemoteIO/CMakeLists.txt
-@@ -149,10 +149,13 @@ if(NOT DEFINED ${PROJECT_NAME}_INSTALL_LIB_DIR)
+@@ -150,10 +150,13 @@ if(NOT DEFINED ${PROJECT_NAME}_INSTALL_LIB_DIR)
  endif()
  
  install(TARGETS ${lib_name}

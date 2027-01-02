@@ -34,7 +34,7 @@ Projects built against an installed Slicer otherwise fail with
  11 files changed, 11 insertions(+), 11 deletions(-)
 
 diff --git a/Base/CLI/CMakeLists.txt b/Base/CLI/CMakeLists.txt
-index 0bf3963c6..0f9712b6f 100644
+index d32a201ba..e9ae09855 100644
 --- a/Base/CLI/CMakeLists.txt
 +++ b/Base/CLI/CMakeLists.txt
 @@ -64,7 +64,7 @@ endif()
@@ -125,7 +125,7 @@ index 58b06d3c9..991a9b73e 100644
  endif()
  
 diff --git a/Libs/RemoteIO/CMakeLists.txt b/Libs/RemoteIO/CMakeLists.txt
-index 7945c21ac..e755bd98a 100644
+index dcca90e1a..7a47c4dec 100644
 --- a/Libs/RemoteIO/CMakeLists.txt
 +++ b/Libs/RemoteIO/CMakeLists.txt
 @@ -64,7 +64,7 @@ endif()
